@@ -15,16 +15,6 @@ import java.util.Optional;
  */
 public interface PurchaseRepository extends JpaRepository<Purchase, Long> {
 
-    // --- Old queries: ignore status. To be removed once PurchaseServiceImpl no longer uses them. ---
-
-    /** Old: true if any purchase of the video exists, regardless of status. */
-    boolean existsByAccountAndVideo(Account account, Video video);
-
-    /** Old: true if any year pass for the event exists, regardless of status. */
-    boolean existsByAccountAndEvent(Account account, Event event);
-
-    /** Old: all purchases for the account, regardless of status, newest first. */
-    List<Purchase> findByAccountOrderByPurchasedAtDesc(Account account);
 
     // --- Access ---
 
