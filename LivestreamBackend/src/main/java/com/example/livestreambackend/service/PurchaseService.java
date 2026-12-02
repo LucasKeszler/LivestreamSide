@@ -86,4 +86,20 @@ public interface PurchaseService {
      * @throws IllegalStateException if the purchase is not PENDING
      */
     Purchase cancelPurchase(String paymentReference);
+
+    /**
+     * Finds a purchase for the test payment page, but only if it belongs to the given account.
+     * <p>
+     * The purchase is returned whatever its status. The page itself shows the pay/cancel buttons
+     * only while the purchase is PENDING, so a customer who comes back after paying sees a message
+     * instead of an error. The status rules are still enforced by {@link #confirmPurchase} and
+     * {@link #cancelPurchase}.
+     * <p>
+     * If the purchase belongs to someone else, the same NotFoundException is thrown as when it does
+     * not exist, so the response does not reveal that the reference is valid.
+     *
+     * @return the purchase with the given payment reference
+     * @throws NotFoundException if no purchase has the reference, or it belongs to another account
+     */
+    Purchase getPendingPurchase(String email, String paymentReference);
 }

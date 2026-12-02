@@ -133,4 +133,16 @@ public class PurchaseServiceImpl implements PurchaseService {
     }
 
 
+    @Override
+    @Transactional(readOnly = true)
+    public Purchase getPendingPurchase(String email, String paymentReference) {
+        Purchase purchase = purchaseRepository.findByPaymentReference(paymentReference)
+                .orElseThrow(() -> new NotFoundException("No purchase with payment reference: " + paymentReference));
+        // Same message as above, so a stranger cannot tell "does not exist" from "not yours"
+        if (!purchase.getAccount().getEmail().equals(Account.normalizeEmail(email))) {
+            throw new NotFoundException("No purchase with payment reference: " + paymentReference);
+        }
+        return purchase;
+    }
+
 }

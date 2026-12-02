@@ -17,6 +17,7 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
@@ -305,5 +306,49 @@ class PurchaseServiceImplTest {
                 .thenReturn(List.of(paid));
 
         assertThat(purchaseService.getPurchases(EMAIL)).containsExactly(paid);
+    }
+
+    // ---------- getPendingPurchase ----------
+
+    @Test
+    void getPendingPurchase_returnsPurchaseToItsOwner() {
+        Purchase purchase = pendingVideoPurchase(PAYMENT_REFERENCE);
+        when(purchaseRepository.findByPaymentReference(PAYMENT_REFERENCE)).thenReturn(Optional.of(purchase));
+
+        assertThat(purchaseService.getPendingPurchase(EMAIL, PAYMENT_REFERENCE)).isSameAs(purchase);
+    }
+
+    @Test
+    void getPendingPurchase_normalizesEmailBeforeOwnerCheck() {
+        Purchase purchase = pendingVideoPurchase(PAYMENT_REFERENCE);
+        when(purchaseRepository.findByPaymentReference(PAYMENT_REFERENCE)).thenReturn(Optional.of(purchase));
+
+        assertThat(purchaseService.getPendingPurchase("  Mads@Example.com ", PAYMENT_REFERENCE)).isSameAs(purchase);
+    }
+
+    @Test
+    void getPendingPurchase_otherAccount_throwsSameNotFoundAsUnknownReference() {
+        Purchase purchase = pendingVideoPurchase(PAYMENT_REFERENCE);
+        when(purchaseRepository.findByPaymentReference(PAYMENT_REFERENCE)).thenReturn(Optional.of(purchase));
+        when(purchaseRepository.findByPaymentReference("unknown")).thenReturn(Optional.empty());
+
+        Throwable notYours = catchThrowable(() -> purchaseService.getPendingPurchase("jan@example.com", PAYMENT_REFERENCE));
+        Throwable unknown = catchThrowable(() -> purchaseService.getPendingPurchase(EMAIL, "unknown"));
+
+        assertThat(notYours).isInstanceOf(NotFoundException.class);
+        assertThat(unknown).isInstanceOf(NotFoundException.class);
+        // The message must not reveal whether the reference exists
+        assertThat(notYours.getMessage()).doesNotContain("jan@example.com");
+        assertThat(notYours.getMessage()).isEqualTo(unknown.getMessage().replace("unknown", PAYMENT_REFERENCE));
+    }
+
+    @Test
+    void getPendingPurchase_returnsPaidPurchaseToo() {
+        Purchase purchase = pendingVideoPurchase(PAYMENT_REFERENCE);
+        purchase.markAsPaid();
+        when(purchaseRepository.findByPaymentReference(PAYMENT_REFERENCE)).thenReturn(Optional.of(purchase));
+
+        assertThat(purchaseService.getPendingPurchase(EMAIL, PAYMENT_REFERENCE).getStatus())
+                .isEqualTo(PurchaseStatus.PAID);
     }
 }
