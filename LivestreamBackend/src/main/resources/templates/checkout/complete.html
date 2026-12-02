@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="da" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tak for dit køb</title>
+</head>
+<body>
+<header>
+    <a th:href="@{/}"><strong>Folkemødet Videoer</strong></a>
+    <div th:replace="~{fragments/auth :: authLinks}"></div>
+</header>
+
+<main>
+    <h1>Tak for dit køb</h1>
+    <p>Dit køb er gennemført, og du har nu adgang.</p>
+    <p><a th:href="@{/}">Tilbage til videoerne</a></p>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>
