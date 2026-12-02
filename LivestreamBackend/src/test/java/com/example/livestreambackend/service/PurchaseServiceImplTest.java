@@ -56,7 +56,7 @@ class PurchaseServiceImplTest {
     void buyVideo_savesVideoPurchaseWithCurrentPrice() {
         Purchase purchase = purchaseService.buyVideo("mads@example.com", 1L);
 
-        assertThat(purchase.getType()).isEqualTo(PurchaseType.VIDEO);
+        assertThat(purchase.getType()).isEqualTo(PurchaseType.SINGLE_VIDEO);
         assertThat(purchase.getAccount()).isSameAs(account);
         assertThat(purchase.getVideo()).isSameAs(video);
         assertThat(purchase.getEvent()).isNull();
