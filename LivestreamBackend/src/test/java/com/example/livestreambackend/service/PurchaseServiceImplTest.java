@@ -60,7 +60,7 @@ class PurchaseServiceImplTest {
         assertThat(purchase.getAccount()).isSameAs(account);
         assertThat(purchase.getVideo()).isSameAs(video);
         assertThat(purchase.getEvent()).isNull();
-        assertThat(purchase.getPricePaid()).isEqualByComparingTo("49.00");
+        assertThat(purchase.getAmount()).isEqualByComparingTo("49.00");
         assertThat(purchase.getPurchasedAt()).isNotNull();
     }
 
@@ -121,7 +121,7 @@ class PurchaseServiceImplTest {
         assertThat(purchase.getType()).isEqualTo(PurchaseType.YEAR_PASS);
         assertThat(purchase.getEvent()).isSameAs(event);
         assertThat(purchase.getVideo()).isNull();
-        assertThat(purchase.getPricePaid()).isEqualByComparingTo("299.00");
+        assertThat(purchase.getAmount()).isEqualByComparingTo("299.00");
     }
 
     @Test
