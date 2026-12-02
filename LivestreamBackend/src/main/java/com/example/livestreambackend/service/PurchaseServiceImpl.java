@@ -2,19 +2,17 @@ package com.example.livestreambackend.service;
 
 import com.example.livestreambackend.exception.AlreadyPurchasedException;
 import com.example.livestreambackend.exception.NotFoundException;
-import com.example.livestreambackend.model.Account;
-import com.example.livestreambackend.model.Event;
-import com.example.livestreambackend.model.Purchase;
-import com.example.livestreambackend.model.Video;
+import com.example.livestreambackend.model.*;
+import com.example.livestreambackend.payment.PaymentProvider;
 import com.example.livestreambackend.repository.AccountRepository;
 import com.example.livestreambackend.repository.EventRepository;
 import com.example.livestreambackend.repository.PurchaseRepository;
 import com.example.livestreambackend.repository.VideoRepository;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class PurchaseServiceImpl implements PurchaseService {
@@ -23,15 +21,18 @@ public class PurchaseServiceImpl implements PurchaseService {
     private final AccountRepository accountRepository;
     private final VideoRepository videoRepository;
     private final EventRepository eventRepository;
+    private final PaymentProvider paymentProvider;
 
     public PurchaseServiceImpl(PurchaseRepository purchaseRepository,
                                AccountRepository accountRepository,
                                VideoRepository videoRepository,
-                               EventRepository eventRepository) {
+                               EventRepository eventRepository,
+                               PaymentProvider paymentProvider) {
         this.purchaseRepository = purchaseRepository;
         this.accountRepository = accountRepository;
         this.videoRepository = videoRepository;
         this.eventRepository = eventRepository;
+        this.paymentProvider = paymentProvider;
     }
 
     @Override
@@ -45,7 +46,18 @@ public class PurchaseServiceImpl implements PurchaseService {
             throw new AlreadyPurchasedException("You already have access to this video");
         }
 
-        return save(Purchase.ofVideo(account, video));
+        // Unfinished purchase (customer clicked "Buy" earlier but did not pay): continue it.
+        Optional<Purchase> unfinishedPurchase =
+                purchaseRepository.findByAccountAndVideoAndStatus(account, video, PurchaseStatus.PENDING);
+        if (unfinishedPurchase.isPresent()) {
+            return unfinishedPurchase.get();
+        }
+
+        // New purchase: save it as PENDING, start the payment and store the provider's reference.
+        Purchase purchase = purchaseRepository.save(Purchase.ofVideo(account, video));
+        String paymentReference = paymentProvider.startPayment(purchase);
+        purchase.attachPaymentReference(paymentReference);
+        return purchase;
     }
 
     @Override
@@ -55,11 +67,23 @@ public class PurchaseServiceImpl implements PurchaseService {
         Event event = eventRepository.findById(eventId)
                 .orElseThrow(() -> new NotFoundException("Event not found: " + eventId));
 
-        if (purchaseRepository.existsByAccountAndEvent(account, event)) {
+        // Paying for a year pass you already have would just be paying twice.
+        if (purchaseRepository.existsByAccountAndEventAndStatus(account, event, PurchaseStatus.PAID)) {
             throw new AlreadyPurchasedException("You already have a year pass for this event");
         }
 
-        return save(Purchase.ofYearPass(account, event));
+        // Unfinished year pass (customer clicked "Buy" earlier but did not pay): continue it.
+        Optional<Purchase> unfinished =
+                purchaseRepository.findByAccountAndEventAndStatus(account, event, PurchaseStatus.PENDING);
+        if (unfinished.isPresent()) {
+            return unfinished.get();
+        }
+
+        // New year pass: save it as PENDING, start the payment and store the provider's reference.
+        Purchase purchase = purchaseRepository.save(Purchase.ofYearPass(account, event));
+        String paymentReference = paymentProvider.startPayment(purchase);
+        purchase.attachPaymentReference(paymentReference);
+        return purchase;
     }
 
     @Override
@@ -71,22 +95,32 @@ public class PurchaseServiceImpl implements PurchaseService {
     @Override
     @Transactional(readOnly = true)
     public List<Purchase> getPurchases(String email) {
-        return purchaseRepository.findByAccountOrderByPurchasedAtDesc(findAccount(email));
+        return purchaseRepository.findByAccountAndStatusInOrderByPurchasedAtDesc(findAccount(email), List.of(PurchaseStatus.PAID, PurchaseStatus.REFUNDED));
+    }
+
+    @Override
+    @Transactional
+    public Purchase confirmPurchase(String paymentReference) {
+        Purchase purchase = purchaseRepository.findByPaymentReference(paymentReference)
+                .orElseThrow(() -> new NotFoundException("No purchase with payment reference: " + paymentReference));
+        purchase.markAsPaid();
+        return purchase;
+    }
+
+    @Override
+    @Transactional
+    public Purchase cancelPurchase(String paymentReference) {
+        Purchase purchase = purchaseRepository.findByPaymentReference(paymentReference)
+                .orElseThrow(() -> new NotFoundException("No purchase with payment reference: " + paymentReference));
+        purchase.cancel();
+        return purchase;
     }
 
     private boolean hasAccess(Account account, Video video) {
-        return purchaseRepository.existsByAccountAndVideo(account, video)
-                || purchaseRepository.existsByAccountAndEvent(account, video.getEvent());
+        return purchaseRepository.existsByAccountAndVideoAndStatus(account, video, PurchaseStatus.PAID)
+                || purchaseRepository.existsByAccountAndEventAndStatus(account, video.getEvent(), PurchaseStatus.PAID);
     }
 
-    private Purchase save(Purchase purchase) {
-        try {
-            return purchaseRepository.saveAndFlush(purchase);
-        } catch (DataIntegrityViolationException e) {
-            // Two clicks on "Buy" at the same time: the unique constraint in the database catches the second one.
-            throw new AlreadyPurchasedException("This has already been purchased");
-        }
-    }
 
     private Account findAccount(String email) {
         return accountRepository.findByEmail(Account.normalizeEmail(email))
@@ -97,4 +131,18 @@ public class PurchaseServiceImpl implements PurchaseService {
         return videoRepository.findById(videoId)
                 .orElseThrow(() -> new NotFoundException("Video not found: " + videoId));
     }
+
+
+    @Override
+    @Transactional(readOnly = true)
+    public Purchase getPendingPurchase(String email, String paymentReference) {
+        Purchase purchase = purchaseRepository.findByPaymentReference(paymentReference)
+                .orElseThrow(() -> new NotFoundException("No purchase with payment reference: " + paymentReference));
+        // Same message as above, so a stranger cannot tell "does not exist" from "not yours"
+        if (!purchase.getAccount().getEmail().equals(Account.normalizeEmail(email))) {
+            throw new NotFoundException("No purchase with payment reference: " + paymentReference);
+        }
+        return purchase;
+    }
+
 }

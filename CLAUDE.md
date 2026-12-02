@@ -1,0 +1,252 @@
+# CLAUDE.md – Fælles retningslinjer for LivestreamSide (Folkemødet Videoer)
+
+Denne fil beskriver projektets faste valg. Alle i gruppen (og deres AI-assistenter) skal følge dem, så koden forbliver ensartet.
+
+**Til AI-assistenter:** Følg valgene i denne fil. Foreslå ikke andre værktøjer, frameworks eller strukturer, medmindre brugeren selv beder om det. Svar på dansk. Skriv kode, klassenavne og kommentarer på engelsk, men al tekst, som brugeren ser på siden (overskrifter, knapper, fejlbeskeder), på dansk. Læs eksisterende klasser i samme lag, før du laver nye, og følg deres mønster.
+
+---
+
+## Projektet
+
+En hjemmeside, hvor taler og foredrag fra Folkemødet på Bornholm lægges op som videoer, og hvor brugerne betaler for adgang.
+
+- **Event** = ét Folkemøde (ét år). Det er en "mappe" med alle videoer fra det år.
+- **Enkeltkøb** = adgang til én video.
+- **Årspas** = adgang til alle videoer i ét event, også videoer der lægges op senere. Det gælder kun det event, det er købt til.
+- Ingen rabat på årspas, selvom man har købt enkeltvideoer fra samme år.
+- Har brugeren allerede adgang, skjules købsknappen, og backenden afviser købet.
+
+Skoleprojekt med 4 personer, udviklet med Scrum. Backlog, sprints og burnup ligger i GitHub Projects ("Folkemøde – Scrum").
+
+## Roller
+
+| Rolle | Kan |
+|---|---|
+| Gæst | Se kataloget og søge, men ikke afspille videoer |
+| USER | Oprette konto, logge ind, købe enkeltvideoer og årspas, se købte videoer |
+| ADMIN | Oprette events og videoer, sætte priser, se salg |
+
+## Teknologier (fastlagt)
+
+| Del | Valg |
+|---|---|
+| Backend | Java 25 + Spring Boot 4 (Maven) |
+| Visning | Thymeleaf (server-side), ingen separat frontend |
+| Sikkerhed | Spring Security, BCrypt, `thymeleaf-extras-springsecurity6` |
+| Database | MySQL (H2 i tests) |
+| Video-hosting | Ekstern tjeneste (fx Bunny Stream eller Mux) bag `VideoProvider` – ikke valgt endnu |
+| Betaling | `PaymentProvider`-interface. Nu: `FakePaymentProvider` + testbetalingsside. Senere: Stripe som ny implementering |
+| IDE | IntelliJ IDEA |
+| Diagrammer | draw.io (`.drawio` + eksporteret `.png` i `doc/`) |
+| Wireframes | Figma |
+
+## Mappestruktur
+
+```
+LivestreamSide/
+├── CLAUDE.md
+├── README.md
+├── doc/                         ← al dokumentation og alle diagrammer
+└── LivestreamBackend/
+    ├── pom.xml
+    └── src/
+        ├── main/
+        │   ├── java/com/example/livestreambackend/
+        │   │   ├── config/        ← SecurityConfig, PasswordConfig, MethodSecurityConfig
+        │   │   ├── controller/    ← @Controller-klasser (returnerer Thymeleaf-skabeloner)
+        │   │   ├── dto/           ← formularer (*Form) og visningsobjekter til siderne
+        │   │   ├── exception/     ← egne exceptions (RuntimeException)
+        │   │   ├── model/         ← @Entity-klasser og enums
+        │   │   ├── payment/       ← PaymentProvider + FakePaymentProvider (Stripe senere)
+        │   │   ├── repository/    ← JpaRepository-interfaces
+        │   │   ├── security/      ← AccountUserDetailsService
+        │   │   ├── service/       ← interface + *Impl pr. service
+        │   │   └── streaming/     ← VideoProvider + implementeringer (kommer)
+        │   └── resources/
+        │       ├── application.properties
+        │       ├── data.sql                 ← testdata (inkl. admin-konto)
+        │       ├── templates/
+        │       │   ├── fragments/           ← header, footer, auth
+        │       │   ├── admin/               ← admin-sider
+        │       │   └── *.html
+        │       └── static/css/style.css
+        └── test/
+            ├── java/...                     ← samme pakker som main
+            └── resources/application.properties   ← H2
+```
+
+## Datamodel
+
+| Entity | Tabel | Vigtigt |
+|---|---|---|
+| `Account` | `users` | `email` unik og normaliseret med `Account.normalizeEmail()`. Rollen sættes altid i servicen, aldrig fra en formular. |
+| `Event` | `event` | `year` (kolonne `event_year`) og `title` er unikke. `yearPassPrice` er prisen på årspasset. |
+| `Speaker` | `speaker` | Kun `name` er påkrævet. |
+| `Video` | `video` | `@ManyToOne` til `Event`, `@ManyToMany` til `Speaker` via `video_speaker`. `videoReference` er ID'et hos videotjenesten og må være null, indtil filen er uploadet (`isAvailable()`). |
+| `Purchase` | `purchase` | Enten `video` eller `event` er sat, afhængigt af `type`. Prisen kopieres til `amount` ved køb. Har `status` (`PurchaseStatus`) og `paymentReference` (unik). Oprettes kun via `Purchase.ofVideo(...)` og `Purchase.ofYearPass(...)` og starter altid som `PENDING`. |
+
+**Penge:** altid `BigDecimal` med `precision = 10, scale = 2`. Priser er inkl. moms.
+
+### Purchase – state machine (besluttet i sprint 2)
+Koden følger `doc/state-machine-purchase-v2.png`. Et køb er ikke længere "købt med det samme". Det går gennem disse tilstande:
+
+```
+            markAsPaid()            refund()
+PENDING ───────────────▶ PAID ───────────────▶ REFUNDED
+   │
+   ├── cancel()  ─────▶ CANCELLED
+   └── expire()  ─────▶ EXPIRED
+```
+
+| Metode på `Purchase` | Fra → til | Ekstra regel |
+|---|---|---|
+| `attachPaymentReference(ref)` | kun i `PENDING` | Sættes lige efter `startPayment` |
+| `markAsPaid()` | `PENDING` → `PAID` | Kræver at `paymentReference` er sat |
+| `cancel()` | `PENDING` → `CANCELLED` | Kunden fortryder på betalingssiden |
+| `expire()` | `PENDING` → `EXPIRED` | Til et senere oprydningsjob (ikke bygget) |
+| `refund()` | `PAID` → `REFUNDED` | Kun admin/Stripe – ikke kunden selv (ikke i MVP) |
+
+- Alle metoder kalder `requireStatus(...)`. En ulovlig overgang kaster `IllegalStateException`, og status er uændret ("alt eller intet").
+- **Kun `PAID` giver adgang.** `hasAccessToVideo` tjekker køb af videoen med status `PAID` **eller** årspas til videoens event med status `PAID`.
+- **"Mine køb"** viser `PAID` og `REFUNDED`. `PENDING`, `CANCELLED` og `EXPIRED` er ikke rigtige køb og vises ikke.
+- Der er **ingen** unique constraint på (account, video) / (account, event) længere, fordi en kunde godt kan have fx et `CANCELLED` og senere et `PAID` køb af samme video. Reglen "kun ét betalt køb" håndhæves i servicen.
+
+### Købsflowet – hele vejen igennem
+Betaling er skjult bag `PaymentProvider` (Strategy-mønster / Dependency Inversion). Servicen kender kun interfacet, så `FakePaymentProvider` kan skiftes ud med en `StripePaymentProvider` uden at røre servicen.
+
+```
+Kunde (index.html)          PurchaseController          PurchaseService              PaymentProvider
+  │ klik "Køb video"              │                            │                             │
+  │ POST /purchases/videos/{id} ─▶│ buyVideo(email, id) ──────▶│                             │
+  │                               │                            │ 1. har PAID adgang? → AlreadyPurchasedException
+  │                               │                            │ 2. findes PENDING? → returnér den (fortsæt)
+  │                               │                            │ 3. save(Purchase.ofVideo) (PENDING)
+  │                               │                            │ 4. startPayment(purchase) ─▶│ "fakePayment_<uuid>"
+  │                               │                            │ 5. attachPaymentReference(ref)
+  │◀── redirect:/test-payment/{ref} ◀──────── purchase ────────│
+  │
+  │ GET /test-payment/{ref}  ──▶ TestPaymentController ─▶ getPendingPurchase(email, ref)  (ejer-tjek)
+  │◀── test-payment.html (ordreoversigt + "Betal (test)" / "Annullér")
+  │
+  │ POST /test-payment/{ref}/pay     ─▶ (ejer-tjek) confirmPurchase(ref) ─▶ markAsPaid()  ─▶ redirect:/?paid
+  │ POST /test-payment/{ref}/cancel  ─▶ (ejer-tjek) cancelPurchase(ref)  ─▶ cancel()      ─▶ redirect:/?cancelled
+```
+
+**Routes**
+
+| Metode | URL | Controller → service | Resultat |
+|---|---|---|---|
+| POST | `/purchases/videos/{videoId}` | `PurchaseController` → `buyVideo(email, videoId)` | `redirect:/test-payment/{ref}`, eller `redirect:/?alreadyPurchased` |
+| POST | `/purchases/year-passes/{eventId}` | `PurchaseController` → `buyYearPass(email, eventId)` | Samme som ovenfor |
+| GET | `/test-payment/{ref}` | `TestPaymentController` → `getPendingPurchase(email, ref)` | View `test-payment` med model-attribut `purchase` |
+| POST | `/test-payment/{ref}/pay` | `TestPaymentController` → `confirmPurchase(ref)` | `redirect:/?paid` |
+| POST | `/test-payment/{ref}/cancel` | `TestPaymentController` → `cancelPurchase(ref)` | `redirect:/?cancelled` |
+
+- E-mailen hentes fra den indloggede bruger (`Principal.getName()`), **aldrig** fra en formular eller URL.
+- Alle routes kræver login (de står ikke i `permitAll()`).
+- `index.html` viser beskederne `?paid`, `?cancelled` og `?alreadyPurchased`.
+- Servicemetoderne er `@Transactional`. Ændringer på en hentet entity (fx `markAsPaid()`) gemmes automatisk ved transaktionens slutning (dirty checking), så der skal ikke kaldes `save` igen.
+
+**Ejer-tjek:** `TestPaymentController` kalder `getPendingPurchase(email, ref)` i alle tre metoder (også før `pay` og `cancel`), så man kun kan se, betale og annullere sine egne køb. Er købet en andens, gives samme `NotFoundException` som hvis referencen ikke findes. `confirmPurchase(ref)` tjekker selv ikke ejeren, fordi Stripes webhook senere skal kalde den uden en indlogget bruger.
+
+**Kendt genvej (MVP):** `test-payment.html` får `Purchase`-entity'en direkte i stedet for en DTO (afviger fra regel 3 nedenfor). Det virker, fordi `@ManyToOne` hentes med det samme. Kan laves om til en DTO senere.
+
+**Efter merge af købsflowet:** `ddl-auto=update` sletter ikke gamle kolonner eller constraints. Drop din lokale `purchase`-tabel én gang (`DROP TABLE purchase;` i MySQL Workbench), så Hibernate laver den forfra.
+
+## Arkitektur og konventioner
+
+### Lag
+1. **Controller → Service → Repository.** Controllere indeholder ingen forretningslogik og kalder aldrig repositories direkte.
+2. **Hver service er et interface + en `*Impl`-klasse** (fx `EventService` / `EventServiceImpl`). Controllere afhænger kun af interfacet.
+3. **Entities sendes ikke til skabelonerne.** Brug DTO'er i `dto/` (fx `CatalogVideo`, `YearVideoGroup`). `spring.jpa.open-in-view=false`, så lazy-felter kan ikke læses i Thymeleaf.
+4. **Formularer** er `*Form`-klasser i `dto/` med Bean Validation (`@NotBlank`, `@Size` osv.) og danske fejlbeskeder.
+5. **Logik, der kun bruger objektets egne felter, ligger i modellen** (fx `Video.isAvailable()`). Logik, der kræver flere objekter eller databasen, ligger i en service (fx `hasAccessToVideo`).
+6. **Lav kun setters, som en user story kræver.** Brug metoder med sigende navne (fx `attachVideo(...)`) frem for generelle setters.
+7. **Tilstandsskift** (fx købsstatus) sker via metoder på entity'en, der tjekker, om overgangen er lovlig – aldrig via `setStatus(...)`.
+
+### Fejlhåndtering
+- Forretningsfejl kastes som egne exceptions i `exception/` (fx `EmailAlreadyInUseException`, `AlreadyPurchasedException`, `NotFoundException`).
+- Controlleren fanger dem og viser fejlen ved det rigtige felt med `bindingResult.rejectValue(...)`.
+- Dobbeltoprettelse håndteres to steder: et `existsBy...`-tjek før gem **og** `saveAndFlush` med `catch (DataIntegrityViolationException)`, som fanger samtidige requests via databasens `UNIQUE`-constraint. Undtagelse: `Purchase` har ingen sådan constraint (se state machine-afsnittet); her tjekker servicen `PAID`/`PENDING` i stedet.
+- Ulovlige tilstandsskift giver `IllegalStateException` fra entity'en.
+- Exception-beskeder, der vises for brugeren, skrives på dansk.
+
+### Sikkerhed
+- **Offentlige sider** står i `permitAll()` i `SecurityConfig`. Alt andet kræver login. Når en ny side skal være åben for gæster (fx katalog, søgning, videosider), skal URL'en tilføjes der.
+- **Admin-sider** ligger under `/admin/...` og beskyttes med `@PreAuthorize("hasRole('ADMIN')")` på controller-klassen (aktiveret i `MethodSecurityConfig`).
+- **Adgangsregler tjekkes altid i backenden**, ikke kun ved at skjule knapper i Thymeleaf.
+- Login bruger e-mail som brugernavn (`usernameParameter("email")`), og `AccountUserDetailsService` normaliserer e-mailen.
+- Logout er en POST-formular (CSRF). Formularer bruger `th:action`, som tilføjer CSRF-token automatisk.
+
+### Thymeleaf og layout
+- **Alle sider bruger de fælles fragmenter:** header (logo, menu, `fragments/auth :: authLinks`) øverst og `fragments/footer :: footer` nederst. Footeren viser firmanavn, CVR og links til betingelser og privatlivspolitik.
+- Firmaoplysninger kommer fra `company.*` i `application.properties` via `CompanyInfoAdvice`.
+- Links skrives med `@{/...}`. Priser formateres med `#numbers.formatDecimal(pris, 1, 'POINT', 2, 'COMMA')` + `' kr.'`.
+- Synlighed efter login/rolle styres med `sec:authorize`.
+
+### Kode
+- Klasser, metoder, variabler og kommentarer i koden skrives på **engelsk**. Tekst, brugeren ser, på **dansk**.
+- Constructor injection, ikke `@Autowired` på felter.
+- Id'er er `Long`, ikke `long`.
+- Hemmeligheder (databasekodeord, API-nøgler) må **aldrig** committes. Brug miljøvariabler, fx `${DB_PASSWORD}`.
+- Formatér med **Code → Reformat Code** og ryd imports med **Ctrl + Alt + O**, før der committes.
+
+### Repositories
+- Afledte metodenavne: `findBy...`, `existsBy...`, `countBy...`, evt. `OrderBy...Asc/Desc`. Metodenavn og parametertype skal passe sammen (`findByEventId(Long)` eller `findByEvent(Event)`).
+- Hent relationer, der skal vises, med `@EntityGraph`, så der ikke opstår lazy-loading-fejl.
+
+### Tests
+- Tests kører på H2 via `src/test/resources/application.properties` og må ikke kræve MySQL.
+- Ny forretningslogik i services skal have unit tests. Controllere testes med `@WebMvcTest` / MockMvc.
+
+## Git-arbejdsgang
+
+Fuld beskrivelse: `doc/branching-strategi.md`.
+
+```
+feature/... og fix/...  ─▶  dev  ─▶  staging  ─▶  main
+```
+
+- **`dev` er default branch.** Nye branches laves altid fra `dev`, og pull requests går til `dev`.
+- **`staging`** er den testede version, der vises for kunden. **`main`** er den officielle version, der afleveres og deployes. Kun DevOps-ansvarlig flytter kode `dev → staging → main`.
+- Ingen pusher direkte til `dev`, `staging` eller `main`.
+- Én branch pr. issue: `feature/<issue-nr>-kort-navn` (fx `feature/12-vod-arkiv`) eller `fix/<issue-nr>-kort-navn`.
+- Commit-beskeder skrives på dansk i bydeform, fx `Tilføj søgning på talere`.
+- Pull requests skal have `Closes #<issue-nr>` i beskrivelsen (ét nøgleord pr. issue), så issuet lukkes ved merge til `dev`.
+- En anden end forfatteren reviewer og godkender pull requestet.
+- Hent altid den nyeste `dev` (**Git → Pull** på `dev`), før du laver en ny branch.
+- Tag kun stories fra det nuværende sprint. Er du færdig, så hjælp de andre eller sig til ved standup, før du tager en ny story fra backloggen.
+
+## Dokumentation (`doc/`)
+
+Alle diagrammer laves i **draw.io**. Gem både `.drawio`-filen og en eksporteret `.png`.
+
+| Artefakt | Filnavn |
+|---|---|
+| Use-case-diagram | `doc/use-case.drawio` / `.png` |
+| Domænemodel | `doc/domaenemodel.drawio` / `.png` |
+| ER-diagram (3NF) | v1 i FigJam, `doc/er-diagram-v2.drawio` / `.png` |
+| Klassediagram | `doc/klassediagram-v1.*` (hele systemet) + `doc/klassediagram-v2.*` (køb og betaling) |
+| State machine (Purchase) | `doc/state-machine-purchase-v1.*` + `-v2.*` |
+| Definition of Done | `doc/definition-of-done.md` |
+| Wireframes | Figma + eksport til `doc/wireframes/` |
+| Burnup/burndown | `doc/burndown/sprint-<nr>.png` |
+| Kundemøder | `doc/kundemoeder/kundemoede-<nr>.md` |
+| Sprint-dokumentation | `doc/sprints/sprint-<nr>.md` |
+| Branching-strategi | `doc/branching-strategi.md` |
+| Indholdsfortegnelse | `doc/README.md` |
+
+Diagrammerne er levende dokumentation og opdateres, når strukturen ændrer sig. **Gamle versioner slettes ikke:** de omdøbes til `-v1`, og den nye gemmes som `-v2`, `-v3` osv. med en note i diagrammet om, hvad der er ændret. Så kan man se, hvordan vores forståelse har udviklet sig (vigtigt til eksamen). Afviger koden fra et diagram, rettes enten koden eller diagrammet – efter aftale i gruppen.
+
+## Definition of Done (kort)
+
+En user story er færdig, når:
+- [ ] Acceptkriterierne i issuet er opfyldt, og det virker i browseren fra start til slut
+- [ ] Koden følger denne fil (lag, sikkerhed, layout, sprog)
+- [ ] Projektet bygger, og alle tests består
+- [ ] Ny forretningslogik har tests
+- [ ] Pull request er reviewet af en anden og merget til `dev`
+- [ ] Relevante diagrammer i `doc/` er opdateret
+- [ ] Issuet står som *Done* på boardet
+
+Den fulde version står i `doc/definition-of-done.md`.
