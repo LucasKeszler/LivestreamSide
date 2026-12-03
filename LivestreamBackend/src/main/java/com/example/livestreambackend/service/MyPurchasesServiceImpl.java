@@ -16,10 +16,6 @@ import java.util.List;
  * Bygger "Mine køb"-oversigten ovenpå PurchaseService.
  * Afhænger kun af PurchaseService-interfacet, så købslogikken kan ændres
  * uden at denne side skal røres, og omvendt.
- *
- * Bemærk: Der er endnu ingen betalingsstatus (PENDING/PAID) på Purchase,
- * så alle registrerede køb regnes som betalte. Når Stripe kommer på,
- * skal der kun filtreres på betalte køb her.
  */
 @Service
 public class MyPurchasesServiceImpl implements MyPurchasesService {
@@ -36,12 +32,13 @@ public class MyPurchasesServiceImpl implements MyPurchasesService {
         List<Purchase> purchases = purchaseService.getPurchases(email);
 
         List<ActiveYearPass> yearPasses = purchases.stream()
-                .filter(purchase -> purchase.getType() == PurchaseType.YEAR_PASS)
+                .filter(purchase -> purchase.getType() == PurchaseType.YEAR_PASS && purchase.isPaid())
                 .map(this::toActiveYearPass)
                 .sorted(Comparator.comparingInt(ActiveYearPass::getYear).reversed())
                 .toList();
 
         List<PurchaseRow> rows = purchases.stream()
+                .filter(Purchase::isPaid)
                 .sorted(Comparator.comparing(Purchase::getPurchasedAt).reversed())
                 .map(this::toRow)
                 .toList();
@@ -52,15 +49,15 @@ public class MyPurchasesServiceImpl implements MyPurchasesService {
     private ActiveYearPass toActiveYearPass(Purchase purchase) {
         Event event = purchase.getEvent();
         return new ActiveYearPass(event.getYear(), event.getTitle(), event.getLocation(),
-                purchase.getPricePaid(), purchase.getPurchasedAt());
+                purchase.getAmount(), purchase.getPurchasedAt());
     }
 
     private PurchaseRow toRow(Purchase purchase) {
         if (purchase.getType() == PurchaseType.YEAR_PASS) {
             return new PurchaseRow(purchase.getPurchasedAt(), "Årspas",
-                    purchase.getEvent().getTitle(), purchase.getPricePaid());
+                    purchase.getEvent().getTitle(), purchase.getAmount());
         }
         return new PurchaseRow(purchase.getPurchasedAt(), "Video",
-                purchase.getVideo().getTitle(), purchase.getPricePaid());
+                purchase.getVideo().getTitle(), purchase.getAmount());
     }
 }
