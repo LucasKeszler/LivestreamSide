@@ -4,6 +4,7 @@ import com.example.livestreambackend.dto.CheckoutForm;
 import com.example.livestreambackend.dto.CheckoutSummary;
 import com.example.livestreambackend.exception.AlreadyPurchasedException;
 import com.example.livestreambackend.exception.NotFoundException;
+import com.example.livestreambackend.model.Purchase;
 import com.example.livestreambackend.service.CheckoutService;
 import com.example.livestreambackend.service.PurchaseService;
 import jakarta.validation.Valid;
@@ -22,9 +23,12 @@ import java.util.function.Supplier;
  * Kunden ser en ordreoversigt og skal markere, at fortrydelsesretten bortfalder,
  * før købet kan gennemføres. Uden markeringen bliver der ikke kaldt noget i PurchaseService.
  *
- * Siden kræver login, fordi /checkout ikke står på listen over offentlige sider i SecurityConfig.
- * Der er endnu ingen rigtig betaling: købet registreres direkte. Når Stripe kommer på,
- * er det kaldet til purchaseService nedenfor, der skal skiftes ud med "opret Stripe-session".
+ * This is the first step of the purchase flow:
+ * checkout page (this) → PurchaseService creates a PENDING purchase → test payment page → PAID.
+ * The purchase is only started when the checkbox is ticked, so the waiver is always accepted
+ * before payment. With Stripe, the redirect goes to Stripe's checkout instead of /test-payment.
+ *
+ * Requires login, because /checkout is not in the public pages in SecurityConfig.
  */
 @Controller
 @RequestMapping("/checkout")
@@ -79,12 +83,7 @@ public class CheckoutController {
                 () -> purchaseService.buyYearPass(authentication.getName(), eventId));
     }
 
-    // --- Kvittering ---
-
-    @GetMapping("/complete")
-    public String complete() {
-        return "checkout/complete";
-    }
+    // --- Errors ---
 
     @ExceptionHandler(NotFoundException.class)
     @ResponseStatus(HttpStatus.NOT_FOUND)
@@ -95,19 +94,20 @@ public class CheckoutController {
     // --- Fælles ---
 
     private String handlePurchase(CheckoutForm form, BindingResult bindingResult, Model model,
-                                  Supplier<CheckoutSummary> summary, String actionUrl, Runnable purchase) {
+                                  Supplier<CheckoutSummary> summary, String actionUrl,
+                                  Supplier<Purchase> startPurchase) {
         if (bindingResult.hasErrors()) {
             // Checkboxen er ikke markeret: vis siden igen med fejlen. Intet bliver købt.
             return showPage(model, summary.get(), actionUrl, form, false);
         }
 
         try {
-            purchase.run();
+            // Creates a PENDING purchase (or continues an unfinished one) and starts the payment
+            Purchase started = startPurchase.get();
+            return "redirect:/test-payment/" + started.getPaymentReference();
         } catch (AlreadyPurchasedException e) {
             return showPage(model, summary.get(), actionUrl, form, true);
         }
-
-        return "redirect:/checkout/complete";
     }
 
     private String showPage(Model model, CheckoutSummary summary, String actionUrl,

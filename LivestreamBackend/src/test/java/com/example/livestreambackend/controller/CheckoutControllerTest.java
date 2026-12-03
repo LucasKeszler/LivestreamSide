@@ -4,6 +4,7 @@ import com.example.livestreambackend.config.SecurityConfig;
 import com.example.livestreambackend.dto.CheckoutSummary;
 import com.example.livestreambackend.exception.AlreadyPurchasedException;
 import com.example.livestreambackend.exception.NotFoundException;
+import com.example.livestreambackend.model.Purchase;
 import com.example.livestreambackend.service.CheckoutService;
 import com.example.livestreambackend.service.PurchaseService;
 import org.junit.jupiter.api.BeforeEach;
@@ -112,21 +113,34 @@ class CheckoutControllerTest {
         verify(purchaseService, never()).buyYearPass(any(), any());
     }
 
+    /** A started purchase, as PurchaseService returns it: only the payment reference is used here. */
+    private static Purchase startedPurchase(String paymentReference) {
+        Purchase purchase = mock(Purchase.class);
+        when(purchase.getPaymentReference()).thenReturn(paymentReference);
+        return purchase;
+    }
+
     @Test
-    void buyVideo_withCheckbox_buysAndShowsReceipt() throws Exception {
+    void buyVideo_withCheckbox_startsPurchaseAndGoesToPayment() throws Exception {
+        Purchase started = startedPurchase("fakePayment_video");
+        when(purchaseService.buyVideo(EMAIL, 1L)).thenReturn(started);
+
         mockMvc.perform(post("/checkout/video/1").with(customer()).with(csrf())
                         .param("acceptWithdrawalWaiver", "true"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/checkout/complete"));
+                .andExpect(redirectedUrl("/test-payment/fakePayment_video"));
 
         verify(purchaseService).buyVideo(EMAIL, 1L);
     }
 
     @Test
-    void buyYearPass_withCheckbox_buysAndShowsReceipt() throws Exception {
+    void buyYearPass_withCheckbox_startsPurchaseAndGoesToPayment() throws Exception {
+        Purchase started = startedPurchase("fakePayment_pass");
+        when(purchaseService.buyYearPass(EMAIL, 2L)).thenReturn(started);
+
         mockMvc.perform(post("/checkout/year-pass/2").with(customer()).with(csrf())
                         .param("acceptWithdrawalWaiver", "true"))
-                .andExpect(redirectedUrl("/checkout/complete"));
+                .andExpect(redirectedUrl("/test-payment/fakePayment_pass"));
 
         verify(purchaseService).buyYearPass(EMAIL, 2L);
     }
@@ -161,10 +175,4 @@ class CheckoutControllerTest {
         verifyNoInteractions(purchaseService);
     }
 
-    @Test
-    void receiptPage_isShown() throws Exception {
-        mockMvc.perform(get("/checkout/complete").with(customer()))
-                .andExpect(status().isOk())
-                .andExpect(content().string(containsString("Tak for dit køb")));
-    }
 }
