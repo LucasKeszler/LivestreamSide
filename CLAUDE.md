@@ -115,36 +115,43 @@ PENDING ───────────────▶ PAID ──────
 Betaling er skjult bag `PaymentProvider` (Strategy-mønster / Dependency Inversion). Servicen kender kun interfacet, så `FakePaymentProvider` kan skiftes ud med en `StripePaymentProvider` uden at røre servicen.
 
 ```
-Kunde (index.html)          PurchaseController          PurchaseService              PaymentProvider
-  │ klik "Køb video"              │                            │                             │
-  │ POST /purchases/videos/{id} ─▶│ buyVideo(email, id) ──────▶│                             │
-  │                               │                            │ 1. har PAID adgang? → AlreadyPurchasedException
-  │                               │                            │ 2. findes PENDING? → returnér den (fortsæt)
-  │                               │                            │ 3. save(Purchase.ofVideo) (PENDING)
-  │                               │                            │ 4. startPayment(purchase) ─▶│ "fakePayment_<uuid>"
-  │                               │                            │ 5. attachPaymentReference(ref)
-  │◀── redirect:/test-payment/{ref} ◀──────── purchase ────────│
+Kunde (index.html)            CheckoutController            PurchaseService              PaymentProvider
+  │ klik "Køb video" (link)          │                            │                             │
+  │ GET /checkout/video/{id} ───────▶│ ordreoversigt + checkbox (fortrydelsesret, #12)          │
+  │ POST /checkout/video/{id} ──────▶│ checkbox ikke sat? → vis siden igen med fejl (intet købes)
+  │   (acceptWithdrawalWaiver=true)  │ buyVideo(email, id) ──────▶│                             │
+  │                                  │                            │ 1. har PAID adgang? → AlreadyPurchasedException
+  │                                  │                            │ 2. findes PENDING? → returnér den (fortsæt)
+  │                                  │                            │ 3. save(Purchase.ofVideo) (PENDING)
+  │                                  │                            │ 4. startPayment(purchase) ─▶│ "fakePayment_<uuid>"
+  │                                  │                            │ 5. attachPaymentReference(ref)
+  │◀── redirect:/test-payment/{ref} ◀┤◀─────── purchase ──────────│
   │
   │ GET /test-payment/{ref}  ──▶ TestPaymentController ─▶ getPendingPurchase(email, ref)  (ejer-tjek)
   │◀── test-payment.html (ordreoversigt + "Betal (test)" / "Annullér")
   │
   │ POST /test-payment/{ref}/pay     ─▶ (ejer-tjek) confirmPurchase(ref) ─▶ markAsPaid()  ─▶ redirect:/?paid
   │ POST /test-payment/{ref}/cancel  ─▶ (ejer-tjek) cancelPurchase(ref)  ─▶ cancel()      ─▶ redirect:/?cancelled
+  │
+  │ GET /my-purchases  ──▶ MyPurchasesController ─▶ MyPurchasesService (kun PAID-køb)
 ```
 
 **Routes**
 
 | Metode | URL | Controller → service | Resultat |
 |---|---|---|---|
-| POST | `/purchases/videos/{videoId}` | `PurchaseController` → `buyVideo(email, videoId)` | `redirect:/test-payment/{ref}`, eller `redirect:/?alreadyPurchased` |
-| POST | `/purchases/year-passes/{eventId}` | `PurchaseController` → `buyYearPass(email, eventId)` | Samme som ovenfor |
+| GET | `/checkout/video/{videoId}` | `CheckoutController` → `CheckoutService.getVideoSummary` | View `checkout/confirm` (ordreoversigt + checkbox) |
+| POST | `/checkout/video/{videoId}` | `CheckoutController` → `buyVideo(email, videoId)` | `redirect:/test-payment/{ref}`; uden checkbox eller ved allerede købt: siden igen med besked |
+| GET/POST | `/checkout/year-pass/{eventId}` | Samme som ovenfor med `buyYearPass` | Samme som ovenfor |
 | GET | `/test-payment/{ref}` | `TestPaymentController` → `getPendingPurchase(email, ref)` | View `test-payment` med model-attribut `purchase` |
 | POST | `/test-payment/{ref}/pay` | `TestPaymentController` → `confirmPurchase(ref)` | `redirect:/?paid` |
 | POST | `/test-payment/{ref}/cancel` | `TestPaymentController` → `cancelPurchase(ref)` | `redirect:/?cancelled` |
+| GET | `/my-purchases` | `MyPurchasesController` → `MyPurchasesService.getOverview(email)` | View `my-purchases` (aktive årspas + alle betalte køb) |
 
+- **Der er kun én vej ind i et køb: checkout-siden.** Fortrydelsesretten skal accepteres (tjekkes på serveren med `@AssertTrue` i `CheckoutForm`), før `buyVideo`/`buyYearPass` overhovedet kaldes. Den tidligere `PurchaseController` er fjernet, så der ikke findes en vej uden om checkboksen.
 - E-mailen hentes fra den indloggede bruger (`Principal.getName()`), **aldrig** fra en formular eller URL.
 - Alle routes kræver login (de står ikke i `permitAll()`).
-- `index.html` viser beskederne `?paid`, `?cancelled` og `?alreadyPurchased`.
+- `index.html` viser beskederne `?paid` og `?cancelled`. Købsknapperne er links til `/checkout/...`.
 - Servicemetoderne er `@Transactional`. Ændringer på en hentet entity (fx `markAsPaid()`) gemmes automatisk ved transaktionens slutning (dirty checking), så der skal ikke kaldes `save` igen.
 
 **Ejer-tjek:** `TestPaymentController` kalder `getPendingPurchase(email, ref)` i alle tre metoder (også før `pay` og `cancel`), så man kun kan se, betale og annullere sine egne køb. Er købet en andens, gives samme `NotFoundException` som hvis referencen ikke findes. `confirmPurchase(ref)` tjekker selv ikke ejeren, fordi Stripes webhook senere skal kalde den uden en indlogget bruger.

@@ -16,10 +16,9 @@
 <main>
     <h1>Taler og foredrag fra Folkemødet</h1>
 
-    <!-- Beskeder efter et køb (se PurchaseController og TestPaymentController) -->
+    <!-- Messages after a purchase (see TestPaymentController) -->
     <p class="success" th:if="${param.paid}">Tak for dit køb! Du har nu adgang.</p>
     <p class="info" th:if="${param.cancelled}">Betalingen blev annulleret. Du er ikke blevet trukket.</p>
-    <p class="error" th:if="${param.alreadyPurchased}">Du har allerede adgang til det, du prøvede at købe.</p>
     <p>Se debatter og foredrag fra Folkemødet på Bornholm. Køb en enkelt video eller et årspas til alle videoer fra ét år.</p>
 
     <p class="no-events" th:if="${groups.isEmpty()}">
@@ -48,11 +47,9 @@
                 <span th:text="${#numbers.formatDecimal(group.yearPassPrice, 1, 'POINT', 2, 'COMMA')} + ' kr.'">299,00 kr.</span>
                 – adgang til alle videoer fra dette år
             </p>
-            <!-- Køb kræver login. POST-formular, så th:action tilføjer CSRF-token. -->
-            <form sec:authorize="isAuthenticated()" method="post"
-                  th:action="@{/purchases/year-passes/{eventId}(eventId=${group.eventId})}">
-                <button type="submit">Køb årspas</button>
-            </form>
+            <!-- Buying requires login. The link goes to "Bekræft køb", where the purchase is started. -->
+            <a sec:authorize="isAuthenticated()" class="button"
+               th:href="@{/checkout/year-pass/{eventId}(eventId=${group.eventId})}">Køb årspas</a>
             <a sec:authorize="isAnonymous()" th:href="@{/login}">Log ind for at købe</a>
         </div>
 
@@ -78,11 +75,9 @@
                     <span th:text="${#numbers.formatDecimal(video.price, 1, 'POINT', 2, 'COMMA')} + ' kr.'">49,00 kr.</span>
                     <span th:unless="${video.available}">(kommer snart)</span>
                 </p>
-                <!-- Køb-knap: kun for videoer, der er uploadet, og kun for indloggede brugere -->
-                <form th:if="${video.available}" sec:authorize="isAuthenticated()" method="post"
-                      th:action="@{/purchases/videos/{videoId}(videoId=${video.id})}">
-                    <button type="submit">Køb video</button>
-                </form>
+                <!-- Buy link: only for uploaded videos and logged-in users -->
+                <a th:if="${video.available}" sec:authorize="isAuthenticated()" class="button"
+                   th:href="@{/checkout/video/{videoId}(videoId=${video.id})}">Køb video</a>
             </li>
         </ul>
     </section>
