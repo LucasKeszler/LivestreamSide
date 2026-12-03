@@ -17,4 +17,7 @@ public interface VideoRepository extends JpaRepository<Video, Long> {
      */
     @EntityGraph(attributePaths = {"event", "speakers"})
     List<Video> findAllBy();
+
+    /** Is this reference to the video service already used by another video? (videoReference is unique) */
+    boolean existsByVideoReference(String videoReference);
 }
