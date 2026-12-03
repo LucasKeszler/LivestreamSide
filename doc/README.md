@@ -54,7 +54,7 @@ Diagrammerne er opdateret, når strukturen ændrede sig. Ældre versioner ligger
 | User stories | GitHub Projects ("Folkemøde – Scrum") | Prioriteret backlog med acceptkriterier og storypoints |
 | Sprint-dokumentation | [`sprints/sprint-1.md`](sprints/sprint-1.md) (skabelon: [`sprints/_skabelon-sprint.md`](sprints/_skabelon-sprint.md)) | Planning, sprint review og retrospektiv for hvert sprint |
 | Burnup | `burndown/sprint-<nr>.png` (mangler endnu) | Fremdrift i hvert sprint |
-| Kundemøder | `kundemoeder/kundemoede-<nr>.md` (skabelon: [`kundemoeder/_skabelon-kundemoede.md`](kundemoeder/_skabelon-kundemoede.md)) | Krav, afklaringer og feedback fra kunden |
+| Kundemøder | [`kundemoeder/kundemoede-1.md`](kundemoeder/kundemoede-1.md) (skabelon: [`kundemoeder/_skabelon-kundemoede.md`](kundemoeder/_skabelon-kundemoede.md)) | Krav, afklaringer og feedback fra kunden |
 
 ### Sprintoversigt
 

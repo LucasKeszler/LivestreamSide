@@ -1,34 +1,44 @@
 # Kundemøde [nr] – [dato]
 
-**Deltagere:** [teamet] + [kunde]
-**Formål:** [fx Afklare krav til køb og adgang / Sprint review for sprint 2]
+> **Sådan bruges skabelonen:** Kopiér filen til `kundemoede-<nr>.md` i samme mappe, og erstat alle felter i [firkantede parenteser]. Se [`kundemoede-1.md`](kundemoede-1.md) for et udfyldt referat. Beslutninger, der ændrer systemet, skrives også ind som issues eller i diagrammerne (se "Konsekvenser for projektet").
+
+**Deltagere:** [navne fra gruppen] + Henrik Jørgensen (kunde)
+**Fravær:** [navne eller "Ingen"]
+**Referent:** [navn]
+**Sted/form:** [fysisk møde eller online]
+**Formål:** [mødets formål]
 
 ---
 
 ## Dagsorden
-1. [fx Gennemgang af wireframes]
-2. [fx Spørgsmål om årspas]
-3. [fx Demo af sprint 2]
+
+1. [punkt]
+2. [punkt]
+3. [punkt]
 
 ## Spørgsmål og svar
 
 | Spørgsmål | Kundens svar |
 |---|---|
-| [fx Gælder årspasset ét bestemt Folkemøde eller alle videoer på siden?] | [svar] |
-| | |
+| [spørgsmål] | [svar] |
 
 ## Beslutninger
-- [fx Årspasset gælder kun ét event og giver også adgang til videoer, der lægges op senere]
+
+- [beslutning]
 
 ## Feedback
-- [Hvad kunden kunne lide / ville have ændret]
+
+- **Kunden kunne lide:** [feedback]
+- **Kunden vil have ændret:** [feedback]
 
 ## Konsekvenser for projektet
 
 | Ændring | Påvirker | Issue |
 |---|---|---|
-| [fx Ny user story: ...] | Backlog | #[x] |
-| [fx `year` skal ikke længere være unik] | ER-diagram, `Event` | #[x] |
+| [ændring] | [backlog, diagram eller klasse] | #[nr] |
 
 ## Åbne punkter til næste møde
-- [ ]
+
+- [ ] [punkt]
+
+**Næste møde:** [dato og formål]
