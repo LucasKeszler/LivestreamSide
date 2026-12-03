@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="da" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Videoen findes ikke</title>
+</head>
+<body>
+<header>
+    <a th:href="@{/}"><strong>Folkemødet Videoer</strong></a>
+    <a th:href="@{/search}">Søg i videoer</a>
+    <div th:replace="~{fragments/auth :: authLinks}"></div>
+</header>
+
+<main>
+    <h1>Videoen findes ikke</h1>
+    <p>Videoen, du leder efter, findes ikke.</p>
+    <p><a th:href="@{/}">Tilbage til videoerne</a></p>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>
