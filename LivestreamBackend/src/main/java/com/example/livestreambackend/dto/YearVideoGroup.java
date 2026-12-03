@@ -9,19 +9,26 @@ import java.util.List;
  */
 public class YearVideoGroup {
 
+    private final Long eventId;
     private final int year;
     private final String eventTitle;
     private final String location;
     private final BigDecimal yearPassPrice;
     private final List<CatalogVideo> videos;
 
-    public YearVideoGroup(int year, String eventTitle, String location,
+    public YearVideoGroup(Long eventId, int year, String eventTitle, String location,
                           BigDecimal yearPassPrice, List<CatalogVideo> videos) {
+        this.eventId = eventId;
         this.year = year;
         this.eventTitle = eventTitle;
         this.location = location;
         this.yearPassPrice = yearPassPrice;
         this.videos = videos;
+    }
+
+    /** The event's id, used by the "Buy year pass" button. */
+    public Long getEventId() {
+        return eventId;
     }
 
     public int getYear() {

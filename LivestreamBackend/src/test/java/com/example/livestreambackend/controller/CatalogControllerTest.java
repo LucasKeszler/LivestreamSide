@@ -40,9 +40,9 @@ class CatalogControllerTest {
 
     private List<YearVideoGroup> twoYears() {
         return List.of(
-                new YearVideoGroup(2026, "Folkemødet 2026", "Allinge", new BigDecimal("299.00"),
+                new YearVideoGroup(1L, 2026, "Folkemødet 2026", "Allinge", new BigDecimal("299.00"),
                         List.of(video("Klimadebat", "Mette Hansen"))),
-                new YearVideoGroup(2025, "Folkemødet 2025", "Allinge", new BigDecimal("249.00"),
+                new YearVideoGroup(2L, 2025, "Folkemødet 2025", "Allinge", new BigDecimal("249.00"),
                         List.of(video("Sundhed for alle", "Ali Khan"))));
     }
 
@@ -84,7 +84,7 @@ class CatalogControllerTest {
                 List.of("Ali Khan", "Mette Hansen"), 55, new BigDecimal("39.50"),
                 "https://cdn.example.com/klima.jpg", true);
         when(videoCatalogService.getVideosGroupedByYear()).thenReturn(List.of(
-                new YearVideoGroup(2026, "Folkemødet 2026", "Allinge", new BigDecimal("299.00"),
+                new YearVideoGroup(1L, 2026, "Folkemødet 2026", "Allinge", new BigDecimal("299.00"),
                         List.of(klimadebat))));
 
         mockMvc.perform(get("/"))
@@ -107,7 +107,7 @@ class CatalogControllerTest {
     @Test
     void yearWithoutVideos_showsMessage() throws Exception {
         when(videoCatalogService.getVideosGroupedByYear()).thenReturn(List.of(
-                new YearVideoGroup(2026, "Folkemødet 2026", "Allinge", new BigDecimal("299.00"), List.of())));
+                new YearVideoGroup(1L, 2026, "Folkemødet 2026", "Allinge", new BigDecimal("299.00"), List.of())));
 
         mockMvc.perform(get("/"))
                 .andExpect(status().isOk())

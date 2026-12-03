@@ -48,6 +48,7 @@ public class VideoCatalogServiceImpl implements VideoCatalogService {
                 .toList();
 
         return new YearVideoGroup(
+                event.getId(),
                 event.getYear(),
                 event.getTitle(),
                 event.getLocation(),
