@@ -2,9 +2,9 @@
 
 Denne mappe indeholder de artefakter, vi har lavet og brugt til at udvikle Folkemødet Videoer: en hjemmeside, hvor taler og foredrag fra Folkemødet på Bornholm lægges op som videoer, og hvor brugerne køber adgang til enkeltvideoer eller et årspas.
 
-**Team:** [Navn 1], [Navn 2], [Navn 3], [Navn 4]
-**Roller:** Product Owner: [Navn] · Scrum Master: [Navn] · DevOps / repo-ansvarlig: [Navn]
-**Kunde:** [Navn / rolle]
+**Team:** Lucas, Mads, Jan og Damola
+**Roller:** Product Owner: Mads · Scrum Master: Lucas · DevOps / repo-ansvarlig: Lucas
+**Kunde:** Henrik Jørgensen
 **Metode:** Scrum med sprints á 1 uge (Iteration 1: 23/11–29/11, Iteration 2: 30/11–06/12, Iteration 3: 07/12–13/12)
 **Værktøjer:** GitHub (kode og pull requests), GitHub Projects (backlog, sprints, burnup), draw.io (diagrammer), Figma (wireframes)
 
@@ -26,21 +26,22 @@ Et eksempel på tråden er **"Køb video"**: use-casen *Køb adgang* → user st
 
 | Artefakt | Fil | Lavet | Brugt til |
 |---|---|---|---|
-| Use-case-diagram | `use-case.png` (`.drawio`) | Sprint [x] | Afgrænse systemet og finde aktører og funktioner sammen med kunden |
-| Use-case-beskrivelser | `use-cases.md` | Sprint [x] | Beskrive hovedforløb og alternative forløb for de vigtigste use-cases |
-| Domænemodel | `domaenemodel.png` (`.drawio`) | Sprint [x] | Fælles sprog om begreberne (Event, Video, Taler, Køb, Konto) |
-| ER-diagram (3NF) | v1 i FigJam, `er-diagram-v2.png` (`.drawio`) | Sprint 1 → v2 i sprint 2 | Grundlag for databasen og entity-klasserne |
-| Klassediagram | `klassediagram-v1.png`, `klassediagram-v2.png` (køb og betaling) | Sprint 1 → v2 i sprint 2 | Overblik over klasser, lag og relationer |
-| State machine – Purchase | `state-machine-purchase-v1.png`, `-v2.png` | Sprint 1 → v2 i sprint 2 | Tilstandene for et køb og hvornår kunden har adgang |
-| Wireframes (MVP) | `wireframes/` | Sprint [x] | Afklare flow og skærmbilleder med kunden før kodning |
+| Use-case-diagram | `use-case.png` (`.drawio`) | Ikke lavet endnu | Afgrænse systemet og finde aktører og funktioner sammen med kunden |
+| Use-case-beskrivelser | `use-cases.md` | Ikke lavet endnu | Beskrive hovedforløb og alternative forløb for de vigtigste use-cases |
+| Domænemodel | `domaenemodel.png` (`.drawio`) | Ikke lavet endnu | Fælles sprog om begreberne (Event, Video, Taler, Køb, Konto) |
+| ER-diagram (3NF) | v1 i FigJam, [`er-diagram-v2.png`](er-diagram-v2.png) ([`.drawio`](er-diagram-v2.drawio)) | Sprint 1 → v2 i sprint 2 | Grundlag for databasen og entity-klasserne |
+| Klassediagram | [`klassediagram-v1.png`](klassediagram-v1.png) (hele systemet), [`klassediagram-v2.png`](klassediagram-v2.png) (køb og betaling) | Sprint 1 → v2 i sprint 2 | Overblik over klasser, lag og relationer |
+| State machine – Purchase | [`state-machine-purchase-v1.png`](state-machine-purchase-v1.png), [`state-machine-purchase-v2.png`](state-machine-purchase-v2.png) | Sprint 1 → v2 i sprint 2 | Tilstandene for et køb og hvornår kunden har adgang |
+| Wireframes (MVP) | Figma ([Folkemødet Videoer](https://www.figma.com/design/IVYszglIYj2rOCohsvBOGD)). Eksport til `wireframes/` mangler | Sprint 1 | Afklare flow og skærmbilleder med kunden før kodning |
 
 ### Ændringer undervejs
 Diagrammerne er opdateret, når strukturen ændrede sig. Ældre versioner ligger med versionsnummer i filnavnet.
 
 | Artefakt | Version | Sprint | Hvad ændrede sig og hvorfor |
 |---|---|---|---|
-| [fx ER-diagram] | v1 → v2 | [x] | [fx Talere flyttet til egen SPEAKER-tabel med koblingstabel, da én video kan have flere talere (3NF)] |
-| | | | |
+| ER-diagram | v1 → v2 | 2 (issue #30) | `PURCHASE` fik `status` (følger state machine'en) og `payment_reference` (unik, kobler købet til betalingen). `UNIQUE(account_id, video_id)` og `UNIQUE(account_id, event_id)` blev fjernet, så en kunde kan købe igen efter en annulleret eller udløbet betaling. Reglen "kun ét betalt køb" håndhæves nu i `PurchaseService`. Talere ligger i deres egen tabel med en koblingstabel, fordi én video kan have flere talere (3NF). |
+| Klassediagram | v1 → v2 | 2 (issue #30) | v2 viser køb og betaling: `Purchase` har `status` og `paymentReference`, og status skiftes kun via overgangsmetoder. Betaling ligger bag `PaymentProvider` med `FakePaymentProvider`, så Stripe senere kan erstatte den uden at ændre `PurchaseServiceImpl`. Resten af systemet er uændret og står i v1. |
+| State machine – Purchase | v1 → v2 | 2 (issue #30) | v2 matcher koden: hver pil er én metode på `Purchase` (der findes ingen `setStatus()`), og en ulovlig overgang giver `IllegalStateException`, så købet beholder sin status. |
 
 ---
 
@@ -48,19 +49,20 @@ Diagrammerne er opdateret, når strukturen ændrede sig. Ældre versioner ligger
 
 | Artefakt | Fil | Brugt til |
 |---|---|---|
-| Definition of Done | `definition-of-done.md` | Fælles aftale om, hvornår en user story er færdig |
-| User stories | GitHub Projects + `backlog/` | Prioriteret backlog med acceptkriterier og storypoints |
-| Sprint-dokumentation | `sprints/sprint-<nr>.md` | Planning, sprint review og retrospektiv for hvert sprint |
-| Burnup | `burndown/sprint-<nr>.png` | Fremdrift i hvert sprint |
-| Kundemøder | `kundemoeder/kundemoede-<nr>.md` | Krav, afklaringer og feedback fra kunden |
+| Definition of Done | [`definition-of-done.md`](definition-of-done.md) | Fælles aftale om, hvornår en user story er færdig |
+| Branching-strategi | [`branching-strategi.md`](branching-strategi.md) | Hvordan koden går fra feature-branch til `dev`, `staging` og `main` |
+| User stories | GitHub Projects ("Folkemøde – Scrum") | Prioriteret backlog med acceptkriterier og storypoints |
+| Sprint-dokumentation | [`sprints/sprint-1.md`](sprints/sprint-1.md) (skabelon: [`sprints/_skabelon-sprint.md`](sprints/_skabelon-sprint.md)) | Planning, sprint review og retrospektiv for hvert sprint |
+| Burnup | `burndown/sprint-<nr>.png` (mangler endnu) | Fremdrift i hvert sprint |
+| Kundemøder | `kundemoeder/kundemoede-<nr>.md` (skabelon: [`kundemoeder/_skabelon-kundemoede.md`](kundemoeder/_skabelon-kundemoede.md)) | Krav, afklaringer og feedback fra kunden |
 
 ### Sprintoversigt
 
 | Sprint | Periode | Sprintmål | Planlagt | Færdig | Vigtigste læring |
 |---|---|---|---|---|---|
-| 1 | 23/11–29/11 | Fundament, konto, login og katalog | 16 → 27 | ca. 20 | [fx Stories blev taget ind uden for planen; intet blev færdigt efter 26/11] |
-| 2 | 30/11–06/12 | [Demo til kunden: katalog, konto, køb og afspilning] | [x] | [x] | |
-| 3 | 07/12–13/12 | [Finpudsning ud fra kundens feedback] | [x] | [x] | |
+| 1 | 23/11–29/11 | Fundamentet er på plads, og en gæst kan se videoerne pr. år, oprette en konto og logge ind | 16 → ca. 27 point | ca. 20 point | Stories blev taget ind uden for planen, og intet blev færdigt efter 26/11. Fremover tager vi kun stories fra det nuværende sprint og holder daily standup kl. 10 på Discord |
+| 2 | 30/11–06/12 | I gang | Udfyldes ved sprintslut | Udfyldes ved sprintslut | Udfyldes ved sprintslut |
+| 3 | 07/12–13/12 | Ikke startet | – | – | – |
 
 ---
 
@@ -69,4 +71,5 @@ Diagrammerne er opdateret, når strukturen ændrede sig. Ældre versioner ligger
 - Spring Boot + Thymeleaf + MySQL, lagdelt: Controller → Service → Repository
 - Spring Security med rollerne USER og ADMIN
 - Video-hosting og betaling ligger bag interfaces (`VideoProvider`, `PaymentProvider`), så tjenesten kan skiftes uden at ændre resten af systemet (Strategy-mønster / Dependency Inversion)
+- Tests kører på en H2-database i hukommelsen og kræver ikke MySQL
 - Detaljerede konventioner står i `CLAUDE.md` i roden af repoet
