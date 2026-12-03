@@ -6,7 +6,7 @@
 
 ## 1. Sprintplanning
 
-**Dato:** 24/11 · **Deltagere:** [navne]
+**Dato:** 24/11 · **Deltagere:** Lucas, Mads, Jan og Damola
 
 **Kapacitet:** Første sprint, så velocity var ukendt. Vi planlagde forsigtigt, fordi opsætning (repo, Spring Boot, database, GitHub Projects) også skulle laves.
 
@@ -14,20 +14,20 @@
 
 | Issue | User story | Point | Ansvarlig |
 |---|---|---|---|
-| #6 | Oprette en konto | 5 | [navn] |
-| #7 | Logge ind og ud | 3 | [navn] |
-| #16 | Oprette et event | 3 | [navn] |
-| #3 | Se videoer grupperet pr. år | 3 | [navn] |
-| #4 | Se en videos detaljer | 2 | [navn] |
+| #6 | Oprette en konto | 5 | Mads |
+| #7 | Logge ind og ud | 3 | Mads |
+| #16 | Oprette et event | 3 | Mads |
+| #3 | Se videoer grupperet pr. år | 3 | Jan |
+| #4 | Se en videos detaljer | 2 | Lucas |
 | | **I alt** | **16** | |
 
-**Rækkefølge efter afhængigheder:** Konto → login → event → katalog → videodetaljer. Fundamentet (entities, repositories, databaseopsætning) blev lavet først af [navn], så resten af gruppen kunne bygge videre på det.
+**Rækkefølge efter afhængigheder:** Konto → login → event → katalog → videodetaljer. Fundamentet (entities, repositories, databaseopsætning) blev lavet først af Lucas, så resten af gruppen kunne bygge videre på det.
 
 ---
 
-## 3. Sprint review
+## 2. Intern sprint review
 
-**Dato:** [dato] · **Deltagere:** [teamet + kunden?]
+**Dato:** 30/11 · **Deltagere:** Lucas, Mads, Jan og Damola
 
 **Færdigt:**
 - Fundament: entities (`Account`, `Event`, `Speaker`, `Video`), repositories og MySQL-opsætning
@@ -38,11 +38,11 @@
 - [Tilføjet undervejs: #5 Søgning, #20 Handelsbetingelser/CVR, købslogik til #9–#11 – ret listen]
 
 **Ikke nået (tilbage i backloggen / videre til sprint 2):**
-- #4 Se en videos detaljer – [grund]
+- #4 Se en videos detaljer – Vi overvurderede, hvor meget tid vi havde
 - [andre]
 
 **Kundens feedback:**
-- [Hvis kunden så sprintet – ellers: "Ingen demo i sprint 1. Første demo planlagt til slutningen af sprint 2."]
+- Ingen demo i sprint 1. Første demo planlagt til slutningen af sprint 2.
 
 **Burnup:** `../burndown/sprint-1.png`
 
@@ -56,32 +56,37 @@
 
 ---
 
-## 4. Retrospektiv
+## 3. Retrospektiv
 
-**Dato:** [dato] · **Deltagere:** [teamet]
+**Dato:** 30/11/26 · **Deltagere:** Lucas, Mads, Jan og Damola
 
 **Hvad gik godt?**
-- [fx Fundamentet blev lavet først, så alle byggede på samme entities]
-- [fx Fælles CLAUDE.md og Definition of Done gav ensartet kode]
-- [fx Pull requests med `Closes #` holdt boardet opdateret automatisk]
+- Fundamentet blev lavet først, så alle byggede på samme entities
+- Fælles CLAUDE.md og Definition of Done gav ensartet kode
+- Pull requests med `Closes #` holdt boardet opdateret automatisk
+- Lavede merge process så kode skulle godkendes før det kom på main
+- Lærte at gøre brug af github projects hvilke gjorde uddelegering af opgaver nemmere
 
 **Hvad gik mindre godt?**
-- [fx Et teammedlem lavede stories uden for sprintet i stedet for de planlagte]
-- [fx Intet blev færdigt de sidste dage af sprintet – hvorfor?]
-- [fx Purchase blev bygget uden status, så koden afviger fra state machine'en og ER-diagrammet]
-- [fx Problemer med branch-reglerne på GitHub forsinkede merges]
+- Et teammedlem lavede stories uden for sprintet i stedet for de planlagte
+- Intet blev færdigt de sidste dage af sprintet – Scrum master fejlede i kommunikation på grund manglende tid
+- Purchase blev bygget uden status, så koden afviger fra state machine'en og ER-diagrammet
+- Problemer med branch-reglerne på GitHub forsinkede merges
 
 **Hvad gør vi anderledes i sprint 2?**
 
 | Handling | Ansvarlig |
 |---|---|
-| [fx Kun stories fra det nuværende sprint; er man færdig, hjælper man de andre først] | Alle |
-| [fx Pull requests reviewes samme dag] | [navn] |
-| [fx Afvigelser mellem kode og diagrammer aftales i gruppen, før der kodes videre] | Alle |
+| Kun stories fra det nuværende sprint; er man færdig, hjælper man de andre først | Alle |
+| Pull requests reviewes samme dag | Lucas |
+| Afvigelser mellem kode og diagrammer aftales i gruppen, før der kodes videre | Alle |
+| Sprede opgaver mere ud i løbet af ugen | Alle |
+| Hver person har mindst én story i gang fra dag 1 | Alle |
+| Daily standup kl 10 på discord | Alle |
 
 ---
 
-## 5. Opdaterede artefakter i dette sprint
+## 4. Opdaterede artefakter i dette sprint
 
 - [x] Klassediagram (første version)
 - [x] State machine for Purchase
