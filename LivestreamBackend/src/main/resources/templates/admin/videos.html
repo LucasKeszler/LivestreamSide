@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="da" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Admin – Videoer</title>
+</head>
+<body>
+<main>
+    <h1>Videoer</h1>
+    <p><a th:href="@{/admin/events}">Gå til events</a></p>
+
+    <p class="success" th:if="${param.created}">Videoen er tilføjet.</p>
+
+    <section>
+        <h2>Tilføj video</h2>
+
+        <p th:if="${#lists.isEmpty(events)}">
+            Der er ingen events endnu. <a th:href="@{/admin/events}">Opret et event</a> først.
+        </p>
+
+        <!-- th:action adds the CSRF token automatically, which Spring Security requires -->
+        <form th:unless="${#lists.isEmpty(events)}" th:action="@{/admin/videos}" th:object="${form}"
+              method="post" novalidate>
+            <div>
+                <label for="eventId">Event</label>
+                <select id="eventId" th:field="*{eventId}" required>
+                    <option value="">Vælg event</option>
+                    <option th:each="event : ${events}" th:value="${event.id}"
+                            th:text="${event.year} + ' – ' + ${event.title}">2026 – Folkemødet 2026</option>
+                </select>
+                <p class="error" th:if="${#fields.hasErrors('eventId')}" th:errors="*{eventId}"></p>
+            </div>
+            <div>
+                <label for="title">Titel</label>
+                <input id="title" type="text" th:field="*{title}" placeholder="Klimadebat på Folkemødet" required>
+                <p class="error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></p>
+            </div>
+            <div>
+                <label for="speakerNames">Talere (mindst én, adskilt med komma)</label>
+                <input id="speakerNames" type="text" th:field="*{speakerNames}"
+                       placeholder="Mette Hansen, Lars Jensen" required>
+                <p class="error" th:if="${#fields.hasErrors('speakerNames')}" th:errors="*{speakerNames}"></p>
+            </div>
+            <div>
+                <label for="description">Beskrivelse</label>
+                <textarea id="description" th:field="*{description}" rows="4"></textarea>
+                <p class="error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></p>
+            </div>
+            <div>
+                <label for="durationMinutes">Varighed (minutter)</label>
+                <input id="durationMinutes" type="number" th:field="*{durationMinutes}" min="1" max="1440">
+                <p class="error" th:if="${#fields.hasErrors('durationMinutes')}" th:errors="*{durationMinutes}"></p>
+            </div>
+            <div>
+                <label for="price">Pris (kr.)</label>
+                <input id="price" type="number" th:field="*{price}" min="0.01" step="0.01" required>
+                <p class="error" th:if="${#fields.hasErrors('price')}" th:errors="*{price}"></p>
+            </div>
+            <div>
+                <label for="thumbnailUrl">Thumbnail (link til billede)</label>
+                <input id="thumbnailUrl" type="url" th:field="*{thumbnailUrl}" placeholder="https://...">
+                <p class="error" th:if="${#fields.hasErrors('thumbnailUrl')}" th:errors="*{thumbnailUrl}"></p>
+            </div>
+            <div>
+                <label for="videoReference">Video-reference (ID hos videotjenesten)</label>
+                <input id="videoReference" type="text" th:field="*{videoReference}" placeholder="fx 3f2a9c1e-...">
+                <p class="hint">Kun referencen gemmes, ikke selve filen. Kan udfyldes senere, hvis videoen ikke er uploadet endnu.</p>
+                <p class="error" th:if="${#fields.hasErrors('videoReference')}" th:errors="*{videoReference}"></p>
+            </div>
+            <button type="submit">Tilføj video</button>
+        </form>
+    </section>
+
+    <section>
+        <h2>Eksisterende videoer</h2>
+        <p th:if="${#lists.isEmpty(videos)}">Der er ingen videoer endnu.</p>
+
+        <table th:unless="${#lists.isEmpty(videos)}">
+            <thead>
+            <tr>
+                <th>År</th>
+                <th>Titel</th>
+                <th>Talere</th>
+                <th>Pris</th>
+                <th>Status</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="video : ${videos}">
+                <td th:text="${video.year}">2026</td>
+                <td th:text="${video.title}">Klimadebat</td>
+                <td th:text="${#strings.listJoin(video.speakerNames, ', ')}">Mette Hansen</td>
+                <td th:text="${#numbers.formatDecimal(video.price, 1, 'POINT', 2, 'COMMA')} + ' kr.'">49,00 kr.</td>
+                <td th:text="${video.available} ? 'Klar' : 'Mangler videofil'">Mangler videofil</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+</body>
+</html>
