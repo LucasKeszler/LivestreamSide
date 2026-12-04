@@ -1,7 +1,9 @@
 package com.example.livestreambackend.service;
 
 import com.example.livestreambackend.dto.CatalogVideo;
+import com.example.livestreambackend.dto.VideoDetails;
 import com.example.livestreambackend.dto.YearVideoGroup;
+import com.example.livestreambackend.exception.NotFoundException;
 import com.example.livestreambackend.model.Event;
 import com.example.livestreambackend.model.Speaker;
 import com.example.livestreambackend.model.Video;
@@ -10,10 +12,9 @@ import com.example.livestreambackend.repository.VideoRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Comparator;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
+import java.util.*;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static java.util.stream.Collectors.groupingBy;
 
@@ -72,4 +73,38 @@ public class VideoCatalogServiceImpl implements VideoCatalogService {
                 video.getThumbnailUrl(),
                 video.isAvailable());
     }
+
+    @Override
+    @Transactional(readOnly = true)
+    public VideoDetails getVideoDetails(Long videoId) {
+        Video video = videoRepository.findById(videoId)
+                .orElseThrow(() -> new NotFoundException("Video not found: "  + videoId));
+        return toVideoDetails(video);
+    }
+
+    private VideoDetails toVideoDetails(Video video) {
+        List<String> speakers = video.getSpeakers().stream()
+                .map(this::describeSpeaker)
+                .sorted()
+                .toList();
+
+        return new VideoDetails(
+                video.getId(),
+                video.getTitle(),
+                video.getDescription(),
+                speakers,
+                video.getDurationMinutes(),
+                video.getPrice(),
+                video.isAvailable(),
+                video.getEvent().getTitle());
+    }
+
+    private String describeSpeaker(Speaker speaker) {
+        return Stream.of(speaker.getName(), speaker.getTitle(), speaker.getOrganization())
+                .filter(Objects::nonNull)
+                .filter(text -> !text.isBlank())
+                .collect(Collectors.joining(", "));
+    }
+
+
 }

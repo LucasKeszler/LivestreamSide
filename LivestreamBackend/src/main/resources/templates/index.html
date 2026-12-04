@@ -65,7 +65,7 @@
                      style="width:320px;height:180px;background:#ddd;display:flex;align-items:center;justify-content:center">
                     Intet billede
                 </div>
-                <h3 th:text="${video.title}">Videotitel</h3>
+                <h3><a th:href="@{/videos/{videoId}(videoId=${video.id})}" th:text="${video.title}">Videotitel</a></h3>
                 <p th:unless="${video.speakerNames.isEmpty()}">
                     <span th:text="${#strings.listJoin(video.speakerNames, ', ')}">Navn, Navn</span>
                 </p>

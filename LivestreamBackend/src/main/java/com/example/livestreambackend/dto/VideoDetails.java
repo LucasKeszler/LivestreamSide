@@ -1,0 +1,68 @@
+package com.example.livestreambackend.dto;
+
+import java.math.BigDecimal;
+import java.util.List;
+
+/**
+ * What the video details page (/videos/{id}) shows about one video.
+ * Built by VideoCatalogService, so the page never touches the Video entity directly.
+ * <p>
+ * Each entry in {@link #getSpeakers()} is one speaker as ready-made text,
+ * e.g. "Anna Holm, Klimaforsker, Københavns Universitet".
+ * The video file itself is deliberately not included: it is only given to customers
+ * who have bought access (user story #13).
+ */
+public class VideoDetails {
+
+    private final Long id;
+    private final String title;
+    private final String description;
+    private final List<String> speakers;
+    private final Integer durationMinutes;
+    private final BigDecimal price;
+    private final boolean available;
+    private final String eventTitle;
+
+    public VideoDetails(Long id, String title, String description, List<String> speakers, Integer durationMinutes, BigDecimal price, boolean available, String eventTitle) {
+        this.id = id;
+        this.title = title;
+        this.description = description;
+        this.speakers = List.copyOf(speakers);
+        this.durationMinutes = durationMinutes;
+        this.price = price;
+        this.available = available;
+        this.eventTitle = eventTitle;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public List<String> getSpeakers() {
+        return speakers;
+    }
+
+    public Integer getDurationMinutes() {
+        return durationMinutes;
+    }
+
+    public BigDecimal getPrice() {
+        return price;
+    }
+
+    public boolean isAvailable() {
+        return available;
+    }
+
+    public String getEventTitle() {
+        return eventTitle;
+    }
+}

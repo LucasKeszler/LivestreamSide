@@ -1,7 +1,9 @@
 package com.example.livestreambackend.service;
 
 import com.example.livestreambackend.dto.CatalogVideo;
+import com.example.livestreambackend.dto.VideoDetails;
 import com.example.livestreambackend.dto.YearVideoGroup;
+import com.example.livestreambackend.exception.NotFoundException;
 import com.example.livestreambackend.model.Event;
 import com.example.livestreambackend.model.Speaker;
 import com.example.livestreambackend.model.Video;
@@ -12,8 +14,10 @@ import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -121,5 +125,55 @@ class VideoCatalogServiceImplTest {
         assertThat(video.getPrice()).isEqualByComparingTo("49.00");
         assertThat(video.getThumbnailUrl()).isEqualTo("thumb.jpg");
         assertThat(video.isAvailable()).isFalse();
+    }
+
+    // ---------- getVideoDetails ----------
+
+    @Test
+    void videoDetails_containsVideoAndEventInfo() {
+        Video video = video("Klimadebat", event2026, "vid-1");
+        when(videoRepository.findById(1L)).thenReturn(Optional.of(video));
+
+        VideoDetails details = catalogService.getVideoDetails(1L);
+
+        assertThat(details.getTitle()).isEqualTo("Klimadebat");
+        assertThat(details.getDescription()).isEqualTo("Beskrivelse");
+        assertThat(details.getDurationMinutes()).isEqualTo(45);
+        assertThat(details.getPrice()).isEqualByComparingTo("49.00");
+        assertThat(details.getEventTitle()).isEqualTo("Folkemødet 2026");
+        assertThat(details.isAvailable()).isTrue();
+    }
+
+    @Test
+    void videoDetails_speakersAreDescribedAndSorted_missingFieldsLeftOut() {
+        Speaker withEverything = new Speaker("Mette Hansen", "Journalist", "DR", "Lang bio");
+        Speaker withoutTitle = new Speaker("Anders Holm", null, "Københavns Universitet", null);
+        Speaker nameOnly = new Speaker("Bo Jensen");
+        Video video = video("Klimadebat", event2026, "vid-1", withEverything, withoutTitle, nameOnly);
+        when(videoRepository.findById(1L)).thenReturn(Optional.of(video));
+
+        VideoDetails details = catalogService.getVideoDetails(1L);
+
+        // The bio is not part of the text, and null fields give no extra commas
+        assertThat(details.getSpeakers()).containsExactly(
+                "Anders Holm, Københavns Universitet",
+                "Bo Jensen",
+                "Mette Hansen, Journalist, DR");
+    }
+
+    @Test
+    void videoDetails_videoWithoutFile_isNotAvailable() {
+        Video video = video("Afslutningsdebat", event2026, null);
+        when(videoRepository.findById(9L)).thenReturn(Optional.of(video));
+
+        assertThat(catalogService.getVideoDetails(9L).isAvailable()).isFalse();
+    }
+
+    @Test
+    void videoDetails_unknownVideo_throwsNotFound() {
+        when(videoRepository.findById(99L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> catalogService.getVideoDetails(99L))
+                .isInstanceOf(NotFoundException.class);
     }
 }
