@@ -4,18 +4,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Testbetaling</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
-<header>
-    <a th:href="@{/}"><strong>Folkemødet Videoer</strong></a>
-    <div th:replace="~{fragments/auth :: authLinks}"></div>
-</header>
+<header th:replace="~{fragments/header :: header}"></header>
 
-<main>
+<main class="narrow">
     <!--
-        Testbetalingsside (wireframe 6: Bekræft køb).
-        Spiller betalingsudbyderens rolle, indtil Stripe kobles på (se FakePaymentProvider).
-        Model: "purchase" (Purchase) – sættes af TestPaymentController.
+        Test payment page (wireframe 6: Bekræft køb).
+        Plays the payment provider's part until Stripe is connected (see FakePaymentProvider).
+        Model: "purchase" (Purchase) – set by TestPaymentController.
     -->
     <p class="notice"><strong>Testbetaling:</strong> Der bliver ikke trukket rigtige penge.</p>
 
@@ -42,14 +40,13 @@
         </dl>
     </section>
 
-
-    <!-- Kun et PENDING-køb kan betales eller annulleres (se state machine) -->
+    <!-- Only a PENDING purchase can be paid or cancelled (see the state machine) -->
     <div th:if="${purchase.status.name() == 'PENDING'}" class="payment-actions">
         <form th:action="@{/test-payment/{ref}/pay(ref=${purchase.paymentReference})}" method="post">
             <button type="submit">Betal (test)</button>
         </form>
         <form th:action="@{/test-payment/{ref}/cancel(ref=${purchase.paymentReference})}" method="post">
-            <button type="submit">Annullér</button>
+            <button type="submit" class="secondary">Annullér</button>
         </form>
     </div>
 

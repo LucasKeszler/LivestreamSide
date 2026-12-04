@@ -4,23 +4,21 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title th:text="${playback.title}">Afspil video</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
-<header>
-    <a th:href="@{/}"><strong>Folkemødet Videoer</strong></a>
-    <a th:href="@{/search}">Søg i videoer</a>
-    <div th:replace="~{fragments/auth :: authLinks}"></div>
-</header>
+<header th:replace="~{fragments/header :: header}"></header>
 
 <main>
+    <p class="back-link"><a th:href="@{/}">← Tilbage til videoerne</a></p>
+
     <h1 th:text="${playback.title}">Videotitel</h1>
-    <p th:text="${playback.eventTitle}">Folkemødet 2026</p>
+    <p class="event" th:text="${playback.eventTitle}">Folkemødet 2026</p>
 
     <!-- Has access and the video is uploaded: show the player with the signed link -->
     <section th:if="${playback.playbackUrl}" class="player">
         <iframe th:src="${playback.playbackUrl}" th:title="${playback.title}"
-                width="960" height="540" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen
-                style="max-width:100%;border:0"></iframe>
+                width="960" height="540" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
 
         <p class="access-type" th:switch="${playback.accessType.name()}">
             <span th:case="'YEAR_PASS'">✓ Via årspas <span th:text="${playback.year}">2026</span></span>
@@ -35,20 +33,16 @@
 
     <!-- No access: locked player and the two ways to buy (no player, no link) -->
     <section th:unless="${playback.hasAccess}" class="locked">
-        <div class="locked-player" role="img" aria-label="Låst video"
-             style="width:960px;max-width:100%;height:540px;background:#ddd;display:flex;align-items:center;justify-content:center">
+        <div class="locked-player" role="img" aria-label="Låst video">
             🔒 Køb adgang for at se videoen
         </div>
-        <p>
-            <a th:href="@{/checkout/video/{id}(id=${playback.videoId})}">Køb video</a>
-            ·
-            <a th:href="@{/checkout/year-pass/{id}(id=${playback.eventId})}">
+        <p class="actions">
+            <a class="button" th:href="@{/checkout/video/{id}(id=${playback.videoId})}">Køb video</a>
+            <a class="button secondary" th:href="@{/checkout/year-pass/{id}(id=${playback.eventId})}">
                 Køb årspas <span th:text="${playback.year}">2026</span>
             </a>
         </p>
     </section>
-
-    <p><a th:href="@{/}">Tilbage til videoerne</a></p>
 </main>
 
 <footer th:replace="~{fragments/footer :: footer}"></footer>

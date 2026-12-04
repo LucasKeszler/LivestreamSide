@@ -4,15 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Admin – Events</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
+<header th:replace="~{fragments/header :: header}"></header>
 <main>
     <h1>Events</h1>
     <p><a th:href="@{/admin/videos}">Gå til videoer</a></p>
 
     <p class="success" th:if="${param.created}">Eventet er oprettet.</p>
 
-    <section>
+    <section class="admin-section">
         <h2>Opret event</h2>
 
         <!-- th:action tilføjer automatisk CSRF-token, som Spring Security kræver -->
@@ -45,7 +47,7 @@
         </form>
     </section>
 
-    <section>
+    <section class="admin-section">
         <h2>Eksisterende events</h2>
 
         <p th:if="${#lists.isEmpty(events)}">Der er ingen events endnu.</p>
@@ -70,5 +72,6 @@
         </table>
     </section>
 </main>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
 </body>
 </html>

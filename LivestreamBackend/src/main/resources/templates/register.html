@@ -4,9 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Opret konto</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
-<main>
+<header th:replace="~{fragments/header :: header}"></header>
+<main class="narrow">
     <h1>Opret konto</h1>
 
     <!-- th:action tilføjer automatisk CSRF-token, som Spring Security kræver -->

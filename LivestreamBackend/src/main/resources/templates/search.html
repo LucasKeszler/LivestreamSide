@@ -4,13 +4,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Søg i videoer</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
+<header th:replace="~{fragments/header :: header}"></header>
+
 <main>
     <h1>Søg i videoer</h1>
 
     <!-- GET, so the search ends up in the URL and can be shared as a link -->
-    <form th:action="@{/search}" method="get" role="search">
+    <form class="search-form" th:action="@{/search}" method="get" role="search">
         <div>
             <label for="q">Søg i titel og taler</label>
             <input id="q" name="q" type="search" th:value="${q}" placeholder="Fx klima eller et navn">
@@ -28,7 +31,7 @@
         <button type="submit">Søg</button>
     </form>
 
-    <p th:if="${!results.isEmpty()}"
+    <p class="result-count" th:if="${!results.isEmpty()}"
        th:text="${results.size() == 1} ? '1 video fundet' : ${results.size()} + ' videoer fundet'">3 videoer fundet</p>
 
     <!-- Clear message when nothing matches (acceptance criterion) -->
@@ -47,11 +50,13 @@
                 Talere: <span th:text="${#strings.listJoin(video.speakerNames, ', ')}">Navn, Navn</span>
             </p>
             <p>
-                Pris: <span th:text="${#numbers.formatDecimal(video.price, 1, 'POINT', 2, 'COMMA')} + ' kr.'">49,00 kr.</span>
-                <span th:unless="${video.available}">(kommer snart)</span>
+                Pris: <span class="price" th:text="${#numbers.formatDecimal(video.price, 1, 'POINT', 2, 'COMMA')} + ' kr.'">49,00 kr.</span>
+                <span class="badge" th:unless="${video.available}">kommer snart</span>
             </p>
         </li>
     </ul>
 </main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
 </body>
 </html>

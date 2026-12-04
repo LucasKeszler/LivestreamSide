@@ -3,8 +3,8 @@
 <body>
 
 <!--
-    Genbrugelig login/logout-del til headeren.
-    Indsæt den hvor som helst med:
+    Login/logout links for the header. Used by fragments/header.
+    Can also be inserted on its own with:
         <div th:replace="~{fragments/auth :: authLinks}"></div>
 -->
 <div th:fragment="authLinks" class="auth-links">
@@ -14,10 +14,10 @@
     </th:block>
 
     <th:block sec:authorize="isAuthenticated()">
-        <span sec:authentication="name"></span>
+        <span class="user-email" sec:authentication="name"></span>
         <a th:href="@{/my-purchases}">Mine køb</a>
-        <!-- Logout skal være en POST-formular med CSRF-token, ikke et almindeligt link -->
-        <form th:action="@{/logout}" method="post" style="display:inline">
+        <!-- Logout must be a POST form with a CSRF token, not a plain link -->
+        <form th:action="@{/logout}" method="post" class="logout-form">
             <button type="submit">Log ud</button>
         </form>
     </th:block>

@@ -4,9 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Log ind</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
-<main>
+<header th:replace="~{fragments/header :: header}"></header>
+<main class="narrow">
     <h1>Log ind</h1>
 
     <p class="success" th:if="${param.registered}">Din konto er oprettet. Du kan nu logge ind.</p>
@@ -31,5 +33,6 @@
 
     <p>Har du ikke en konto? <a th:href="@{/register}">Opret konto</a></p>
 </main>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
 </body>
 </html>
