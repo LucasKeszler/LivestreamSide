@@ -4,51 +4,74 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title th:text="${playback.title}">Afspil video</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
-<header>
-    <a th:href="@{/}"><strong>Folkemødet Videoer</strong></a>
-    <a th:href="@{/search}">Søg i videoer</a>
-    <div th:replace="~{fragments/auth :: authLinks}"></div>
-</header>
+<header th:replace="~{fragments/header :: header}"></header>
 
 <main>
-    <h1 th:text="${playback.title}">Videotitel</h1>
-    <p th:text="${playback.eventTitle}">Folkemødet 2026</p>
+    <!-- Wireframe 3 (ingen adgang) and 4 (har adgang) -->
+    <p class="breadcrumb">
+        <a th:href="@{/}">Videoer</a> /
+        <span th:text="${playback.eventTitle}">Folkemødet 2026</span> /
+        <a th:href="@{/videos/{id}(id=${playback.videoId})}" th:text="${playback.title}">Videotitel</a>
+    </p>
 
-    <!-- Has access and the video is uploaded: show the player with the signed link -->
-    <section th:if="${playback.playbackUrl}" class="player">
-        <iframe th:src="${playback.playbackUrl}" th:title="${playback.title}"
-                width="960" height="540" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen
-                style="max-width:100%;border:0"></iframe>
+    <div class="video-layout">
+        <div>
+            <!-- Has access and the video is uploaded: show the player with the signed link -->
+            <iframe th:if="${playback.playbackUrl}" class="player-frame"
+                    th:src="${playback.playbackUrl}" th:title="${playback.title}"
+                    width="960" height="540" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
 
-        <p class="access-type" th:switch="${playback.accessType.name()}">
-            <span th:case="'YEAR_PASS'">✓ Via årspas <span th:text="${playback.year}">2026</span></span>
-            <span th:case="'SINGLE_VIDEO'">✓ Via enkeltkøb</span>
-        </p>
-    </section>
+            <!-- Has access, but the file has not been uploaded yet -->
+            <div th:if="${playback.hasAccess and !playback.available}" class="locked-player not-available">
+                <p>Du har adgang til videoen, men den er ikke lagt op endnu. Kom tilbage senere.</p>
+            </div>
 
-    <!-- Has access, but the file has not been uploaded yet -->
-    <section th:if="${playback.hasAccess and !playback.available}" class="not-available">
-        <p>Du har adgang til videoen, men den er ikke lagt op endnu. Kom tilbage senere.</p>
-    </section>
+            <!-- No access: locked player (no player, no link) -->
+            <div th:unless="${playback.hasAccess}" class="locked-player" role="img" aria-label="Låst video">
+                <strong>LÅST</strong>
+                <span>Køb videoen eller årspasset for at se den</span>
+            </div>
 
-    <!-- No access: locked player and the two ways to buy (no player, no link) -->
-    <section th:unless="${playback.hasAccess}" class="locked">
-        <div class="locked-player" role="img" aria-label="Låst video"
-             style="width:960px;max-width:100%;height:540px;background:#ddd;display:flex;align-items:center;justify-content:center">
-            🔒 Køb adgang for at se videoen
+            <h1 th:text="${playback.title}">Videotitel</h1>
+            <p class="video-meta" th:text="${playback.eventTitle}">Folkemødet 2026</p>
         </div>
-        <p>
-            <a th:href="@{/checkout/video/{id}(id=${playback.videoId})}">Køb video</a>
-            ·
-            <a th:href="@{/checkout/year-pass/{id}(id=${playback.eventId})}">
-                Køb årspas <span th:text="${playback.year}">2026</span>
-            </a>
-        </p>
-    </section>
 
-    <p><a th:href="@{/}">Tilbage til videoerne</a></p>
+        <!-- Adgangsboks -->
+        <aside th:if="${playback.hasAccess}" class="side-box">
+            <h2>✓ Du har adgang</h2>
+            <p class="access-type muted" th:switch="${playback.accessType.name()}">
+                <span th:case="'YEAR_PASS'">Via årspas <span th:text="${playback.year}">2026</span></span>
+                <span th:case="'SINGLE_VIDEO'">Via enkeltkøb</span>
+            </p>
+            <a class="button button-secondary button-block" th:href="@{/}">Tilbage til videoerne</a>
+        </aside>
+
+        <!-- Købsboks: the two ways to buy -->
+        <aside th:unless="${playback.hasAccess}" class="side-box locked">
+            <h2>Køb adgang</h2>
+
+            <div class="buy-option">
+                <div class="buy-option-header"><span>Kun denne video</span></div>
+                <p class="buy-option-text">Se videoen så tit du vil</p>
+                <a class="button button-block" th:href="@{/checkout/video/{id}(id=${playback.videoId})}">Køb video</a>
+            </div>
+
+            <div class="buy-option">
+                <div class="buy-option-header">
+                    <span>Årspas <span th:text="${playback.year}">2026</span></span>
+                </div>
+                <p class="buy-option-text">Alle videoer fra <span th:text="${playback.eventTitle}">Folkemødet 2026</span></p>
+                <a class="button button-secondary button-block" th:href="@{/checkout/year-pass/{id}(id=${playback.eventId})}">
+                    Køb årspas <span th:text="${playback.year}">2026</span>
+                </a>
+            </div>
+
+            <p class="side-box-footer">Engangsbetaling</p>
+        </aside>
+    </div>
 </main>
 
 <footer th:replace="~{fragments/footer :: footer}"></footer>

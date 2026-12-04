@@ -4,19 +4,22 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Søg i videoer</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
+<header th:replace="~{fragments/header :: header}"></header>
+
 <main>
     <h1>Søg i videoer</h1>
 
     <!-- GET, so the search ends up in the URL and can be shared as a link -->
-    <form th:action="@{/search}" method="get" role="search">
-        <div>
+    <form class="search-form" th:action="@{/search}" method="get" role="search">
+        <div class="form-field">
             <label for="q">Søg i titel og taler</label>
-            <input id="q" name="q" type="search" th:value="${q}" placeholder="Fx klima eller et navn">
+            <input id="q" name="q" type="search" th:value="${q}" placeholder="Søg efter titel eller taler…">
         </div>
 
-        <div>
+        <div class="form-field">
             <label for="year">År</label>
             <select id="year" name="year">
                 <option value="">Alle år</option>
@@ -28,7 +31,7 @@
         <button type="submit">Søg</button>
     </form>
 
-    <p th:if="${!results.isEmpty()}"
+    <p class="muted" th:if="${!results.isEmpty()}"
        th:text="${results.size() == 1} ? '1 video fundet' : ${results.size()} + ' videoer fundet'">3 videoer fundet</p>
 
     <!-- Clear message when nothing matches (acceptance criterion) -->
@@ -36,7 +39,7 @@
         Ingen videoer matcher din søgning. Prøv et andet ord eller vælg "Alle år".
     </p>
 
-    <ul class="results" th:unless="${results.isEmpty()}">
+    <ul class="results search-results" th:unless="${results.isEmpty()}">
         <li th:each="video : ${results}">
             <h2 th:text="${video.title}">Videotitel</h2>
             <p>
@@ -53,5 +56,7 @@
         </li>
     </ul>
 </main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
 </body>
 </html>
