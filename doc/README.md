@@ -30,7 +30,7 @@ Et eksempel på tråden er **"Køb video"**: use-casen *Køb adgang* → user st
 | Use-case-beskrivelser | `use-cases.md` | Ikke lavet endnu | Beskrive hovedforløb og alternative forløb for de vigtigste use-cases |
 | Domænemodel | `domaenemodel.png` (`.drawio`) | Ikke lavet endnu | Fælles sprog om begreberne (Event, Video, Taler, Køb, Konto) |
 | ER-diagram (3NF) | v1 i FigJam, [`er-diagram-v2.png`](er-diagram-v2.png) ([`.drawio`](er-diagram-v2.drawio)) | Sprint 1 → v2 i sprint 2 | Grundlag for databasen og entity-klasserne |
-| Klassediagram | [`klassediagram-v1.png`](klassediagram-v1.png) (hele systemet), [`klassediagram-v2.png`](klassediagram-v2.png) (køb og betaling) | Sprint 1 → v2 i sprint 2 | Overblik over klasser, lag og relationer |
+| Klassediagram | [`klassediagram-v1.png`](klassediagram-v1.png) (hele systemet), [`klassediagram-v2.png`](klassediagram-v2.png) (køb og betaling), [`klassediagram-v3.png`](klassediagram-v3.png) (køb, betaling og visning – nyeste) | Sprint 1 → v2 og v3 i sprint 2 | Overblik over klasser, lag og relationer |
 | State machine – Purchase | [`state-machine-purchase-v1.png`](state-machine-purchase-v1.png), [`state-machine-purchase-v2.png`](state-machine-purchase-v2.png) | Sprint 1 → v2 i sprint 2 | Tilstandene for et køb og hvornår kunden har adgang |
 | Wireframes (MVP) | Figma ([Folkemødet Videoer](https://www.figma.com/design/IVYszglIYj2rOCohsvBOGD)). Eksport til `wireframes/` mangler | Sprint 1 | Afklare flow og skærmbilleder med kunden før kodning |
 
@@ -41,6 +41,7 @@ Diagrammerne er opdateret, når strukturen ændrede sig. Ældre versioner ligger
 |---|---|---|---|
 | ER-diagram | v1 → v2 | 2 (issue #30) | `PURCHASE` fik `status` (følger state machine'en) og `payment_reference` (unik, kobler købet til betalingen). `UNIQUE(account_id, video_id)` og `UNIQUE(account_id, event_id)` blev fjernet, så en kunde kan købe igen efter en annulleret eller udløbet betaling. Reglen "kun ét betalt køb" håndhæves nu i `PurchaseService`. Talere ligger i deres egen tabel med en koblingstabel, fordi én video kan have flere talere (3NF). |
 | Klassediagram | v1 → v2 | 2 (issue #30) | v2 viser køb og betaling: `Purchase` har `status` og `paymentReference`, og status skiftes kun via overgangsmetoder. Betaling ligger bag `PaymentProvider` med `FakePaymentProvider`, så Stripe senere kan erstatte den uden at ændre `PurchaseServiceImpl`. Resten af systemet er uændret og står i v1. |
+| Klassediagram | v2 → v3 | 2 (issue #4, #12, #13, #14) | `PurchaseController` er fjernet: købet starter nu i `CheckoutController`, først når fortrydelsesretten er accepteret (#12), så der kun er én vej ind i et køb. Nye dele: "Mine køb" (`MyPurchasesService`, kun betalte køb, #14), videodetaljer (`VideoController` + `VideoDetails`, åben for gæster, #4) og afspilning (`VideoPlaybackService`, #13). Afspilning genbruger `hasAccessToVideo`, så adgangsreglen kun findes ét sted, og videotjenesten ligger bag `VideoProvider` – samme Strategy-mønster som `PaymentProvider`. |
 | State machine – Purchase | v1 → v2 | 2 (issue #30) | v2 matcher koden: hver pil er én metode på `Purchase` (der findes ingen `setStatus()`), og en ulovlig overgang giver `IllegalStateException`, så købet beholder sin status. |
 
 ---

@@ -34,7 +34,7 @@ Skoleprojekt med 4 personer, udviklet med Scrum. Backlog, sprints og burnup ligg
 | Visning | Thymeleaf (server-side), ingen separat frontend |
 | Sikkerhed | Spring Security, BCrypt, `thymeleaf-extras-springsecurity6` |
 | Database | MySQL (H2 i tests) |
-| Video-hosting | Ekstern tjeneste (fx Bunny Stream eller Mux) bag `VideoProvider` – ikke valgt endnu |
+| Video-hosting | `VideoProvider`-interface. Nu: `FakeVideoProvider` + testafspiller (`/test-stream`). Senere: Bunny Stream eller Mux som ny implementering |
 | Betaling | `PaymentProvider`-interface. Nu: `FakePaymentProvider` + testbetalingsside. Senere: Stripe som ny implementering |
 | IDE | IntelliJ IDEA |
 | Diagrammer | draw.io (`.drawio` + eksporteret `.png` i `doc/`) |
@@ -61,10 +61,10 @@ LivestreamSide/
         │   │   ├── repository/    ← JpaRepository-interfaces
         │   │   ├── security/      ← AccountUserDetailsService
         │   │   ├── service/       ← interface + *Impl pr. service
-        │   │   └── streaming/     ← VideoProvider + implementeringer (kommer)
+        │   │   └── streaming/     ← VideoProvider, FakeVideoProvider, PlaybackUrlSigner
         │   └── resources/
         │       ├── application.properties
-        │       ├── data.sql                 ← testdata (inkl. admin-konto)
+        │       ├── data.sql                 ← demodata (events, videoer, talere, admin + testkunde)
         │       ├── templates/
         │       │   ├── fragments/           ← header, footer, auth
         │       │   ├── admin/               ← admin-sider
@@ -160,6 +160,40 @@ Kunde (index.html)            CheckoutController            PurchaseService     
 
 **Efter merge af købsflowet:** `ddl-auto=update` sletter ikke gamle kolonner eller constraints. Drop din lokale `purchase`-tabel én gang (`DROP TABLE purchase;` i MySQL Workbench), så Hibernate laver den forfra.
 
+### Se og afspille videoer
+
+```
+Gæst/kunde              VideoController            VideoCatalogService
+  │ klik på titel i kataloget
+  │ GET /videos/{id} ─────▶ videoDetails ─────────▶ getVideoDetails(id) → VideoDetails
+  │◀── video.html (titel, event, talere, pris; "Se video" og "Køb video" for indloggede)
+  │
+  │ GET /videos/{id}/watch ─▶ VideoPlaybackController ─▶ VideoPlaybackService.getPlayback(email, id)
+  │                                                       1. hasAccessToVideo(email, id)  (PurchaseService – samme regel som alle andre steder)
+  │                                                       2. kun ved adgang: VideoProvider.createPlaybackUrl(videoReference)
+  │◀── video-playback.html: afspiller (via enkeltkøb / via årspas) ELLER låst afspiller med køb-links
+  │
+  │ iframe: GET /test-stream/{ref}?expires=…&token=… ─▶ TestStreamController (testafspiller)
+  │                                                     tjekker signatur og udløb → 403 hvis ugyldig
+```
+
+| Metode | URL | Controller → service | Adgang |
+|---|---|---|---|
+| GET | `/videos/{videoId}` | `VideoController` → `VideoCatalogService.getVideoDetails` | **Offentlig** (`/videos/*` i `permitAll`) |
+| GET | `/videos/{videoId}/watch` | `VideoPlaybackController` → `VideoPlaybackService.getPlayback(email, videoId)` | Login. Afspiller kun ved `PAID` køb/årspas |
+| GET | `/test-stream/{reference}` | `TestStreamController` → `PlaybackUrlSigner.isValid` | Login + gyldigt signeret link. Fjernes, når en rigtig videotjeneste kobles på |
+
+- **Videofilen (`videoReference`) sendes aldrig til en side uden adgangstjek.** `VideoDetails` har den bevidst ikke med; `VideoPlayback` har kun et signeret link, når kunden har adgang.
+- **Signerede links** (`PlaybackUrlSigner`, HMAC-SHA256) indeholder udløbstid og token, så et link ikke kan genbruges til en anden video eller forlænges. Nøglen læses fra miljøvariablen `VIDEO_SIGNING_KEY`. Standardværdien er kun til lokal udvikling.
+- `/videos/*` (én stjerne) åbner **kun** detaljesiden. Alt under den (fx `/watch`) kræver login. Brug aldrig `/videos/**` i `permitAll`.
+- `VideoProvider` er samme Strategy-mønster som `PaymentProvider`: når en videotjeneste vælges, laves fx `BunnyVideoProvider`, og `FakeVideoProvider`, `TestStreamController` og test-stream-skabelonerne fjernes. Intet andet skal ændres.
+- I `data.sql` er `video_reference` simple id'er (`demo-video-1` …), fordi testafspilleren bruger referencen i URL'en.
+
+### Demodata og logins (`data.sql`)
+- `admin@folkemoedet.dk` / `admin123` (ADMIN) og `kunde@folkemoedet.dk` / `test1234` (USER).
+- Bruger `INSERT IGNORE`, så appen kan genstartes. Den **opdaterer ikke** rækker, der allerede findes: ændres `data.sql`, skal de berørte tabeller tømmes lokalt.
+- Tests bruger den ikke (`spring.sql.init.mode=never` i `src/test/resources/application.properties`).
+
 ## Arkitektur og konventioner
 
 ### Lag
@@ -176,10 +210,12 @@ Kunde (index.html)            CheckoutController            PurchaseService     
 - Controlleren fanger dem og viser fejlen ved det rigtige felt med `bindingResult.rejectValue(...)`.
 - Dobbeltoprettelse håndteres to steder: et `existsBy...`-tjek før gem **og** `saveAndFlush` med `catch (DataIntegrityViolationException)`, som fanger samtidige requests via databasens `UNIQUE`-constraint. Undtagelse: `Purchase` har ingen sådan constraint (se state machine-afsnittet); her tjekker servicen `PAID`/`PENDING` i stedet.
 - Ulovlige tilstandsskift giver `IllegalStateException` fra entity'en.
+- `NotFoundException` har `@ResponseStatus(HttpStatus.NOT_FOUND)` og giver derfor 404 overalt uden ekstra kode. En controller kan vise sin egen side med en lokal `@ExceptionHandler` (fx `CheckoutController`, `VideoPlaybackController`), som går forud for den globale.
 - Exception-beskeder, der vises for brugeren, skrives på dansk.
 
 ### Sikkerhed
-- **Offentlige sider** står i `permitAll()` i `SecurityConfig`. Alt andet kræver login. Når en ny side skal være åben for gæster (fx katalog, søgning, videosider), skal URL'en tilføjes der.
+- **Offentlige sider** står i `permitAll()` i `SecurityConfig`: `/`, `/search`, `/videos/*`, `/register`, `/login`, `/error`, `/terms`, `/privacy` og statiske filer. Alt andet kræver login. Åbn så lidt som muligt: brug `*` (ét led) frem for `**` (alt under), så nye undersider ikke bliver offentlige ved et uheld.
+- **Rækkefølgen af regler** i `authorizeHttpRequests` betyder noget: den første regel, der matcher, vinder. Specifikke regler øverst, `anyRequest()` altid sidst. Inden for ét `requestMatchers(...)`-kald er rækkefølgen ligegyldig.
 - **Admin-sider** ligger under `/admin/...` og beskyttes med `@PreAuthorize("hasRole('ADMIN')")` på controller-klassen (aktiveret i `MethodSecurityConfig`).
 - **Adgangsregler tjekkes altid i backenden**, ikke kun ved at skjule knapper i Thymeleaf.
 - Login bruger e-mail som brugernavn (`usernameParameter("email")`), og `AccountUserDetailsService` normaliserer e-mailen.
@@ -195,7 +231,7 @@ Kunde (index.html)            CheckoutController            PurchaseService     
 - Klasser, metoder, variabler og kommentarer i koden skrives på **engelsk**. Tekst, brugeren ser, på **dansk**.
 - Constructor injection, ikke `@Autowired` på felter.
 - Id'er er `Long`, ikke `long`.
-- Hemmeligheder (databasekodeord, API-nøgler) må **aldrig** committes. Brug miljøvariabler, fx `${DB_PASSWORD}`.
+- Hemmeligheder (databasekodeord, API-nøgler, signeringsnøgler) må **aldrig** committes. Brug miljøvariabler, fx `${DB_PASSWORD}` og `VIDEO_SIGNING_KEY`.
 - Formatér med **Code → Reformat Code** og ryd imports med **Ctrl + Alt + O**, før der committes.
 
 ### Repositories
@@ -233,7 +269,7 @@ Alle diagrammer laves i **draw.io**. Gem både `.drawio`-filen og en eksporteret
 | Use-case-diagram | `doc/use-case.drawio` / `.png` |
 | Domænemodel | `doc/domaenemodel.drawio` / `.png` |
 | ER-diagram (3NF) | v1 i FigJam, `doc/er-diagram-v2.drawio` / `.png` |
-| Klassediagram | `doc/klassediagram-v1.*` (hele systemet) + `doc/klassediagram-v2.*` (køb og betaling) |
+| Klassediagram | `doc/klassediagram-v1.*` (hele systemet), `-v2.*` (køb og betaling), `-v3.*` (køb, betaling og visning af videoer – nyeste) |
 | State machine (Purchase) | `doc/state-machine-purchase-v1.*` + `-v2.*` |
 | Definition of Done | `doc/definition-of-done.md` |
 | Wireframes | Figma + eksport til `doc/wireframes/` |
