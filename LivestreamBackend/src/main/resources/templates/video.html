@@ -5,67 +5,81 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title th:text="${video.title} + ' – Folkemødet Videoer'">Video – Folkemødet Videoer</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
-<header>
-    <a th:href="@{/}"><strong>Folkemødet Videoer</strong></a>
-    <a th:href="@{/search}">Søg i videoer</a>
-    <div th:replace="~{fragments/auth :: authLinks}"></div>
-</header>
+<header th:replace="~{fragments/header :: header}"></header>
 
 <main>
     <!--
-        Video details page (user story #4).
+        Video details page (user story #4, wireframe 3).
         Model: "video" (VideoDetails) – set by VideoController.
         Open to guests; buying and watching require login.
     -->
-    <p><a th:href="@{/}">← Tilbage til alle videoer</a></p>
+    <p class="breadcrumb">
+        <a th:href="@{/}">Videoer</a> /
+        <span th:text="${video.eventTitle}">Folkemødet 2025</span> /
+        <span th:text="${video.title}">Klimadebat</span>
+    </p>
 
-    <h1 th:text="${video.title}">Klimadebat: Hvem betaler for den grønne omstilling?</h1>
-    <p class="event" th:text="${video.eventTitle}">Folkemødet 2025</p>
+    <div class="video-layout">
+        <div>
+            <h1 th:text="${video.title}">Klimadebat: Hvem betaler for den grønne omstilling?</h1>
+            <p class="video-meta">
+                <span class="event" th:text="${video.eventTitle}">Folkemødet 2025</span>
+                <span th:if="${video.durationMinutes}">
+                    · Varighed: <span th:text="${video.durationMinutes} + ' min.'">45 min.</span>
+                </span>
+            </p>
 
-    <!--
-        Watching happens on its own page, /videos/{id}/watch (user story #13, VideoPlaybackController).
-        That page requires login and checks access itself, so this page only links to it.
-    -->
+            <!--
+                Watching happens on its own page, /videos/{id}/watch (user story #13, VideoPlaybackController).
+                That page requires login and checks access itself, so this page only links to it.
+            -->
 
-    <section class="video-info">
-        <p th:if="${video.description}" th:text="${video.description}">
-            Forskere og erhvervsliv diskuterer, hvordan regningen for klimaet skal fordeles.
-        </p>
-        <p th:if="${video.durationMinutes}">
-            Varighed: <span th:text="${video.durationMinutes} + ' min.'">45 min.</span>
-        </p>
-    </section>
+            <section class="video-info">
+                <p th:if="${video.description}" th:text="${video.description}">
+                    Forskere og erhvervsliv diskuterer, hvordan regningen for klimaet skal fordeles.
+                </p>
+            </section>
 
-    <section class="speakers">
-        <h2>Talere</h2>
-        <p th:if="${video.speakers.isEmpty()}">Der er ikke tilknyttet talere til denne video.</p>
-        <ul th:unless="${video.speakers.isEmpty()}">
-            <li th:each="speaker : ${video.speakers}" th:text="${speaker}">
-                Anna Holm, Klimaforsker, Københavns Universitet
-            </li>
-        </ul>
-    </section>
+            <section class="speakers section">
+                <h2>Talere</h2>
+                <p th:if="${video.speakers.isEmpty()}">Der er ikke tilknyttet talere til denne video.</p>
+                <ul class="speaker-list" th:unless="${video.speakers.isEmpty()}">
+                    <li th:each="speaker : ${video.speakers}" th:text="${speaker}">
+                        Anna Holm, Klimaforsker, Københavns Universitet
+                    </li>
+                </ul>
+            </section>
+        </div>
 
-    <section class="buy-box">
-        <h2>Køb</h2>
-        <p>
-            Pris: <strong th:text="${#numbers.formatDecimal(video.price, 1, 'POINT', 2, 'COMMA')} + ' kr.'">49,00 kr.</strong>
-            (inkl. moms)
-        </p>
+        <!-- Købsboks -->
+        <aside class="buy-box side-box">
+            <h2>Køb</h2>
 
-        <!-- Not uploaded yet: nothing to buy -->
-        <p th:unless="${video.available}" class="notice">Videoen er ikke lagt op endnu – kommer snart.</p>
+            <div class="buy-option">
+                <div class="buy-option-header">
+                    <span>Kun denne video</span>
+                    <span th:text="${#numbers.formatDecimal(video.price, 1, 'POINT', 2, 'COMMA')} + ' kr.'">49,00 kr.</span>
+                </div>
+                <p class="buy-option-text">Pris inkl. moms. Se videoen så tit du vil.</p>
 
-        <th:block th:if="${video.available}">
-            <a sec:authorize="isAuthenticated()" class="button"
-               th:href="@{/videos/{videoId}/watch(videoId=${video.id})}">Se video</a>
-            <a sec:authorize="isAuthenticated()" class="button"
-               th:href="@{/checkout/video/{videoId}(videoId=${video.id})}">Køb video</a>
-            <a sec:authorize="isAnonymous()" th:href="@{/login}">Log ind for at købe</a>
-        </th:block>
-    </section>
+                <!-- Not uploaded yet: nothing to buy -->
+                <p th:unless="${video.available}" class="notice">Videoen er ikke lagt op endnu – kommer snart.</p>
+
+                <th:block th:if="${video.available}">
+                    <a sec:authorize="isAuthenticated()" class="button button-block"
+                       th:href="@{/checkout/video/{videoId}(videoId=${video.id})}">Køb video</a>
+                    <a sec:authorize="isAuthenticated()" class="button button-secondary button-block"
+                       th:href="@{/videos/{videoId}/watch(videoId=${video.id})}">Se video</a>
+                    <a sec:authorize="isAnonymous()" class="button button-block" th:href="@{/login}">Log ind for at købe</a>
+                </th:block>
+            </div>
+
+            <p class="side-box-footer">Engangsbetaling · Har du årspas, er videoen allerede inkluderet.</p>
+        </aside>
+    </div>
 </main>
 
 <footer th:replace="~{fragments/footer :: footer}"></footer>

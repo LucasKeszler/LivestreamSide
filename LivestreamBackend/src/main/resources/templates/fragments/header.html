@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="da" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+
+<!--
+    Shared header for every page (wireframe component "Header").
+    Insert it at the top of <body> with:
+        <header th:replace="~{fragments/header :: header}"></header>
+-->
+<header th:fragment="header" class="site-header">
+    <div class="site-header-inner">
+        <a class="logo" th:href="@{/}">
+            <span class="logo-mark" aria-hidden="true"></span>
+            Folkemødet Videoer
+        </a>
+
+        <nav class="site-nav" aria-label="Hovedmenu">
+            <a th:href="@{/}">Videoer</a>
+            <a th:href="@{/search}">Søg</a>
+            <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/videos}">Admin</a>
+            <div th:replace="~{fragments/auth :: authLinks}"></div>
+        </nav>
+    </div>
+</header>
+
+</body>
+</html>

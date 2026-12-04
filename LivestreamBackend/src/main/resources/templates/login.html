@@ -4,32 +4,41 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Log ind</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
-<main>
-    <h1>Log ind</h1>
+<header th:replace="~{fragments/header :: header}"></header>
 
-    <p class="success" th:if="${param.registered}">Din konto er oprettet. Du kan nu logge ind.</p>
-    <p class="success" th:if="${param.logout}">Du er nu logget ud.</p>
-    <!-- Samme besked uanset om e-mailen findes eller adgangskoden er forkert -->
-    <p class="error" th:if="${param.error}">Forkert e-mail eller adgangskode.</p>
+<main class="auth-page">
+    <!-- Wireframe 5: Log ind -->
+    <section class="card card-narrow">
+        <h1>Log ind</h1>
 
-    <!-- th:action tilføjer automatisk CSRF-token, som Spring Security kræver -->
-    <form th:action="@{/login}" method="post">
-        <div>
-            <label for="email">E-mail</label>
-            <input id="email" name="email" type="email" autocomplete="email" required autofocus>
-        </div>
+        <p class="success" th:if="${param.registered}">Din konto er oprettet. Du kan nu logge ind.</p>
+        <p class="success" th:if="${param.logout}">Du er nu logget ud.</p>
+        <!-- Samme besked uanset om e-mailen findes eller adgangskoden er forkert -->
+        <p class="error-box" th:if="${param.error}">Forkert e-mail eller adgangskode.</p>
 
-        <div>
-            <label for="password">Adgangskode</label>
-            <input id="password" name="password" type="password" autocomplete="current-password" required>
-        </div>
+        <!-- th:action tilføjer automatisk CSRF-token, som Spring Security kræver -->
+        <form th:action="@{/login}" method="post">
+            <div class="form-field">
+                <label for="email">E-mail</label>
+                <input id="email" name="email" type="email" autocomplete="email"
+                       placeholder="navn@eksempel.dk" required autofocus>
+            </div>
 
-        <button type="submit">Log ind</button>
-    </form>
+            <div class="form-field">
+                <label for="password">Adgangskode</label>
+                <input id="password" name="password" type="password" autocomplete="current-password" required>
+            </div>
 
-    <p>Har du ikke en konto? <a th:href="@{/register}">Opret konto</a></p>
+            <button type="submit" class="button-block">Log ind</button>
+        </form>
+
+        <p class="card-footer">Har du ikke en konto? <a th:href="@{/register}">Opret konto</a></p>
+    </section>
 </main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
 </body>
 </html>

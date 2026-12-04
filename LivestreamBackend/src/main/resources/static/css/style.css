@@ -1,0 +1,948 @@
+/*
+ * Shared stylesheet for Folkemødet Videoer.
+ * Based on the wireframes in Figma ("Folkemødet Videoer – Wireframes").
+ * Colours, sizes and spacing are taken from the wireframe components
+ * (Knap/Primær, Knap/Sekundær, Videokort, Header).
+ */
+
+/* ---------- Design tokens ---------- */
+:root {
+    --color-text: #1a1a1a;
+    --color-text-strong: #262626;
+    --color-text-nav: #404040;
+    --color-text-muted: #666666;
+    --color-text-subtle: #737373;
+    --color-text-faint: #808080;
+    --color-border: #d9d9d9;
+    --color-border-light: #e0e0e0;
+    --color-surface: #ffffff;
+    --color-surface-alt: #f5f5f5;
+    --color-surface-muted: #f0f0f0;
+    --color-placeholder: #dbdbdb;
+    --color-placeholder-icon: #8c8c8c;
+    --color-primary: #262626;
+    --color-success-bg: #eef7ee;
+    --color-success: #1e6b2a;
+    --color-error-bg: #fbeeee;
+    --color-error: #a1271f;
+
+    --radius-sm: 6px;
+    --radius-md: 8px;
+    --page-width: 1280px;
+    --page-gutter: 40px;
+    --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+/* ---------- Base ---------- */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html {
+    -webkit-text-size-adjust: 100%;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-family: var(--font);
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+main {
+    flex: 1;
+    width: 100%;
+    max-width: var(--page-width);
+    margin: 0 auto;
+    padding: 40px var(--page-gutter) 64px;
+}
+
+h1, h2, h3 {
+    margin: 0 0 12px;
+    line-height: 1.2;
+    color: var(--color-text);
+}
+
+h1 { font-size: 32px; font-weight: 700; }
+h2 { font-size: 24px; font-weight: 700; }
+h3 { font-size: 15px; font-weight: 600; }
+
+p {
+    margin: 0 0 12px;
+}
+
+a {
+    color: var(--color-text-strong);
+}
+
+a:hover {
+    color: #000;
+}
+
+img {
+    max-width: 100%;
+}
+
+.muted {
+    color: var(--color-text-muted);
+}
+
+.small {
+    font-size: 13px;
+}
+
+.nowrap {
+    white-space: nowrap;
+}
+
+/* ---------- Header (wireframe component "Header") ---------- */
+.site-header {
+    background: var(--color-surface);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.site-header-inner {
+    max-width: var(--page-width);
+    margin: 0 auto;
+    padding: 16px var(--page-gutter);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--color-text);
+    text-decoration: none;
+}
+
+.logo-mark {
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-sm);
+    background: #b3b3b3;
+}
+
+.site-nav {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    flex-wrap: wrap;
+}
+
+.site-nav a,
+.auth-links a:not(.button) {
+    color: var(--color-text-nav);
+    font-size: 15px;
+    text-decoration: none;
+}
+
+.site-nav a:hover,
+.auth-links a:not(.button):hover {
+    color: var(--color-text);
+    text-decoration: underline;
+}
+
+.auth-links {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.auth-links form {
+    margin: 0;
+}
+
+.auth-user {
+    color: var(--color-text-muted);
+    font-size: 13px;
+}
+
+/* ---------- Footer ---------- */
+.site-footer {
+    border-top: 1px solid var(--color-border);
+    background: var(--color-surface);
+}
+
+.site-footer p {
+    max-width: var(--page-width);
+    margin: 0 auto;
+    padding: 24px var(--page-gutter);
+    color: var(--color-text-faint);
+    font-size: 13px;
+}
+
+.site-footer a {
+    color: var(--color-text-faint);
+}
+
+/* ---------- Buttons (Knap/Primær and Knap/Sekundær) ---------- */
+.button,
+button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 20px;
+    border: 1.5px solid var(--color-primary);
+    border-radius: var(--radius-sm);
+    background: var(--color-primary);
+    color: #fff;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.button:hover,
+button:hover {
+    background: #000;
+    border-color: #000;
+    color: #fff;
+}
+
+.button-secondary,
+button.button-secondary {
+    background: var(--color-surface);
+    color: var(--color-text-strong);
+}
+
+.button-secondary:hover,
+button.button-secondary:hover {
+    background: var(--color-surface-alt);
+    border-color: var(--color-primary);
+    color: var(--color-text-strong);
+}
+
+.button-block {
+    display: flex;
+    width: 100%;
+}
+
+.button-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+button:focus-visible,
+.button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
+/* ---------- Messages ---------- */
+.success,
+.info,
+.notice,
+.error-box {
+    padding: 12px 16px;
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+}
+
+.success {
+    background: var(--color-success-bg);
+    color: var(--color-success);
+}
+
+.info,
+.notice {
+    background: var(--color-surface-muted);
+    color: var(--color-text-strong);
+}
+
+.error-box {
+    background: var(--color-error-bg);
+    color: var(--color-error);
+}
+
+/* Field errors under an input */
+p.error {
+    margin: 6px 0 0;
+    color: var(--color-error);
+    font-size: 13px;
+}
+
+.hint {
+    margin: 6px 0 0;
+    color: var(--color-text-subtle);
+    font-size: 13px;
+}
+
+/* ---------- Forms (Inputfelt) ---------- */
+.form-field {
+    margin-bottom: 16px;
+}
+
+label {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--color-text-strong);
+    font-size: 13px;
+    font-weight: 500;
+}
+
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+input[type="search"],
+input[type="url"],
+select,
+textarea {
+    width: 100%;
+    min-height: 44px;
+    padding: 12px 15px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-family: inherit;
+    font-size: 14px;
+}
+
+textarea {
+    resize: vertical;
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: var(--color-text-faint);
+}
+
+.checkbox-field {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.checkbox-field input[type="checkbox"] {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin: 1px 0 0;
+    accent-color: var(--color-primary);
+}
+
+.checkbox-field label {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--color-text-strong);
+}
+
+/* ---------- Cards / boxes ---------- */
+.card {
+    padding: 32px;
+    border: 1.5px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+}
+
+.card-narrow {
+    max-width: 420px;
+    margin: 24px auto 0;
+}
+
+.card-medium {
+    max-width: 560px;
+    margin: 24px auto 0;
+}
+
+.card h1 {
+    font-size: 24px;
+    margin-bottom: 20px;
+}
+
+.card-footer {
+    margin: 16px 0 0;
+    color: var(--color-text-muted);
+    font-size: 13px;
+    text-align: center;
+}
+
+/* Grey info box, e.g. year pass on "Mine køb" and the event pages */
+.panel {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding: 20px 24px;
+    border-radius: var(--radius-md);
+    background: var(--color-surface-muted);
+}
+
+.panel p {
+    margin: 0;
+}
+
+.panel-title {
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.panel-text {
+    color: var(--color-text-subtle);
+    font-size: 13px;
+}
+
+.price {
+    font-size: 28px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* ---------- Front page: hero ---------- */
+.hero {
+    padding: 24px 0 48px;
+}
+
+.hero h1 {
+    font-size: 40px;
+    margin-bottom: 16px;
+}
+
+.hero-lead {
+    max-width: 720px;
+    color: var(--color-text-muted);
+    font-size: 16px;
+}
+
+.year-nav ul {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 20px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* ---------- Year groups and the video grid ---------- */
+.year-group {
+    padding: 40px 0;
+    border-top: 1px solid var(--color-border);
+}
+
+.year-group-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.year-group-header h2 {
+    margin-bottom: 4px;
+}
+
+.year-group-meta {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: 14px;
+}
+
+.year-pass {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.year-pass p {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: 14px;
+}
+
+.videos {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 32px 24px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* Videokort */
+.video-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.video-card h3,
+.video-card p {
+    margin: 0;
+}
+
+.video-card h3 a {
+    color: var(--color-text);
+    text-decoration: none;
+}
+
+.video-card h3 a:hover {
+    text-decoration: underline;
+}
+
+.video-card .speakers {
+    color: var(--color-text-muted);
+    font-size: 13px;
+}
+
+.video-card .description {
+    color: var(--color-text-subtle);
+    font-size: 13px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.video-card .status {
+    color: var(--color-text-strong);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.video-card .button {
+    align-self: flex-start;
+    margin-top: 4px;
+}
+
+.thumbnail {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: var(--radius-sm);
+    background: var(--color-placeholder);
+}
+
+.thumbnail-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-placeholder-icon);
+    font-size: 32px;
+    font-weight: 700;
+}
+
+.no-events,
+.no-videos,
+.no-results {
+    color: var(--color-text-muted);
+}
+
+/* ---------- Breadcrumb ---------- */
+.breadcrumb {
+    margin: 0 0 24px;
+    color: var(--color-text-muted);
+    font-size: 13px;
+}
+
+.breadcrumb a {
+    color: var(--color-text-muted);
+}
+
+/* ---------- Video page: content + side box ---------- */
+.video-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 40px;
+    align-items: start;
+}
+
+.video-meta {
+    color: var(--color-text-muted);
+    font-size: 14px;
+}
+
+.player-frame {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    height: auto;
+    margin-bottom: 16px;
+    border: 0;
+    border-radius: var(--radius-md);
+    background: #111;
+}
+
+.locked-player {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    margin-bottom: 16px;
+    border-radius: var(--radius-md);
+    background: var(--color-placeholder);
+    color: var(--color-text-muted);
+    text-align: center;
+}
+
+.locked-player strong {
+    color: var(--color-text-strong);
+    font-size: 32px;
+    letter-spacing: 0.05em;
+}
+
+/* Købsboks / Adgangsboks */
+.side-box {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 24px;
+    border: 1.5px solid var(--color-primary);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+}
+
+.side-box h2 {
+    margin: 0;
+    font-size: 20px;
+}
+
+.side-box p {
+    margin: 0;
+}
+
+.buy-option {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 16px;
+    border-radius: var(--radius-sm);
+    background: var(--color-surface-alt);
+}
+
+.buy-option-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 16px;
+}
+
+.buy-option-header span:first-child {
+    font-weight: 600;
+}
+
+.buy-option-header span:last-child {
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.buy-option-text {
+    color: var(--color-text-subtle);
+    font-size: 13px;
+}
+
+.side-box-footer {
+    color: var(--color-text-faint);
+    font-size: 12px;
+}
+
+.speaker-list {
+    margin: 0;
+    padding-left: 20px;
+}
+
+/* ---------- Order summary (checkout / test payment) ---------- */
+.order-line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.order-line p {
+    margin: 0;
+}
+
+.order-line-title {
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.order-line-details {
+    color: var(--color-text-subtle);
+    font-size: 13px;
+}
+
+.order-line-price {
+    font-size: 16px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.order-total {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 16px 0 20px;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.order-total strong {
+    font-size: 20px;
+}
+
+.legal-text {
+    color: var(--color-text-muted);
+    font-size: 13px;
+}
+
+.details-list {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 8px 24px;
+    margin: 0 0 20px;
+}
+
+.details-list dt {
+    color: var(--color-text-muted);
+    font-size: 13px;
+}
+
+.details-list dd {
+    margin: 0;
+}
+
+.form-note {
+    margin: 16px 0 0;
+}
+
+.payment-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.payment-actions form {
+    margin: 0;
+}
+
+/* ---------- Auth pages (log ind / opret konto) ---------- */
+.auth-page {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+}
+
+/* ---------- Tables (Mine køb, admin) ---------- */
+.table-wrapper {
+    overflow-x: auto;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+th,
+td {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--color-border-light);
+    text-align: left;
+    vertical-align: middle;
+}
+
+thead th {
+    background: var(--color-surface-muted);
+    color: #4d4d4d;
+    font-weight: 600;
+}
+
+tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+tfoot th {
+    border-top: 1px solid var(--color-border);
+    border-bottom: 0;
+    background: var(--color-surface-alt);
+}
+
+/* ---------- Sections ---------- */
+.section {
+    margin-top: 32px;
+}
+
+.section h2 {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 16px;
+}
+
+.stack {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* ---------- Search ---------- */
+.search-form {
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+}
+
+.search-form .form-field {
+    margin: 0;
+}
+
+.search-form .form-field:first-child {
+    flex: 1 1 320px;
+    max-width: 400px;
+}
+
+.search-results {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.search-results li {
+    padding: 20px 0;
+    border-bottom: 1px solid var(--color-border-light);
+}
+
+.search-results h2 {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+
+.search-results h2 a {
+    color: var(--color-text);
+    text-decoration: none;
+}
+
+.search-results h2 a:hover {
+    text-decoration: underline;
+}
+
+.search-results p {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: 14px;
+}
+
+/* ---------- Admin ---------- */
+.admin-tabs {
+    display: flex;
+    gap: 24px;
+    margin: 0 0 24px;
+    padding: 0;
+    list-style: none;
+}
+
+.admin-tabs a {
+    color: var(--color-text-muted);
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.admin-tabs a[aria-current="page"] {
+    color: var(--color-text);
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 6px;
+}
+
+.admin-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 380px;
+    gap: 32px;
+    align-items: start;
+}
+
+.admin-form {
+    order: 2;
+}
+
+/* ---------- Text pages (terms / privacy) ---------- */
+.text-page {
+    max-width: 760px;
+}
+
+.text-page h2 {
+    margin-top: 28px;
+    font-size: 18px;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 900px) {
+    .video-layout,
+    .admin-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-form {
+        order: 0;
+    }
+}
+
+@media (max-width: 600px) {
+    :root {
+        --page-gutter: 16px;
+    }
+
+    main {
+        padding-top: 24px;
+    }
+
+    h1,
+    .hero h1 {
+        font-size: 28px;
+    }
+
+    .card {
+        padding: 24px 20px;
+    }
+
+    .site-nav {
+        gap: 16px;
+    }
+}

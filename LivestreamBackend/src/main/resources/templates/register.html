@@ -4,41 +4,50 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Opret konto</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
-<main>
-    <h1>Opret konto</h1>
+<header th:replace="~{fragments/header :: header}"></header>
 
-    <!-- th:action tilføjer automatisk CSRF-token, som Spring Security kræver -->
-    <form th:action="@{/register}" th:object="${form}" method="post" novalidate>
-        <div>
-            <label for="name">Navn</label>
-            <input id="name" type="text" th:field="*{name}" autocomplete="name" required>
-            <p class="error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></p>
-        </div>
+<main class="auth-page">
+    <!-- Wireframe 5: Opret konto -->
+    <section class="card card-narrow">
+        <h1>Opret konto</h1>
 
-        <div>
-            <label for="email">E-mail</label>
-            <input id="email" type="email" th:field="*{email}" autocomplete="email" required>
-            <p class="error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></p>
-        </div>
+        <!-- th:action tilføjer automatisk CSRF-token, som Spring Security kræver -->
+        <form th:action="@{/register}" th:object="${form}" method="post" novalidate>
+            <div class="form-field">
+                <label for="name">Navn</label>
+                <input id="name" type="text" th:field="*{name}" autocomplete="name"
+                       placeholder="Fornavn Efternavn" required>
+                <p class="error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></p>
+            </div>
 
-        <div>
-            <label for="password">Adgangskode</label>
-            <input id="password" type="password" th:field="*{password}" autocomplete="new-password" required>
-            <p class="error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></p>
-        </div>
+            <div class="form-field">
+                <label for="email">E-mail</label>
+                <input id="email" type="email" th:field="*{email}" autocomplete="email"
+                       placeholder="navn@eksempel.dk" required>
+                <p class="error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></p>
+            </div>
 
-        <div>
-            <label for="confirmPassword">Gentag adgangskode</label>
-            <input id="confirmPassword" type="password" th:field="*{confirmPassword}" autocomplete="new-password" required>
-            <p class="error" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></p>
-        </div>
+            <div class="form-field">
+                <label for="password">Adgangskode</label>
+                <input id="password" type="password" th:field="*{password}" autocomplete="new-password"
+                       placeholder="Mindst 8 tegn" required>
+                <p class="error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></p>
+            </div>
 
-        <button type="submit">Opret konto</button>
-    </form>
+            <div class="form-field">
+                <label for="confirmPassword">Gentag adgangskode</label>
+                <input id="confirmPassword" type="password" th:field="*{confirmPassword}" autocomplete="new-password" required>
+                <p class="error" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></p>
+            </div>
 
-    <p>Har du allerede en konto? <a th:href="@{/login}">Log ind</a></p>
+            <button type="submit" class="button-secondary button-block">Opret konto</button>
+        </form>
+
+        <p class="card-footer">Har du allerede en konto? <a th:href="@{/login}">Log ind</a></p>
+    </section>
 </main>
 
 <footer th:replace="~{fragments/footer :: footer}"></footer>
