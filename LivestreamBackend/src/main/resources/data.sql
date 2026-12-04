@@ -6,8 +6,14 @@
 --   admin@folkemoedet.dk / admin123   (ADMIN)
 --   kunde@folkemoedet.dk / test1234   (USER)
 --
--- Videos point to free public test videos (Google sample bucket) until a real
--- video service (Bunny/Mux) is chosen. Video 9 has no file yet ("kommer snart").
+-- video_reference is the id the video has at the hosting service. Until a real service
+-- (Bunny/Mux) is chosen, FakeVideoProvider turns it into a signed link to our own test player
+-- (/test-stream/{reference}), so it must be a simple id without slashes.
+-- Video 9 has no file yet ("kommer snart").
+--
+-- If your local database was filled with an older version of this file, run once in MySQL:
+--   DELETE FROM video_speaker; DELETE FROM video;
+-- and restart the app (INSERT IGNORE does not update rows that already exist).
 
 -- ---------- Accounts (passwords are BCrypt hashes) ----------
 INSERT IGNORE INTO users (id, email, name, password_hash, role, created_at) VALUES
@@ -30,21 +36,21 @@ INSERT IGNORE INTO speaker (id, name, title, organization, bio) VALUES
 -- ---------- Videos ----------
 INSERT IGNORE INTO video (id, title, description, duration_minutes, price, video_reference, thumbnail_url, event_id) VALUES
 (1, 'Klimadebat: Hvem betaler for den grønne omstilling?', 'Forskere og erhvervsliv diskuterer, hvordan regningen for klimaet skal fordeles.', 45, 49.00,
-   'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4', NULL, 1),
+   'demo-video-1', NULL, 1),
 (2, 'Unge og demokrati', 'Hvordan får vi flere unge til at stemme og engagere sig?', 30, 39.00,
-   'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4', NULL, 1),
+   'demo-video-2', NULL, 1),
 (3, 'Kunstig intelligens i den offentlige sektor', 'Muligheder og faldgruber, når kommuner og stat bruger AI.', 50, 49.00,
-   'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4', NULL, 1),
+   'demo-video-3', NULL, 1),
 (4, 'Lokale medier under pres', 'Hvad betyder det for demokratiet, når lokalaviserne forsvinder?', 35, 39.00,
-   'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4', NULL, 1),
+   'demo-video-4', NULL, 1),
 (5, 'Bornholm som grøn ø', 'Erfaringer fra Bornholms energiø-projekt.', 40, 49.00,
-   'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4', NULL, 2),
+   'demo-video-5', NULL, 2),
 (6, 'Fremtidens arbejdsmarked', 'Hvordan ændrer automatisering og AI vores jobs?', 55, 49.00,
-   'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4', NULL, 2),
+   'demo-video-6', NULL, 2),
 (7, 'Politikere svarer unge', 'Ungdomsrådet stiller spørgsmål til partiernes politikere.', 60, 39.00,
-   'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerMeltdowns.mp4', NULL, 2),
+   'demo-video-7', NULL, 2),
 (8, 'Tillid til medierne', 'Debat om misinformation og journalistikkens rolle.', 30, 29.00,
-   'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4', NULL, 2),
+   'demo-video-8', NULL, 2),
 (9, 'Afslutningsdebat 2025', 'Partiledernes afslutningsdebat. Videoen lægges op snarest.', 90, 59.00,
    NULL, NULL, 1);
 
