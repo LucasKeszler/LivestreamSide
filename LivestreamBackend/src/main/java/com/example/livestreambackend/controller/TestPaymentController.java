@@ -13,7 +13,7 @@ import java.security.Principal;
 /**
  * The fake payment page used until a real payment provider (Stripe) is added.
  * <p>
- * The customer lands here after {@link PurchaseController} has created a PENDING purchase,
+ * The customer lands here after {@link CheckoutController} has created a PENDING purchase,
  * and can either "pay" (PENDING → PAID) or cancel (PENDING → CANCELLED).
  * With Stripe, this controller is replaced by Stripe's own checkout page and a webhook.
  */
