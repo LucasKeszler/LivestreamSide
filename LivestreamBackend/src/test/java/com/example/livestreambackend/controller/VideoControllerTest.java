@@ -86,9 +86,9 @@ class VideoControllerTest {
 
     @Test
     void pagesBelowAVideo_areNotPublic() throws Exception {
-        // "/videos/*" only opens the details page itself; anything deeper (e.g. a future
-        // player URL for user story #13) still requires login.
-        mockMvc.perform(get("/videos/1/play"))
+        // "/videos/*" only opens the details page itself; anything deeper, like the
+        // playback page /videos/{id}/watch (user story #13), still requires login.
+        mockMvc.perform(get("/videos/1/watch"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/login"));
     }

@@ -25,9 +25,8 @@
     <p class="event" th:text="${video.eventTitle}">Folkemødet 2025</p>
 
     <!--
-        Player area (user story #13):
-        When the controller also sends whether the customer has access, show the player here
-        for customers who have bought the video, and the buy box below for everyone else.
+        Watching happens on its own page, /videos/{id}/watch (user story #13, VideoPlaybackController).
+        That page requires login and checks access itself, so this page only links to it.
     -->
 
     <section class="video-info">
@@ -60,6 +59,8 @@
         <p th:unless="${video.available}" class="notice">Videoen er ikke lagt op endnu – kommer snart.</p>
 
         <th:block th:if="${video.available}">
+            <a sec:authorize="isAuthenticated()" class="button"
+               th:href="@{/videos/{videoId}/watch(videoId=${video.id})}">Se video</a>
             <a sec:authorize="isAuthenticated()" class="button"
                th:href="@{/checkout/video/{videoId}(videoId=${video.id})}">Køb video</a>
             <a sec:authorize="isAnonymous()" th:href="@{/login}">Log ind for at købe</a>

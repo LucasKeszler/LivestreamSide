@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 /**
  * The details page for one video (user story #4).
  * Open to guests (see "/videos/*" in SecurityConfig). An unknown id gives 404 via NotFoundException.
- * User story #13 extends this page with the player for customers who have bought the video.
+ * Watching happens on a separate page, /videos/{id}/watch (user story #13), which requires login.
  */
 @Controller
 public class VideoController {
