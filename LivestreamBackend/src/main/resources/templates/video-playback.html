@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="da" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${playback.title}">Afspil video</title>
+</head>
+<body>
+<header>
+    <a th:href="@{/}"><strong>Folkemødet Videoer</strong></a>
+    <a th:href="@{/search}">Søg i videoer</a>
+    <div th:replace="~{fragments/auth :: authLinks}"></div>
+</header>
+
+<main>
+    <h1 th:text="${playback.title}">Videotitel</h1>
+    <p th:text="${playback.eventTitle}">Folkemødet 2026</p>
+
+    <!-- Has access and the video is uploaded: show the player with the signed link -->
+    <section th:if="${playback.playbackUrl}" class="player">
+        <iframe th:src="${playback.playbackUrl}" th:title="${playback.title}"
+                width="960" height="540" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen
+                style="max-width:100%;border:0"></iframe>
+
+        <p class="access-type" th:switch="${playback.accessType.name()}">
+            <span th:case="'YEAR_PASS'">✓ Via årspas <span th:text="${playback.year}">2026</span></span>
+            <span th:case="'SINGLE_VIDEO'">✓ Via enkeltkøb</span>
+        </p>
+    </section>
+
+    <!-- Has access, but the file has not been uploaded yet -->
+    <section th:if="${playback.hasAccess and !playback.available}" class="not-available">
+        <p>Du har adgang til videoen, men den er ikke lagt op endnu. Kom tilbage senere.</p>
+    </section>
+
+    <!-- No access: locked player and the two ways to buy (no player, no link) -->
+    <section th:unless="${playback.hasAccess}" class="locked">
+        <div class="locked-player" role="img" aria-label="Låst video"
+             style="width:960px;max-width:100%;height:540px;background:#ddd;display:flex;align-items:center;justify-content:center">
+            🔒 Køb adgang for at se videoen
+        </div>
+        <p>
+            <a th:href="@{/checkout/video/{id}(id=${playback.videoId})}">Køb video</a>
+            ·
+            <a th:href="@{/checkout/year-pass/{id}(id=${playback.eventId})}">
+                Køb årspas <span th:text="${playback.year}">2026</span>
+            </a>
+        </p>
+    </section>
+
+    <p><a th:href="@{/}">Tilbage til videoerne</a></p>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>
