@@ -4,12 +4,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Ikke fundet</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
+<header th:replace="~{fragments/header :: header}"></header>
 <main>
     <h1>Siden findes ikke</h1>
     <p>Videoen eller årspasset, du prøver at købe, findes ikke.</p>
     <p><a th:href="@{/}">Tilbage til videoerne</a></p>
 </main>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
 </body>
 </html>

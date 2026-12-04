@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="da" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+
+<!--
+    Shared header for every page: logo, main menu and login/logout links.
+    Insert it at the top of <body> with:
+        <header th:replace="~{fragments/header :: header}"></header>
+-->
+<header th:fragment="header" class="site-header">
+    <div class="site-header-inner">
+        <a class="logo" th:href="@{/}"><strong>Folkemødet Videoer</strong></a>
+
+        <nav class="main-nav" aria-label="Hovedmenu">
+            <a th:href="@{/}">Videoer</a>
+            <a th:href="@{/search}">Søg i videoer</a>
+            <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/events}">Admin</a>
+        </nav>
+
+        <div th:replace="~{fragments/auth :: authLinks}"></div>
+    </div>
+</header>
+
+</body>
+</html>

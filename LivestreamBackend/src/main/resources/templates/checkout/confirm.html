@@ -4,14 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Bekræft køb</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
-<header>
-    <a th:href="@{/}"><strong>Folkemødet Videoer</strong></a>
-    <div th:replace="~{fragments/auth :: authLinks}"></div>
-</header>
+<header th:replace="~{fragments/header :: header}"></header>
 
-<main>
+<main class="narrow">
     <h1>Bekræft køb</h1>
 
     <section class="order-summary">
@@ -22,18 +20,18 @@
         </p>
         <p th:text="${summary.details}">Folkemødet 2026</p>
         <p>
-            Pris: <strong th:text="${#numbers.formatDecimal(summary.price, 1, 'POINT', 2, 'COMMA')} + ' kr.'">49,00 kr.</strong>
+            Pris: <strong class="price" th:text="${#numbers.formatDecimal(summary.price, 1, 'POINT', 2, 'COMMA')} + ' kr.'">49,00 kr.</strong>
             (inkl. moms)
         </p>
     </section>
 
-    <!-- Kunden har allerede adgang: ingen formular, så man ikke kan betale to gange -->
+    <!-- The customer already has access: no form, so they cannot pay twice -->
     <section th:if="${alreadyOwned}" class="already-owned">
         <p>Du har allerede adgang til dette, så du skal ikke købe det igen.</p>
         <p><a th:href="@{/}">Tilbage til videoerne</a></p>
     </section>
 
-    <!-- th:action tilføjer automatisk CSRF-token, som Spring Security kræver -->
+    <!-- th:action adds the CSRF token automatically, which Spring Security requires -->
     <form th:unless="${alreadyOwned}" th:action="@{${actionUrl}}" th:object="${form}" method="post">
         <h2>Fortrydelsesret</h2>
         <p>
@@ -43,8 +41,8 @@
             Læs mere i vores <a th:href="@{/terms}">handelsbetingelser</a>.
         </p>
 
-        <div>
-            <!-- required giver en hurtig besked i browseren; det rigtige tjek sker på serveren -->
+        <div class="checkbox-field">
+            <!-- required gives a quick message in the browser; the real check happens on the server -->
             <input id="acceptWithdrawalWaiver" type="checkbox" th:field="*{acceptWithdrawalWaiver}" required>
             <label for="acceptWithdrawalWaiver">
                 Jeg ønsker adgang til indholdet med det samme og accepterer,
@@ -54,8 +52,10 @@
                th:errors="*{acceptWithdrawalWaiver}"></p>
         </div>
 
-        <button type="submit">Bekræft og betal</button>
-        <a th:href="@{/}">Annuller</a>
+        <div class="actions">
+            <button type="submit">Bekræft og betal</button>
+            <a class="button secondary" th:href="@{/}">Annuller</a>
+        </div>
     </form>
 </main>
 

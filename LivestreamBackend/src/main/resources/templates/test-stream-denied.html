@@ -1,11 +1,12 @@
 <!DOCTYPE html>
-<html lang="da">
+<html lang="da" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <title>Linket er ikke gyldigt</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <!-- Shown inside the iframe when the signed link is wrong or has expired. -->
-<body style="margin:0;height:100vh;background:#111;color:#eee;font-family:sans-serif;display:flex;align-items:center;justify-content:center;text-align:center">
+<body class="test-player">
 <div>
     <p><strong>Linket er udløbet eller ikke gyldigt.</strong></p>
     <p>Genindlæs siden for at få et nyt link.</p>

@@ -4,15 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Admin – Videoer</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
+<header th:replace="~{fragments/header :: header}"></header>
 <main>
     <h1>Videoer</h1>
     <p><a th:href="@{/admin/events}">Gå til events</a></p>
 
     <p class="success" th:if="${param.created}">Videoen er tilføjet.</p>
 
-    <section>
+    <section class="admin-section">
         <h2>Tilføj video</h2>
 
         <p th:if="${#lists.isEmpty(events)}">
@@ -72,7 +74,7 @@
         </form>
     </section>
 
-    <section>
+    <section class="admin-section">
         <h2>Eksisterende videoer</h2>
         <p th:if="${#lists.isEmpty(videos)}">Der er ingen videoer endnu.</p>
 
@@ -98,5 +100,6 @@
         </table>
     </section>
 </main>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
 </body>
 </html>
