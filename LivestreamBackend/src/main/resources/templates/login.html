@@ -16,6 +16,7 @@
 
         <p class="success" th:if="${param.registered}">Din konto er oprettet. Du kan nu logge ind.</p>
         <p class="success" th:if="${param.logout}">Du er nu logget ud.</p>
+        <p class="success" th:if="${param.reset}">Din adgangskode er ændret. Du kan nu logge ind.</p>
         <!-- Samme besked uanset om e-mailen findes eller adgangskoden er forkert -->
         <p class="error-box" th:if="${param.error}">Forkert e-mail eller adgangskode.</p>
 
@@ -34,6 +35,8 @@
 
             <button type="submit" class="button-block">Log ind</button>
         </form>
+
+        <p class="card-footer"><a th:href="@{/forgot-password}">Glemt adgangskode?</a></p>
 
         <p class="card-footer">Har du ikke en konto? <a th:href="@{/register}">Opret konto</a></p>
     </section>

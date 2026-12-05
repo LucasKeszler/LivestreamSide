@@ -195,6 +195,12 @@ Gæst/kunde              VideoController            VideoCatalogService
 - `VideoProvider` er samme Strategy-mønster som `PaymentProvider`: når en videotjeneste vælges, laves fx `BunnyVideoProvider`, og `FakeVideoProvider`, `TestStreamController` og test-stream-skabelonerne fjernes. Intet andet skal ændres.
 - I `data.sql` er `video_reference` simple id'er (`demo-video-1` …), fordi testafspilleren bruger referencen i URL'en.
 
+### Glemt adgangskode (#8)
+- `GET/POST /forgot-password` → `PasswordResetService.requestReset(email)`: sender et link via `EmailSender`, hvis kontoen findes. Siden svarer det samme, uanset om e-mailen findes (ingen afsløring af konti).
+- `GET/POST /reset-password?token=…` → `resetPassword(token, ny kode)` → `redirect:/login?reset`. Ugyldigt, brugt eller udløbet link giver siden `reset-password-invalid`.
+- `PasswordResetToken` gemmer kun en SHA-256-hash af tokenet, udløber efter `password-reset.validity-minutes` (standard 60) og kan kun bruges én gang (`markAsUsed`). Et nyt link gør ældre ubrugte links ugyldige.
+- Linket bygges med `app.base-url` (standard `http://localhost:8080`). Begge sider står i `permitAll`.
+
 ### Demodata og logins (`data.sql`)
 - `admin@folkemoedet.dk` / `admin123` (ADMIN) og `kunde@folkemoedet.dk` / `test1234` (USER).
 - Bruger `INSERT IGNORE`, så appen kan genstartes. Den **opdaterer ikke** rækker, der allerede findes: ændres `data.sql`, skal de berørte tabeller tømmes lokalt.
