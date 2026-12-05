@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="da" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Testindbakke</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header th:replace="~{fragments/header :: header}"></header>
+
+<main>
+    <h1>Testindbakke</h1>
+    <p class="muted">
+        Siden findes kun i testversionen. Her kan du se de mails, siden ville have sendt til dig,
+        fx kvitteringer for dine køb. Mailene forsvinder, når serveren genstartes.
+    </p>
+
+    <p class="muted" th:if="${emails.isEmpty()}">
+        Du har ingen mails endnu. Når du har betalt for et køb, kommer kvitteringen her.
+    </p>
+
+    <section class="section stack" th:unless="${emails.isEmpty()}">
+        <article th:each="mail : ${emails}" class="panel">
+            <p class="panel-title" th:text="${mail.subject}">Kvittering for dit køb</p>
+            <p class="panel-text">
+                Til <span th:text="${mail.to}">kunde@folkemoedet.dk</span>
+                – <span th:text="${#temporals.format(mail.sentAt, 'dd-MM-yyyy HH:mm')}">01-07-2026 14:30</span>
+            </p>
+            <pre th:text="${mail.body}">Mailens tekst</pre>
+        </article>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>

@@ -8,6 +8,7 @@ import com.example.livestreambackend.repository.AccountRepository;
 import com.example.livestreambackend.repository.EventRepository;
 import com.example.livestreambackend.repository.PurchaseRepository;
 import com.example.livestreambackend.repository.VideoRepository;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,17 +23,20 @@ public class PurchaseServiceImpl implements PurchaseService {
     private final VideoRepository videoRepository;
     private final EventRepository eventRepository;
     private final PaymentProvider paymentProvider;
+    private final ApplicationEventPublisher eventPublisher;
 
     public PurchaseServiceImpl(PurchaseRepository purchaseRepository,
                                AccountRepository accountRepository,
                                VideoRepository videoRepository,
                                EventRepository eventRepository,
-                               PaymentProvider paymentProvider) {
+                               PaymentProvider paymentProvider,
+                               ApplicationEventPublisher eventPublisher) {
         this.purchaseRepository = purchaseRepository;
         this.accountRepository = accountRepository;
         this.videoRepository = videoRepository;
         this.eventRepository = eventRepository;
         this.paymentProvider = paymentProvider;
+        this.eventPublisher = eventPublisher;
     }
 
     @Override
@@ -104,6 +108,8 @@ public class PurchaseServiceImpl implements PurchaseService {
         Purchase purchase = purchaseRepository.findByPaymentReference(paymentReference)
                 .orElseThrow(() -> new NotFoundException("No purchase with payment reference: " + paymentReference));
         purchase.markAsPaid();
+        // The receipt mail (and anything else that reacts to a payment) listens for this event
+        eventPublisher.publishEvent(new PurchasePaidEvent(purchase.getId()));
         return purchase;
     }
 
