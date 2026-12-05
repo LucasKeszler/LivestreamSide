@@ -3,6 +3,7 @@ package com.example.livestreambackend.controller;
 import com.example.livestreambackend.config.SecurityConfig;
 import com.example.livestreambackend.dto.VideoDetails;
 import com.example.livestreambackend.exception.NotFoundException;
+import com.example.livestreambackend.service.PurchaseService;
 import com.example.livestreambackend.service.VideoCatalogService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,6 +35,10 @@ class VideoControllerTest {
     @MockitoBean
     private VideoCatalogService videoCatalogService;
 
+    // Mock answers false by default, so nobody has access unless a test says so
+    @MockitoBean
+    private PurchaseService purchaseService;
+
     private VideoDetails details(boolean available) {
         return new VideoDetails(1L, "Klimadebat", "Debat om klima",
                 List.of("Mette Hansen, Journalist, DR"), 45, new BigDecimal("49.00"), available, "Folkemødet 2026");
@@ -63,6 +68,33 @@ class VideoControllerTest {
         mockMvc.perform(get("/videos/1"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("/checkout/video/1")));
+    }
+
+    @Test
+    @WithMockUser(username = "kunde@example.com")
+    void customerWhoBoughtTheVideo_seesWatchButtonInsteadOfBuy() throws Exception {
+        when(videoCatalogService.getVideoDetails(1L)).thenReturn(details(true));
+        when(purchaseService.hasAccessToVideo("kunde@example.com", 1L)).thenReturn(true);
+
+        mockMvc.perform(get("/videos/1"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Du har adgang")))
+                .andExpect(content().string(containsString("/videos/1/watch")))
+                .andExpect(content().string(not(containsString("/checkout/"))))
+                .andExpect(content().string(not(containsString("Som administrator"))));
+    }
+
+    @Test
+    @WithMockUser(username = "admin@example.com", roles = "ADMIN")
+    void admin_seesNoBuyButtons_onlyAWatchLink() throws Exception {
+        when(videoCatalogService.getVideoDetails(1L)).thenReturn(details(true));
+        when(purchaseService.hasAccessToVideo("admin@example.com", 1L)).thenReturn(true);
+
+        mockMvc.perform(get("/videos/1"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("/videos/1/watch")))
+                .andExpect(content().string(not(containsString("/checkout/"))))
+                .andExpect(content().string(not(containsString("Køb video"))));
     }
 
     @Test

@@ -1,5 +1,6 @@
 package com.example.livestreambackend.service;
 
+import com.example.livestreambackend.dto.VideoAccess;
 import com.example.livestreambackend.exception.AlreadyPurchasedException;
 import com.example.livestreambackend.exception.NotFoundException;
 import com.example.livestreambackend.model.*;
@@ -10,6 +11,7 @@ import com.example.livestreambackend.repository.PurchaseRepository;
 import com.example.livestreambackend.repository.VideoRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -237,6 +239,78 @@ class PurchaseServiceImplTest {
                 .thenReturn(true);
 
         assertThat(purchaseService.hasAccessToVideo(EMAIL, 1L)).isFalse();
+    }
+
+    // ---------- admin ----------
+
+    @Test
+    void admin_hasAccessToEveryVideoWithoutBuying() {
+        Account admin = new Account("admin@folkemoedet.dk", "Admin", "hashed", Role.ADMIN);
+        when(accountRepository.findByEmail("admin@folkemoedet.dk")).thenReturn(Optional.of(admin));
+
+        assertThat(purchaseService.hasAccessToVideo("admin@folkemoedet.dk", 1L)).isTrue();
+    }
+
+    @Test
+    void admin_cannotBuyVideoOrYearPass() {
+        Account admin = new Account("admin@folkemoedet.dk", "Admin", "hashed", Role.ADMIN);
+        when(accountRepository.findByEmail("admin@folkemoedet.dk")).thenReturn(Optional.of(admin));
+
+        assertThatThrownBy(() -> purchaseService.buyVideo("admin@folkemoedet.dk", 1L))
+                .isInstanceOf(AlreadyPurchasedException.class);
+        assertThatThrownBy(() -> purchaseService.buyYearPass("admin@folkemoedet.dk", 10L))
+                .isInstanceOf(AlreadyPurchasedException.class);
+        verify(purchaseRepository, never()).save(any());
+        verifyNoInteractions(paymentProvider);
+    }
+
+    // ---------- getVideoAccess ----------
+
+    @Test
+    void getVideoAccess_listsPaidVideosAndYearPasses() {
+        ReflectionTestUtils.setField(video, "id", 1L);
+        ReflectionTestUtils.setField(event, "id", 10L);
+        Purchase videoPurchase = pendingVideoPurchase("ref-video");
+        videoPurchase.markAsPaid();
+        Purchase yearPass = Purchase.ofYearPass(account, event);
+        yearPass.attachPaymentReference("ref-pass");
+        yearPass.markAsPaid();
+        when(purchaseRepository.findByAccountAndStatusInOrderByPurchasedAtDesc(account, List.of(PurchaseStatus.PAID)))
+                .thenReturn(List.of(videoPurchase, yearPass));
+
+        VideoAccess access = purchaseService.getVideoAccess(EMAIL);
+
+        assertThat(access.canWatch(1L, 99L)).isTrue();      // bought the video itself
+        assertThat(access.canWatch(2L, 10L)).isTrue();      // other video, same year: year pass
+        assertThat(access.canWatch(3L, 99L)).isFalse();     // other year, not bought
+        assertThat(access.hasYearPass(10L)).isTrue();
+        assertThat(access.isAdmin()).isFalse();
+    }
+
+    @Test
+    void getVideoAccess_onlyAsksForPaidPurchases() {
+        purchaseService.getVideoAccess(EMAIL);
+
+        verify(purchaseRepository).findByAccountAndStatusInOrderByPurchasedAtDesc(account, List.of(PurchaseStatus.PAID));
+    }
+
+    @Test
+    void getVideoAccess_admin_canWatchEverything() {
+        Account admin = new Account("admin@folkemoedet.dk", "Admin", "hashed", Role.ADMIN);
+        when(accountRepository.findByEmail("admin@folkemoedet.dk")).thenReturn(Optional.of(admin));
+
+        VideoAccess access = purchaseService.getVideoAccess("admin@folkemoedet.dk");
+
+        assertThat(access.isAdmin()).isTrue();
+        assertThat(access.canWatch(123L, 456L)).isTrue();
+    }
+
+    @Test
+    void getVideoAccess_guest_hasNoAccess() {
+        VideoAccess access = purchaseService.getVideoAccess(null);
+
+        assertThat(access.canWatch(1L, 10L)).isFalse();
+        verifyNoInteractions(purchaseRepository);
     }
 
     // ---------- confirmPurchase ----------

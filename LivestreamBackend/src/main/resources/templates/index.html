@@ -51,9 +51,13 @@
                     Årspas <span th:text="${group.year}">2026</span>:
                     <strong th:text="${#numbers.formatDecimal(group.yearPassPrice, 1, 'POINT', 2, 'COMMA')} + ' kr.'">299,00 kr.</strong>
                 </p>
-                <!-- Buying requires login. The link goes to "Bekræft køb", where the purchase is started. -->
-                <a sec:authorize="isAuthenticated()" class="button"
-                   th:href="@{/checkout/year-pass/{eventId}(eventId=${group.eventId})}">Køb årspas</a>
+                <!-- Buying requires login. The link goes to "Bekræft køb", where the purchase is started.
+                     No buy button if the user already has the year pass, or is an admin (watches for free). -->
+                <th:block sec:authorize="isAuthenticated()">
+                    <span th:if="${access.hasYearPass(group.eventId)}" class="owned">✓ Du har årspas</span>
+                    <a th:unless="${access.admin or access.hasYearPass(group.eventId)}" class="button"
+                       th:href="@{/checkout/year-pass/{eventId}(eventId=${group.eventId})}">Køb årspas</a>
+                </th:block>
                 <a sec:authorize="isAnonymous()" class="button button-secondary" th:href="@{/login}">Log ind for at købe</a>
             </div>
         </div>
@@ -79,9 +83,14 @@
                     <span th:if="${video.durationMinutes}" th:text="'· ' + ${video.durationMinutes} + ' min.'">· 45 min.</span>
                     <span th:unless="${video.available}">(kommer snart)</span>
                 </p>
-                <!-- Buy link: only for uploaded videos and logged-in users -->
-                <a th:if="${video.available}" sec:authorize="isAuthenticated()" class="button button-secondary"
-                   th:href="@{/checkout/video/{videoId}(videoId=${video.id})}">Køb video</a>
+                <!-- Only for uploaded videos and logged-in users:
+                     "Se video" if the user already has access (bought, year pass or admin), otherwise "Køb video" -->
+                <th:block th:if="${video.available}" sec:authorize="isAuthenticated()">
+                    <a th:if="${access.canWatch(video.id, group.eventId)}" class="button"
+                       th:href="@{/videos/{videoId}/watch(videoId=${video.id})}">Se video</a>
+                    <a th:unless="${access.canWatch(video.id, group.eventId)}" class="button button-secondary"
+                       th:href="@{/checkout/video/{videoId}(videoId=${video.id})}">Køb video</a>
+                </th:block>
             </li>
         </ul>
     </section>

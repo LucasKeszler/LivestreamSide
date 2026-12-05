@@ -1,5 +1,6 @@
 package com.example.livestreambackend.service;
 
+import com.example.livestreambackend.dto.VideoAccess;
 import com.example.livestreambackend.exception.AlreadyPurchasedException;
 import com.example.livestreambackend.exception.NotFoundException;
 import com.example.livestreambackend.model.*;
@@ -13,6 +14,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 public class PurchaseServiceImpl implements PurchaseService {
@@ -67,6 +70,11 @@ public class PurchaseServiceImpl implements PurchaseService {
         Event event = eventRepository.findById(eventId)
                 .orElseThrow(() -> new NotFoundException("Event not found: " + eventId));
 
+        // Admins already watch everything for free, so a year pass would be paid for nothing.
+        if (account.getRole() == Role.ADMIN) {
+            throw new AlreadyPurchasedException("Administrators already have access to all videos");
+        }
+
         // Paying for a year pass you already have would just be paying twice.
         if (purchaseRepository.existsByAccountAndEventAndStatus(account, event, PurchaseStatus.PAID)) {
             throw new AlreadyPurchasedException("You already have a year pass for this event");
@@ -94,6 +102,30 @@ public class PurchaseServiceImpl implements PurchaseService {
 
     @Override
     @Transactional(readOnly = true)
+    public VideoAccess getVideoAccess(String email) {
+        if (email == null) {
+            return VideoAccess.none();
+        }
+        Account account = findAccount(email);
+        if (account.getRole() == Role.ADMIN) {
+            return VideoAccess.admin();
+        }
+
+        List<Purchase> paid = purchaseRepository.findByAccountAndStatusInOrderByPurchasedAtDesc(
+                account, List.of(PurchaseStatus.PAID));
+        Set<Long> videoIds = paid.stream()
+                .filter(purchase -> purchase.getType() == PurchaseType.SINGLE_VIDEO)
+                .map(purchase -> purchase.getVideo().getId())
+                .collect(Collectors.toSet());
+        Set<Long> eventIds = paid.stream()
+                .filter(purchase -> purchase.getType() == PurchaseType.YEAR_PASS)
+                .map(purchase -> purchase.getEvent().getId())
+                .collect(Collectors.toSet());
+        return new VideoAccess(false, videoIds, eventIds);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public List<Purchase> getPurchases(String email) {
         return purchaseRepository.findByAccountAndStatusInOrderByPurchasedAtDesc(findAccount(email), List.of(PurchaseStatus.PAID, PurchaseStatus.REFUNDED));
     }
@@ -116,8 +148,10 @@ public class PurchaseServiceImpl implements PurchaseService {
         return purchase;
     }
 
+    /** The one access rule: admins see everything, others need a PAID purchase or year pass. */
     private boolean hasAccess(Account account, Video video) {
-        return purchaseRepository.existsByAccountAndVideoAndStatus(account, video, PurchaseStatus.PAID)
+        return account.getRole() == Role.ADMIN
+                || purchaseRepository.existsByAccountAndVideoAndStatus(account, video, PurchaseStatus.PAID)
                 || purchaseRepository.existsByAccountAndEventAndStatus(account, video.getEvent(), PurchaseStatus.PAID);
     }
 

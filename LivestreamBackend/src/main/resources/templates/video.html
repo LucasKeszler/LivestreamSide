@@ -54,8 +54,17 @@
             </section>
         </div>
 
+        <!-- Already has access (bought, year pass or admin): no buy box, only a link to the player -->
+        <aside th:if="${hasAccess}" class="side-box">
+            <h2>✓ Du har adgang</h2>
+            <p sec:authorize="hasRole('ADMIN')" class="muted">Som administrator kan du se alle videoer gratis.</p>
+            <p th:unless="${video.available}" class="notice">Videoen er ikke lagt op endnu – kommer snart.</p>
+            <a th:if="${video.available}" class="button button-block"
+               th:href="@{/videos/{videoId}/watch(videoId=${video.id})}">Se video</a>
+        </aside>
+
         <!-- Købsboks -->
-        <aside class="buy-box side-box">
+        <aside th:unless="${hasAccess}" class="buy-box side-box">
             <h2>Køb</h2>
 
             <div class="buy-option">
@@ -71,8 +80,6 @@
                 <th:block th:if="${video.available}">
                     <a sec:authorize="isAuthenticated()" class="button button-block"
                        th:href="@{/checkout/video/{videoId}(videoId=${video.id})}">Køb video</a>
-                    <a sec:authorize="isAuthenticated()" class="button button-secondary button-block"
-                       th:href="@{/videos/{videoId}/watch(videoId=${video.id})}">Se video</a>
                     <a sec:authorize="isAnonymous()" class="button button-block" th:href="@{/login}">Log ind for at købe</a>
                 </th:block>
             </div>

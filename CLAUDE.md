@@ -24,7 +24,7 @@ Skoleprojekt med 4 personer, udviklet med Scrum. Backlog, sprints og burnup ligg
 |---|---|
 | Gæst | Se kataloget og søge, men ikke afspille videoer |
 | USER | Oprette konto, logge ind, købe enkeltvideoer og årspas, se købte videoer |
-| ADMIN | Oprette events og videoer, sætte priser, se salg |
+| ADMIN | Oprette events og videoer, sætte priser, se salg. Ser alle videoer gratis |
 
 ## Teknologier (fastlagt)
 
@@ -107,7 +107,7 @@ PENDING ───────────────▶ PAID ──────
 | `refund()` | `PAID` → `REFUNDED` | Kun admin/Stripe – ikke kunden selv (ikke i MVP) |
 
 - Alle metoder kalder `requireStatus(...)`. En ulovlig overgang kaster `IllegalStateException`, og status er uændret ("alt eller intet").
-- **Kun `PAID` giver adgang.** `hasAccessToVideo` tjekker køb af videoen med status `PAID` **eller** årspas til videoens event med status `PAID`.
+- **Kun `PAID` giver adgang** – undtagen for `ADMIN`, som ser alle videoer gratis. `hasAccessToVideo` giver adgang, hvis kontoen er `ADMIN`, **eller** har et køb af videoen med status `PAID`, **eller** et årspas til videoens event med status `PAID`. En admin kan derfor ikke købe video eller årspas (`AlreadyPurchasedException`).
 - **"Mine køb"** viser `PAID` og `REFUNDED`. `PENDING`, `CANCELLED` og `EXPIRED` er ikke rigtige køb og vises ikke.
 - Der er **ingen** unique constraint på (account, video) / (account, event) længere, fordi en kunde godt kan have fx et `CANCELLED` og senere et `PAID` køb af samme video. Reglen "kun ét betalt køb" håndhæves i servicen.
 
@@ -152,6 +152,7 @@ Kunde (index.html)            CheckoutController            PurchaseService     
 - E-mailen hentes fra den indloggede bruger (`Principal.getName()`), **aldrig** fra en formular eller URL.
 - Alle routes kræver login (de står ikke i `permitAll()`).
 - `index.html` viser beskederne `?paid` og `?cancelled`. Købsknapperne er links til `/checkout/...`.
+- **Har kunden allerede adgang, vises "Se video" i stedet for "Køb video"** (og "✓ Du har årspas" i stedet for "Køb årspas"). Forsiden bruger `PurchaseService.getVideoAccess(email)` (ét opslag for alle videoer, `VideoAccess`), videosiden bruger `hasAccessToVideo`. Begge følger samme regel, og købet afvises stadig i backenden.
 - Servicemetoderne er `@Transactional`. Ændringer på en hentet entity (fx `markAsPaid()`) gemmes automatisk ved transaktionens slutning (dirty checking), så der skal ikke kaldes `save` igen.
 
 **Ejer-tjek:** `TestPaymentController` kalder `getPendingPurchase(email, ref)` i alle tre metoder (også før `pay` og `cancel`), så man kun kan se, betale og annullere sine egne køb. Er købet en andens, gives samme `NotFoundException` som hvis referencen ikke findes. `confirmPurchase(ref)` tjekker selv ikke ejeren, fordi Stripes webhook senere skal kalde den uden en indlogget bruger.
@@ -166,7 +167,7 @@ Kunde (index.html)            CheckoutController            PurchaseService     
 Gæst/kunde              VideoController            VideoCatalogService
   │ klik på titel i kataloget
   │ GET /videos/{id} ─────▶ videoDetails ─────────▶ getVideoDetails(id) → VideoDetails
-  │◀── video.html (titel, event, talere, pris; "Se video" og "Køb video" for indloggede)
+  │◀── video.html (titel, event, talere, pris; "Se video" hvis man har adgang, ellers "Køb video")
   │
   │ GET /videos/{id}/watch ─▶ VideoPlaybackController ─▶ VideoPlaybackService.getPlayback(email, id)
   │                                                       1. hasAccessToVideo(email, id)  (PurchaseService – samme regel som alle andre steder)
