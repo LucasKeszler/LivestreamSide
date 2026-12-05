@@ -24,7 +24,7 @@ Skoleprojekt med 4 personer, udviklet med Scrum. Backlog, sprints og burnup ligg
 |---|---|
 | Gæst | Se kataloget og søge, men ikke afspille videoer |
 | USER | Oprette konto, logge ind, købe enkeltvideoer og årspas, se købte videoer |
-| ADMIN | Oprette events og videoer, sætte priser, se salg |
+| ADMIN | Oprette events og videoer, sætte priser, se salg. Ser alle videoer gratis |
 
 ## Teknologier (fastlagt)
 
@@ -107,7 +107,7 @@ PENDING ───────────────▶ PAID ──────
 | `refund()` | `PAID` → `REFUNDED` | Kun admin/Stripe – ikke kunden selv (ikke i MVP) |
 
 - Alle metoder kalder `requireStatus(...)`. En ulovlig overgang kaster `IllegalStateException`, og status er uændret ("alt eller intet").
-- **Kun `PAID` giver adgang.** `hasAccessToVideo` tjekker køb af videoen med status `PAID` **eller** årspas til videoens event med status `PAID`.
+- **Kun `PAID` giver adgang** – undtagen for `ADMIN`, som ser alle videoer gratis. `hasAccessToVideo` giver adgang, hvis kontoen er `ADMIN`, **eller** har et køb af videoen med status `PAID`, **eller** et årspas til videoens event med status `PAID`. En admin kan derfor ikke købe video eller årspas (`AlreadyPurchasedException`).
 - **"Mine køb"** viser `PAID` og `REFUNDED`. `PENDING`, `CANCELLED` og `EXPIRED` er ikke rigtige køb og vises ikke.
 - Der er **ingen** unique constraint på (account, video) / (account, event) længere, fordi en kunde godt kan have fx et `CANCELLED` og senere et `PAID` køb af samme video. Reglen "kun ét betalt køb" håndhæves i servicen.
 
