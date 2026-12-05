@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Søg i videoer</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
+    <!-- Live search: updates the results while typing. The form also works without it. -->
+    <script th:src="@{/js/search.js}" defer></script>
 </head>
 <body>
 <header th:replace="~{fragments/header :: header}"></header>
@@ -16,7 +18,8 @@
     <form class="search-form" th:action="@{/search}" method="get" role="search">
         <div class="form-field">
             <label for="q">Søg i titel og taler</label>
-            <input id="q" name="q" type="search" th:value="${q}" placeholder="Søg efter titel eller taler…">
+            <input id="q" name="q" type="search" th:value="${q}" placeholder="Søg efter titel eller taler…"
+                   autocomplete="off" aria-controls="search-results" autofocus>
         </div>
 
         <div class="form-field">
@@ -31,6 +34,8 @@
         <button type="submit">Søg</button>
     </form>
 
+    <!-- "results" is also returned alone (/search?partial) and swapped in by search.js while typing -->
+    <div id="search-results" aria-live="polite" th:fragment="results">
     <p class="muted" th:if="${!results.isEmpty()}"
        th:text="${results.size() == 1} ? '1 video fundet' : ${results.size()} + ' videoer fundet'">3 videoer fundet</p>
 
@@ -41,7 +46,8 @@
 
     <ul class="results search-results" th:unless="${results.isEmpty()}">
         <li th:each="video : ${results}">
-            <h2 th:text="${video.title}">Videotitel</h2>
+            <!-- Click the title to go to the video's page -->
+            <h2><a th:href="@{/videos/{id}(id=${video.id})}" th:text="${video.title}">Videotitel</a></h2>
             <p>
                 <span th:text="${video.eventTitle}">Folkemødet 2026</span>
                 (<span th:text="${video.year}">2026</span>)
@@ -55,6 +61,7 @@
             </p>
         </li>
     </ul>
+    </div>
 </main>
 
 <footer th:replace="~{fragments/footer :: footer}"></footer>
