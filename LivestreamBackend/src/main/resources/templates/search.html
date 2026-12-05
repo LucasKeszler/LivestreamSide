@@ -46,19 +46,25 @@
 
     <ul class="results search-results" th:unless="${results.isEmpty()}">
         <li th:each="video : ${results}">
-            <!-- Click the title to go to the video's page -->
-            <h2><a th:href="@{/videos/{id}(id=${video.id})}" th:text="${video.title}">Videotitel</a></h2>
-            <p>
-                <span th:text="${video.eventTitle}">Folkemødet 2026</span>
-                (<span th:text="${video.year}">2026</span>)
-            </p>
-            <p th:unless="${video.speakerNames.isEmpty()}">
-                Talere: <span th:text="${#strings.listJoin(video.speakerNames, ', ')}">Navn, Navn</span>
-            </p>
-            <p>
-                Pris: <span th:text="${#numbers.formatDecimal(video.price, 1, 'POINT', 2, 'COMMA')} + ' kr.'">49,00 kr.</span>
-                <span th:unless="${video.available}">(kommer snart)</span>
-            </p>
+            <!-- The whole box is one link to the video's page -->
+            <a class="search-result" th:href="@{/videos/{id}(id=${video.id})}">
+                <div class="search-result-text">
+                    <h2 th:text="${video.title}">Videotitel</h2>
+                    <p th:text="${video.eventTitle}">Folkemødet 2026</p>
+                    <p th:unless="${video.speakerNames.isEmpty()}">
+                        Talere: <span th:text="${#strings.listJoin(video.speakerNames, ', ')}">Navn, Navn</span>
+                    </p>
+                    <p>
+                        Pris: <span th:text="${#numbers.formatDecimal(video.price, 1, 'POINT', 2, 'COMMA')} + ' kr.'">49,00 kr.</span>
+                        <span th:unless="${video.available}">(kommer snart)</span>
+                    </p>
+                </div>
+                <!-- Same picture as on the front page: thumbnail, otherwise a placeholder -->
+                <img th:if="${video.thumbnailUrl}" th:src="${video.thumbnailUrl}" alt=""
+                     class="thumbnail search-result-thumbnail" width="160" height="90" loading="lazy">
+                <div th:unless="${video.thumbnailUrl}" class="thumbnail thumbnail-placeholder search-result-thumbnail"
+                     aria-hidden="true">▶</div>
+            </a>
         </li>
     </ul>
     </div>
