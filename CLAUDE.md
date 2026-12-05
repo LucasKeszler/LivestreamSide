@@ -35,6 +35,7 @@ Skoleprojekt med 4 personer, udviklet med Scrum. Backlog, sprints og burnup ligg
 | Sikkerhed | Spring Security, BCrypt, `thymeleaf-extras-springsecurity6` |
 | Database | MySQL (H2 i tests) |
 | Video-hosting | `VideoProvider`-interface. Nu: `FakeVideoProvider` + testafspiller (`/test-stream`). Senere: Bunny Stream eller Mux som ny implementering |
+| E-mail | `EmailSender`-interface. Nu: `FakeEmailSender` + testindbakke (`/test-mailbox`). Senere: rigtig mailtjeneste (fx SMTP) som ny implementering |
 | Betaling | `PaymentProvider`-interface. Nu: `FakePaymentProvider` + testbetalingsside. Senere: Stripe som ny implementering |
 | IDE | IntelliJ IDEA |
 | Diagrammer | draw.io (`.drawio` + eksporteret `.png` i `doc/`) |
@@ -56,6 +57,7 @@ LivestreamSide/
         │   │   ├── controller/    ← @Controller-klasser (returnerer Thymeleaf-skabeloner)
         │   │   ├── dto/           ← formularer (*Form) og visningsobjekter til siderne
         │   │   ├── exception/     ← egne exceptions (RuntimeException)
+        │   │   ├── mail/          ← EmailSender + FakeEmailSender (testindbakke), ReceiptMailListener
         │   │   ├── model/         ← @Entity-klasser og enums
         │   │   ├── payment/       ← PaymentProvider + FakePaymentProvider (Stripe senere)
         │   │   ├── repository/    ← JpaRepository-interfaces
@@ -133,6 +135,10 @@ Kunde (index.html)            CheckoutController            PurchaseService     
   │ POST /test-payment/{ref}/pay     ─▶ (ejer-tjek) confirmPurchase(ref) ─▶ markAsPaid()  ─▶ redirect:/?paid
   │ POST /test-payment/{ref}/cancel  ─▶ (ejer-tjek) cancelPurchase(ref)  ─▶ cancel()      ─▶ redirect:/?cancelled
   │
+  │   confirmPurchase udsender PurchasePaidEvent ─▶ ReceiptMailListener (efter commit)
+  │     ─▶ ReceiptService.sendReceipt ─▶ EmailSender: kvittering med beløb inkl. moms og CVR (#15)
+  │   GET /test-mailbox ─▶ TestMailboxController: viser mails til den indloggede bruger
+  │
   │ GET /my-purchases  ──▶ MyPurchasesController ─▶ MyPurchasesService (kun PAID-køb)
 ```
 
@@ -188,6 +194,12 @@ Gæst/kunde              VideoController            VideoCatalogService
 - `/videos/*` (én stjerne) åbner **kun** detaljesiden. Alt under den (fx `/watch`) kræver login. Brug aldrig `/videos/**` i `permitAll`.
 - `VideoProvider` er samme Strategy-mønster som `PaymentProvider`: når en videotjeneste vælges, laves fx `BunnyVideoProvider`, og `FakeVideoProvider`, `TestStreamController` og test-stream-skabelonerne fjernes. Intet andet skal ændres.
 - I `data.sql` er `video_reference` simple id'er (`demo-video-1` …), fordi testafspilleren bruger referencen i URL'en.
+
+### Glemt adgangskode (#8)
+- `GET/POST /forgot-password` → `PasswordResetService.requestReset(email)`: sender et link via `EmailSender`, hvis kontoen findes. Siden svarer det samme, uanset om e-mailen findes (ingen afsløring af konti).
+- `GET/POST /reset-password?token=…` → `resetPassword(token, ny kode)` → `redirect:/login?reset`. Ugyldigt, brugt eller udløbet link giver siden `reset-password-invalid`.
+- `PasswordResetToken` gemmer kun en SHA-256-hash af tokenet, udløber efter `password-reset.validity-minutes` (standard 60) og kan kun bruges én gang (`markAsUsed`). Et nyt link gør ældre ubrugte links ugyldige.
+- Linket bygges med `app.base-url` (standard `http://localhost:8080`). Begge sider står i `permitAll`.
 
 ### Demodata og logins (`data.sql`)
 - `admin@folkemoedet.dk` / `admin123` (ADMIN) og `kunde@folkemoedet.dk` / `test1234` (USER).
