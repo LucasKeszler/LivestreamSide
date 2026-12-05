@@ -35,6 +35,7 @@ Skoleprojekt med 4 personer, udviklet med Scrum. Backlog, sprints og burnup ligg
 | Sikkerhed | Spring Security, BCrypt, `thymeleaf-extras-springsecurity6` |
 | Database | MySQL (H2 i tests) |
 | Video-hosting | `VideoProvider`-interface. Nu: `FakeVideoProvider` + testafspiller (`/test-stream`). Senere: Bunny Stream eller Mux som ny implementering |
+| E-mail | `EmailSender`-interface. Nu: `FakeEmailSender` + testindbakke (`/test-mailbox`). Senere: rigtig mailtjeneste (fx SMTP) som ny implementering |
 | Betaling | `PaymentProvider`-interface. Nu: `FakePaymentProvider` + testbetalingsside. Senere: Stripe som ny implementering |
 | IDE | IntelliJ IDEA |
 | Diagrammer | draw.io (`.drawio` + eksporteret `.png` i `doc/`) |
@@ -56,6 +57,7 @@ LivestreamSide/
         │   │   ├── controller/    ← @Controller-klasser (returnerer Thymeleaf-skabeloner)
         │   │   ├── dto/           ← formularer (*Form) og visningsobjekter til siderne
         │   │   ├── exception/     ← egne exceptions (RuntimeException)
+        │   │   ├── mail/          ← EmailSender + FakeEmailSender (testindbakke), ReceiptMailListener
         │   │   ├── model/         ← @Entity-klasser og enums
         │   │   ├── payment/       ← PaymentProvider + FakePaymentProvider (Stripe senere)
         │   │   ├── repository/    ← JpaRepository-interfaces
@@ -132,6 +134,10 @@ Kunde (index.html)            CheckoutController            PurchaseService     
   │
   │ POST /test-payment/{ref}/pay     ─▶ (ejer-tjek) confirmPurchase(ref) ─▶ markAsPaid()  ─▶ redirect:/?paid
   │ POST /test-payment/{ref}/cancel  ─▶ (ejer-tjek) cancelPurchase(ref)  ─▶ cancel()      ─▶ redirect:/?cancelled
+  │
+  │   confirmPurchase udsender PurchasePaidEvent ─▶ ReceiptMailListener (efter commit)
+  │     ─▶ ReceiptService.sendReceipt ─▶ EmailSender: kvittering med beløb inkl. moms og CVR (#15)
+  │   GET /test-mailbox ─▶ TestMailboxController: viser mails til den indloggede bruger
   │
   │ GET /my-purchases  ──▶ MyPurchasesController ─▶ MyPurchasesService (kun PAID-køb)
 ```
