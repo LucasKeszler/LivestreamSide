@@ -54,8 +54,17 @@
             </section>
         </div>
 
+        <!-- Admins watch everything for free: no buy box, only a link to the player -->
+        <aside sec:authorize="hasRole('ADMIN')" class="side-box">
+            <h2>✓ Du har adgang</h2>
+            <p class="muted">Som administrator kan du se alle videoer gratis.</p>
+            <p th:unless="${video.available}" class="notice">Videoen er ikke lagt op endnu – kommer snart.</p>
+            <a th:if="${video.available}" class="button button-block"
+               th:href="@{/videos/{videoId}/watch(videoId=${video.id})}">Se video</a>
+        </aside>
+
         <!-- Købsboks -->
-        <aside class="buy-box side-box">
+        <aside sec:authorize="!hasRole('ADMIN')" class="buy-box side-box">
             <h2>Køb</h2>
 
             <div class="buy-option">

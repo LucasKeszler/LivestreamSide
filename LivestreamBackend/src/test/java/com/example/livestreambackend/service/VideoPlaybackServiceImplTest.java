@@ -4,6 +4,7 @@ import com.example.livestreambackend.dto.VideoPlayback;
 import com.example.livestreambackend.dto.VideoPlayback.AccessType;
 import com.example.livestreambackend.exception.NotFoundException;
 import com.example.livestreambackend.model.*;
+import com.example.livestreambackend.repository.AccountRepository;
 import com.example.livestreambackend.repository.VideoRepository;
 import com.example.livestreambackend.streaming.VideoProvider;
 import org.junit.jupiter.api.BeforeEach;
@@ -26,8 +27,9 @@ class VideoPlaybackServiceImplTest {
     private final VideoRepository videoRepository = mock(VideoRepository.class);
     private final PurchaseService purchaseService = mock(PurchaseService.class);
     private final VideoProvider videoProvider = mock(VideoProvider.class);
+    private final AccountRepository accountRepository = mock(AccountRepository.class);
     private final VideoPlaybackService service =
-            new VideoPlaybackServiceImpl(videoRepository, purchaseService, videoProvider);
+            new VideoPlaybackServiceImpl(videoRepository, purchaseService, videoProvider, accountRepository);
 
     private final Account account = new Account(EMAIL, "Mads", "hash", Role.USER);
     private Event event2026;
@@ -42,6 +44,21 @@ class VideoPlaybackServiceImplTest {
 
         when(videoRepository.findById(1L)).thenReturn(Optional.of(video));
         when(videoProvider.createPlaybackUrl("ref-1")).thenReturn("https://signed.example/ref-1?token=abc");
+        when(accountRepository.findByEmail(EMAIL)).thenReturn(Optional.of(account));
+    }
+
+    @Test
+    void admin_watchesForFreeAndIsShownAsAdmin() {
+        String adminEmail = "admin@folkemoedet.dk";
+        when(accountRepository.findByEmail(adminEmail))
+                .thenReturn(Optional.of(new Account(adminEmail, "Admin", "hash", Role.ADMIN)));
+        when(purchaseService.hasAccessToVideo(adminEmail, 1L)).thenReturn(true);
+
+        VideoPlayback playback = service.getPlayback(adminEmail, 1L);
+
+        assertThat(playback.getAccessType()).isEqualTo(AccessType.ADMIN);
+        assertThat(playback.getPlaybackUrl()).isEqualTo("https://signed.example/ref-1?token=abc");
+        verify(purchaseService, never()).getPurchases(adminEmail);
     }
 
     private Purchase paid(Purchase purchase) {

@@ -67,6 +67,11 @@ public class PurchaseServiceImpl implements PurchaseService {
         Event event = eventRepository.findById(eventId)
                 .orElseThrow(() -> new NotFoundException("Event not found: " + eventId));
 
+        // Admins already watch everything for free, so a year pass would be paid for nothing.
+        if (account.getRole() == Role.ADMIN) {
+            throw new AlreadyPurchasedException("Administrators already have access to all videos");
+        }
+
         // Paying for a year pass you already have would just be paying twice.
         if (purchaseRepository.existsByAccountAndEventAndStatus(account, event, PurchaseStatus.PAID)) {
             throw new AlreadyPurchasedException("You already have a year pass for this event");
@@ -116,8 +121,10 @@ public class PurchaseServiceImpl implements PurchaseService {
         return purchase;
     }
 
+    /** The one access rule: admins see everything, others need a PAID purchase or year pass. */
     private boolean hasAccess(Account account, Video video) {
-        return purchaseRepository.existsByAccountAndVideoAndStatus(account, video, PurchaseStatus.PAID)
+        return account.getRole() == Role.ADMIN
+                || purchaseRepository.existsByAccountAndVideoAndStatus(account, video, PurchaseStatus.PAID)
                 || purchaseRepository.existsByAccountAndEventAndStatus(account, video.getEvent(), PurchaseStatus.PAID);
     }
 
