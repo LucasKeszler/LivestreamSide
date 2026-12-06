@@ -158,6 +158,7 @@ Kunde (index.html)            CheckoutController            PurchaseService     
 - E-mailen hentes fra den indloggede bruger (`Principal.getName()`), **aldrig** fra en formular eller URL.
 - Alle routes kræver login (de står ikke i `permitAll()`).
 - `index.html` viser beskederne `?paid` og `?cancelled`. Købsknapperne er links til `/checkout/...`.
+- **Har kunden allerede adgang, vises "Se video" i stedet for "Køb video"** (og "✓ Du har årspas" i stedet for "Køb årspas"). Forsiden bruger `PurchaseService.getVideoAccess(email)` (ét opslag for alle videoer, `VideoAccess`), videosiden bruger `hasAccessToVideo`. Begge følger samme regel, og købet afvises stadig i backenden.
 - Servicemetoderne er `@Transactional`. Ændringer på en hentet entity (fx `markAsPaid()`) gemmes automatisk ved transaktionens slutning (dirty checking), så der skal ikke kaldes `save` igen.
 
 **Ejer-tjek:** `TestPaymentController` kalder `getPendingPurchase(email, ref)` i alle tre metoder (også før `pay` og `cancel`), så man kun kan se, betale og annullere sine egne køb. Er købet en andens, gives samme `NotFoundException` som hvis referencen ikke findes. `confirmPurchase(ref)` tjekker selv ikke ejeren, fordi Stripes webhook senere skal kalde den uden en indlogget bruger.
@@ -172,7 +173,7 @@ Kunde (index.html)            CheckoutController            PurchaseService     
 Gæst/kunde              VideoController            VideoCatalogService
   │ klik på titel i kataloget
   │ GET /videos/{id} ─────▶ videoDetails ─────────▶ getVideoDetails(id) → VideoDetails
-  │◀── video.html (titel, event, talere, pris; "Se video" og "Køb video" for indloggede)
+  │◀── video.html (titel, event, talere, pris; "Se video" hvis man har adgang, ellers "Køb video")
   │
   │ GET /videos/{id}/watch ─▶ VideoPlaybackController ─▶ VideoPlaybackService.getPlayback(email, id)
   │                                                       1. hasAccessToVideo(email, id)  (PurchaseService – samme regel som alle andre steder)
