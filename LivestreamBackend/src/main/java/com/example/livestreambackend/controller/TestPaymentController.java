@@ -1,5 +1,7 @@
 package com.example.livestreambackend.controller;
 
+import com.example.livestreambackend.model.Purchase;
+import com.example.livestreambackend.model.PurchaseType;
 import com.example.livestreambackend.service.PurchaseService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -34,13 +36,19 @@ public class TestPaymentController {
         return "test-payment";
     }
 
-    /** Simulates a successful payment. */
+    /**
+     * Simulates a successful payment and sends the customer straight to what they bought:
+     * the player for a single video, "Mine køb" (with the active year passes) for a year pass.
+     */
     @PostMapping("/{paymentReference}/pay")
     public String pay(@PathVariable String paymentReference, Principal principal) {
         // Ownership check first, so a logged-in user cannot pay or cancel someone else's purchase
         purchaseService.getPendingPurchase(principal.getName(), paymentReference);
-        purchaseService.confirmPurchase(paymentReference);
-        return "redirect:/?paid";
+        Purchase purchase = purchaseService.confirmPurchase(paymentReference);
+        if (purchase.getType() == PurchaseType.SINGLE_VIDEO) {
+            return "redirect:/videos/" + purchase.getVideo().getId() + "/watch?paid";
+        }
+        return "redirect:/my-purchases?paid";
     }
 
     /** The customer regrets and cancels the payment. */

@@ -30,6 +30,9 @@ class AccountUserDetailsServiceTest {
         assertThat(user.getUsername()).isEqualTo("admin@example.com");
         assertThat(user.getPassword()).isEqualTo("hash");
         assertThat(user.getAuthorities()).extracting(GrantedAuthority::getAuthority).containsExactly("ROLE_ADMIN");
+        // The name comes along, so the header can show it without a database lookup
+        assertThat(user).isInstanceOf(AccountUserDetails.class);
+        assertThat(((AccountUserDetails) user).getDisplayName()).isEqualTo("Admin");
     }
 
     @Test

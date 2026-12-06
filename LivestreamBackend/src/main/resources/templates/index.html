@@ -78,8 +78,12 @@
                 </p>
                 <p class="description" th:if="${video.description}" th:text="${video.description}">Beskrivelse</p>
                 <p class="status">
-                    <span th:text="${#numbers.formatDecimal(video.price, 1, 'POINT', 2, 'COMMA')} + ' kr.'">49,00 kr.</span>
-                    <span th:if="${video.durationMinutes}" th:text="'· ' + ${video.durationMinutes} + ' min.'">· 45 min.</span>
+                    <!-- No price under videos the user can already watch (bought, year pass or admin) -->
+                    <th:block th:with="owned=${access.canWatch(video.id, group.eventId)}">
+                        <span th:unless="${owned}" th:text="${#numbers.formatDecimal(video.price, 1, 'POINT', 2, 'COMMA')} + ' kr.'">49,00 kr.</span>
+                        <span th:if="${video.durationMinutes}"
+                              th:text="${(owned ? '' : '· ') + video.durationMinutes + ' min.'}">· 45 min.</span>
+                    </th:block>
                     <span th:unless="${video.available}">(kommer snart)</span>
                 </p>
                 <!-- Only for uploaded videos and logged-in users:

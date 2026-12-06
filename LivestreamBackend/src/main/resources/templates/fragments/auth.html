@@ -14,8 +14,10 @@
     </th:block>
 
     <th:block sec:authorize="isAuthenticated()">
-        <a th:href="@{/my-purchases}">Mine køb</a>
-        <span class="auth-user" sec:authentication="name"></span>
+        <!-- Admin sees every video for free and never buys anything, so no "Mine køb" -->
+        <a sec:authorize="!hasRole('ADMIN')" th:href="@{/my-purchases}">Mine køb</a>
+        <!-- The name (from CurrentUserAdvice); the e-mail is only shown as a tooltip -->
+        <span class="auth-user" th:text="${currentUserName}" th:title="${#authentication.name}"></span>
         <!-- Logout skal være en POST-formular med CSRF-token, ikke et almindeligt link -->
         <form th:action="@{/logout}" method="post">
             <button type="submit" class="button button-secondary">Log ud</button>

@@ -12,6 +12,8 @@
 <main>
     <!-- Wireframe 7: Min konto – mine køb -->
     <h1>Mine køb</h1>
+    <!-- ?paid: the customer comes straight from paying for a year pass -->
+    <p class="success" th:if="${param.paid}">Tak for dit køb! Du har nu adgang, og kvitteringen er sendt til din e-mail.</p>
 
     <section class="year-passes section">
         <h2>Aktive årspas</h2>
@@ -23,7 +25,8 @@
         <ul class="stack" th:unless="${overview.activeYearPasses.isEmpty()}">
             <li th:each="pass : ${overview.activeYearPasses}" class="year-pass-card panel">
                 <div>
-                    <p class="panel-title">✓ <span th:text="${pass.eventTitle}">Folkemødet 2026</span></p>
+                    <p class="panel-title">✓ <a th:href="@{'/#aar-' + ${pass.year}}"
+                                                th:text="${pass.eventTitle}">Folkemødet 2026</a></p>
                     <p class="panel-text">
                         <span th:text="${pass.location}">Allinge</span>
                         – adgang til alle videoer fra <span th:text="${pass.year}">2026</span>
@@ -58,7 +61,13 @@
                 <tr th:each="row : ${overview.purchases}">
                     <td th:text="${#temporals.format(row.purchasedAt, 'dd-MM-yyyy HH:mm')}">01-07-2026 14:30</td>
                     <td th:text="${row.typeLabel}">Video</td>
-                    <td th:text="${row.description}">Videotitel</td>
+                    <td>
+                        <!-- A video links to its player, a year pass to that year on the front page -->
+                        <a th:if="${row.videoId}" th:href="@{/videos/{id}/watch(id=${row.videoId})}"
+                           th:text="${row.description}">Videotitel</a>
+                        <a th:if="${row.eventYear}" th:href="@{'/#aar-' + ${row.eventYear}}"
+                           th:text="${row.description}">Folkemødet 2026</a>
+                    </td>
                     <td class="nowrap" th:text="${#numbers.formatDecimal(row.amount, 1, 'POINT', 2, 'COMMA')} + ' kr.'">49,00 kr.</td>
                 </tr>
                 </tbody>

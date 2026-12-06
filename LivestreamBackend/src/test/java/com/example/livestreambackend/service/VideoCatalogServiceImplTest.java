@@ -142,6 +142,8 @@ class VideoCatalogServiceImplTest {
         assertThat(details.getPrice()).isEqualByComparingTo("49.00");
         assertThat(details.getEventTitle()).isEqualTo("Folkemødet 2026");
         assertThat(details.isAvailable()).isTrue();
+        // The year pass of the event is offered on the page as an alternative
+        assertThat(details.getYearPassPrice()).isEqualByComparingTo("299.00");
     }
 
     @Test

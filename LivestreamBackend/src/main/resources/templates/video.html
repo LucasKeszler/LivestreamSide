@@ -84,7 +84,19 @@
                 </th:block>
             </div>
 
-            <p class="side-box-footer">Engangsbetaling · Har du årspas, er videoen allerede inkluderet.</p>
+            <!-- Alternative: the year pass for the video's event (all videos from that year, also later ones) -->
+            <div class="buy-option" th:if="${video.yearPassPrice}">
+                <div class="buy-option-header">
+                    <span>Årspas – <span th:text="${video.eventTitle}">Folkemødet 2025</span></span>
+                    <span th:text="${#numbers.formatDecimal(video.yearPassPrice, 1, 'POINT', 2, 'COMMA')} + ' kr.'">299,00 kr.</span>
+                </div>
+                <p class="buy-option-text">Adgang til alle videoer fra året – også dem, der lægges op senere.</p>
+                <a sec:authorize="isAuthenticated()" class="button button-secondary button-block"
+                   th:href="@{/checkout/year-pass/{eventId}(eventId=${video.eventId})}">Køb årspas</a>
+                <a sec:authorize="isAnonymous()" class="button button-secondary button-block" th:href="@{/login}">Log ind for at købe</a>
+            </div>
+
+            <p class="side-box-footer">Priser inkl. moms. Har du årspas, er videoen allerede inkluderet.</p>
         </aside>
     </div>
 </main>
