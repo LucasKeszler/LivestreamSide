@@ -451,4 +451,13 @@ class PurchaseServiceImplTest {
         assertThat(purchaseService.getPendingPurchase(EMAIL, PAYMENT_REFERENCE).getStatus())
                 .isEqualTo(PurchaseStatus.PAID);
     }
+
+    @Test
+    void buyVideo_hiddenVideoCannotBeBought() {
+        video.hide();
+
+        assertThatThrownBy(() -> purchaseService.buyVideo(EMAIL, 1L)).isInstanceOf(NotFoundException.class);
+        verify(purchaseRepository, never()).save(any());
+        verifyNoInteractions(paymentProvider);
+    }
 }

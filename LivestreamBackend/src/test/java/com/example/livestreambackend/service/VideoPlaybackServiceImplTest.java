@@ -146,4 +146,23 @@ class VideoPlaybackServiceImplTest {
 
         assertThatThrownBy(() -> service.getPlayback(EMAIL, 99L)).isInstanceOf(NotFoundException.class);
     }
+
+    // --- Hidden videos (user story #18) ---
+
+    @Test
+    void hiddenVideo_withoutAccess_doesNotExist() {
+        video.hide();
+        when(purchaseService.hasAccessToVideo(EMAIL, 1L)).thenReturn(false);
+
+        assertThatThrownBy(() -> service.getPlayback(EMAIL, 1L)).isInstanceOf(NotFoundException.class);
+    }
+
+    @Test
+    void hiddenVideo_customerWithAccessCanStillWatchIt() {
+        video.hide();
+        when(purchaseService.hasAccessToVideo(EMAIL, 1L)).thenReturn(true);
+        when(purchaseService.getPurchases(EMAIL)).thenReturn(List.of(paid(Purchase.ofVideo(account, video))));
+
+        assertThat(service.getPlayback(EMAIL, 1L).getPlaybackUrl()).isEqualTo("https://signed.example/ref-1?token=abc");
+    }
 }

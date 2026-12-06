@@ -34,7 +34,8 @@ public class VideoCatalogServiceImpl implements VideoCatalogService {
     public List<YearVideoGroup> getVideosGroupedByYear() {
         // To forespørgsler i alt: alle events og alle videoer (med talere hentet med det samme).
         // Videoerne grupperes på året, som er unikt pr. event.
-        Map<Integer, List<Video>> videosByYear = videoRepository.findAllBy().stream()
+        // Hidden videos (user story #18) are not shown in the catalogue.
+        Map<Integer, List<Video>> videosByYear = videoRepository.findAllByHiddenFalse().stream()
                 .collect(groupingBy(video -> video.getEvent().getYear()));
 
         return eventRepository.findAllByOrderByYearDesc().stream()
@@ -98,7 +99,8 @@ public class VideoCatalogServiceImpl implements VideoCatalogService {
                 video.isAvailable(),
                 video.getEvent().getTitle(),
                 video.getEvent().getId(),
-                video.getEvent().getYearPassPrice());
+                video.getEvent().getYearPassPrice(),
+                video.isHidden());
     }
 
     private String describeSpeaker(Speaker speaker) {

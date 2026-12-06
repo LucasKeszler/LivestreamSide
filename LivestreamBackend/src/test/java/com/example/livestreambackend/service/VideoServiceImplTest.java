@@ -1,5 +1,6 @@
 package com.example.livestreambackend.service;
 
+import com.example.livestreambackend.dto.VideoForm;
 import com.example.livestreambackend.dto.AdminVideoRow;
 import com.example.livestreambackend.exception.NotFoundException;
 import com.example.livestreambackend.exception.VideoReferenceAlreadyInUseException;
@@ -173,5 +174,96 @@ class VideoServiceImplTest {
         assertThat(rows.get(0).getSpeakerNames()).containsExactly("Mette Hansen");
         assertThat(rows.get(0).isAvailable()).isFalse();
         assertThat(rows.get(2).isAvailable()).isTrue();
+    }
+
+    // --- Edit and hide (user story #18) ---
+
+    private Video existing() {
+        Video video = new Video("Klimadebat", "Gammel", 45, new BigDecimal("49.00"), null, event2026, "ref-1");
+        video.addSpeaker(new Speaker("Mette Hansen"));
+        when(videoRepository.findWithEventAndSpeakersById(5L)).thenReturn(Optional.of(video));
+        return video;
+    }
+
+    @Test
+    void getEditForm_isFilledWithTheCurrentValues() {
+        existing();
+
+        VideoForm form = videoService.getEditForm(5L);
+
+        assertThat(form.getTitle()).isEqualTo("Klimadebat");
+        assertThat(form.getSpeakerNames()).isEqualTo("Mette Hansen");
+        assertThat(form.getPrice()).isEqualByComparingTo("49.00");
+        assertThat(form.getVideoReference()).isEqualTo("ref-1");
+    }
+
+    @Test
+    void updateVideo_changesDetailsSpeakersAndReference() {
+        Video video = existing();
+        when(speakerRepository.findFirstByNameIgnoreCase(any())).thenReturn(Optional.empty());
+
+        videoService.updateVideo(5L, " Klimadebat (rettet) ", "", 50, new BigDecimal("59.00"),
+                "https://img.example/1.jpg", List.of("Lars Jensen", " ", "lars jensen"), "ref-2");
+
+        assertThat(video.getTitle()).isEqualTo("Klimadebat (rettet)");
+        assertThat(video.getDescription()).isNull();
+        assertThat(video.getDurationMinutes()).isEqualTo(50);
+        assertThat(video.getPrice()).isEqualByComparingTo("59.00");
+        assertThat(video.getThumbnailUrl()).isEqualTo("https://img.example/1.jpg");
+        assertThat(names(video)).containsExactly("Lars Jensen");
+        assertThat(video.getVideoReference()).isEqualTo("ref-2");
+        // The event cannot be changed
+        assertThat(video.getEvent()).isSameAs(event2026);
+    }
+
+    @Test
+    void updateVideo_blankReferenceMakesTheVideoComingSoon() {
+        Video video = existing();
+        when(speakerRepository.findFirstByNameIgnoreCase(any())).thenReturn(Optional.empty());
+
+        videoService.updateVideo(5L, "Klimadebat", null, 45, new BigDecimal("49.00"), null, List.of("Mette Hansen"), " ");
+
+        assertThat(video.isAvailable()).isFalse();
+    }
+
+    @Test
+    void updateVideo_referenceUsedByAnotherVideoIsRejected() {
+        Video video = existing();
+        when(videoRepository.existsByVideoReferenceAndIdNot("ref-2", 5L)).thenReturn(true);
+
+        assertThatThrownBy(() -> videoService.updateVideo(5L, "Ny titel", null, 45, new BigDecimal("49.00"),
+                null, List.of("Mette Hansen"), "ref-2"))
+                .isInstanceOf(VideoReferenceAlreadyInUseException.class);
+        // All or nothing: nothing was changed
+        assertThat(video.getTitle()).isEqualTo("Klimadebat");
+    }
+
+    @Test
+    void updateVideo_withoutSpeakersIsRejected() {
+        existing();
+
+        assertThatThrownBy(() -> videoService.updateVideo(5L, "Klimadebat", null, 45, new BigDecimal("49.00"),
+                null, List.of(" "), null))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void updateVideo_unknownVideoThrowsNotFound() {
+        when(videoRepository.findWithEventAndSpeakersById(99L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> videoService.updateVideo(99L, "x", null, 1, BigDecimal.ONE, null, List.of("a"), null))
+                .isInstanceOf(NotFoundException.class);
+    }
+
+    @Test
+    void setHidden_hidesAndShowsTheVideo() {
+        Video video = new Video("Klimadebat", null, 45, new BigDecimal("49.00"), null, event2026, "ref-1");
+        when(videoRepository.findById(5L)).thenReturn(Optional.of(video));
+
+        videoService.setHidden(5L, true);
+        assertThat(video.isHidden()).isTrue();
+
+        videoService.setHidden(5L, false);
+        assertThat(video.isHidden()).isFalse();
     }
 }

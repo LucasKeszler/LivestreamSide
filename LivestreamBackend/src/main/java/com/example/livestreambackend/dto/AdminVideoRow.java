@@ -16,9 +16,10 @@ public class AdminVideoRow {
     private final List<String> speakerNames;
     private final BigDecimal price;
     private final boolean available;
+    private final boolean hidden;
 
     public AdminVideoRow(Long id, String title, int year, String eventTitle,
-                         List<String> speakerNames, BigDecimal price, boolean available) {
+                         List<String> speakerNames, BigDecimal price, boolean available, boolean hidden) {
         this.id = id;
         this.title = title;
         this.year = year;
@@ -26,6 +27,7 @@ public class AdminVideoRow {
         this.speakerNames = speakerNames;
         this.price = price;
         this.available = available;
+        this.hidden = hidden;
     }
 
     public Long getId() {
@@ -55,5 +57,10 @@ public class AdminVideoRow {
     /** False until the video file is uploaded to the video service (videoReference is null). */
     public boolean isAvailable() {
         return available;
+    }
+
+    /** Hidden from the catalogue and search (user story #18). */
+    public boolean isHidden() {
+        return hidden;
     }
 }

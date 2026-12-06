@@ -29,7 +29,8 @@ public class VideoSearchServiceImpl implements VideoSearchService {
     public List<VideoSearchResult> search(String query, Integer year) {
         String text = normalize(query);
 
-        return videoRepository.findAllBy().stream()
+        // Hidden videos (user story #18) cannot be found.
+        return videoRepository.findAllByHiddenFalse().stream()
                 .filter(video -> year == null || video.getEvent().getYear() == year)
                 .filter(video -> text.isEmpty() || matchesText(video, text))
                 .sorted(Comparator

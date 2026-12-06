@@ -39,7 +39,7 @@ class VideoSearchServiceImplTest {
         Video sundhed = video("Sundhed for alle", event2025, "vid-3",
                 new Speaker("Mette Hansen"), new Speaker("Ali Khan"));
 
-        when(videoRepository.findAllBy()).thenReturn(List.of(klima, skole, sundhed));
+        when(videoRepository.findAllByHiddenFalse()).thenReturn(List.of(klima, skole, sundhed));
     }
 
     private Video video(String title, Event event, String reference, Speaker... speakers) {

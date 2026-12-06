@@ -1,5 +1,7 @@
 package com.example.livestreambackend.controller;
 
+import com.example.livestreambackend.dto.VideoDetails;
+import com.example.livestreambackend.exception.NotFoundException;
 import com.example.livestreambackend.service.PurchaseService;
 import com.example.livestreambackend.service.VideoCatalogService;
 import org.springframework.stereotype.Controller;
@@ -28,10 +30,15 @@ public class VideoController {
     /** principal is null for guests, who never have access. */
     @GetMapping("/videos/{videoId}")
     public String videoDetails(@PathVariable Long videoId, Principal principal, Model model) {
-        model.addAttribute("video", videoCatalogService.getVideoDetails(videoId));
+        VideoDetails video = videoCatalogService.getVideoDetails(videoId);
         // Already bought (or admin): show "Se video" instead of the buy box
-        model.addAttribute("hasAccess",
-                principal != null && purchaseService.hasAccessToVideo(principal.getName(), videoId));
+        boolean hasAccess = principal != null && purchaseService.hasAccessToVideo(principal.getName(), videoId);
+        // A hidden video (user story #18) only exists for those who can still watch it
+        if (!video.isVisibleTo(hasAccess)) {
+            throw new NotFoundException("Video not found: " + videoId);
+        }
+        model.addAttribute("video", video);
+        model.addAttribute("hasAccess", hasAccess);
         return "video";
     }
 }

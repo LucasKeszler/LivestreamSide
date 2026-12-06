@@ -58,7 +58,7 @@ class VideoCatalogServiceImplTest {
 
     @Test
     void groupsVideosByYear_newestYearFirst() {
-        when(videoRepository.findAllBy()).thenReturn(List.of(
+        when(videoRepository.findAllByHiddenFalse()).thenReturn(List.of(
                 video("Sundhed for alle", event2025, "vid-1"),
                 video("Klimadebat", event2026, "vid-2"),
                 video("Fremtidens skole", event2026, "vid-3")));
@@ -72,7 +72,7 @@ class VideoCatalogServiceImplTest {
 
     @Test
     void videosWithinAYear_areSortedByTitle_ignoringCase() {
-        when(videoRepository.findAllBy()).thenReturn(List.of(
+        when(videoRepository.findAllByHiddenFalse()).thenReturn(List.of(
                 video("klimadebat", event2026, "vid-1"),
                 video("Bæredygtighed", event2026, "vid-2"),
                 video("Fremtidens skole", event2026, "vid-3")));
@@ -84,7 +84,7 @@ class VideoCatalogServiceImplTest {
 
     @Test
     void eventWithoutVideos_isIncludedWithEmptyList() {
-        when(videoRepository.findAllBy()).thenReturn(List.of(video("Klimadebat", event2026, "vid-1")));
+        when(videoRepository.findAllByHiddenFalse()).thenReturn(List.of(video("Klimadebat", event2026, "vid-1")));
 
         YearVideoGroup group2024 = catalogService.getVideosGroupedByYear().get(2);
 
@@ -95,14 +95,14 @@ class VideoCatalogServiceImplTest {
     @Test
     void noEvents_returnsEmptyList() {
         when(eventRepository.findAllByOrderByYearDesc()).thenReturn(List.of());
-        when(videoRepository.findAllBy()).thenReturn(List.of());
+        when(videoRepository.findAllByHiddenFalse()).thenReturn(List.of());
 
         assertThat(catalogService.getVideosGroupedByYear()).isEmpty();
     }
 
     @Test
     void groupContainsEventInfoAndYearPassPrice() {
-        when(videoRepository.findAllBy()).thenReturn(List.of());
+        when(videoRepository.findAllByHiddenFalse()).thenReturn(List.of());
 
         YearVideoGroup group2026 = catalogService.getVideosGroupedByYear().getFirst();
 
@@ -113,7 +113,7 @@ class VideoCatalogServiceImplTest {
 
     @Test
     void videoContainsCatalogInfo_speakersSortedByName() {
-        when(videoRepository.findAllBy()).thenReturn(List.of(
+        when(videoRepository.findAllByHiddenFalse()).thenReturn(List.of(
                 video("Sundhed for alle", event2025, null, new Speaker("Mette Hansen"), new Speaker("Ali Khan"))));
 
         CatalogVideo video = catalogService.getVideosGroupedByYear().get(1).getVideos().getFirst();

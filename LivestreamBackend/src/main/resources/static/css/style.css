@@ -238,6 +238,56 @@ button.button-secondary:hover {
     width: 100%;
 }
 
+/* Small buttons, e.g. "Rediger" / "Skjul" in admin tables */
+.button-small,
+button.button-small {
+    padding: 6px 12px;
+    font-size: 13px;
+}
+
+/* For screen readers only (e.g. a table header without visible text) */
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+/* Admin tables: actions per row, and hidden videos shown dimmed with a "Skjult" badge */
+/* The buttons are stacked, so the column stays narrow and the table does not need to scroll sideways */
+.row-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    align-items: stretch;
+}
+
+.row-actions form {
+    margin: 0;
+}
+
+.row-actions .button,
+.row-actions button {
+    width: 100%;
+}
+
+.row-hidden td {
+    color: var(--color-text-muted);
+}
+
+.badge {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--color-surface-alt);
+    color: var(--color-text-strong);
+    font-size: 12px;
+    font-weight: 600;
+}
+
 .button-row {
     display: flex;
     align-items: center;
@@ -977,4 +1027,9 @@ tfoot th {
         flex-basis: 96px;
         width: 96px;
     }
+}
+
+/* Admin: the edit form for one video (user story #18) */
+.admin-edit-form {
+    max-width: 640px;
 }
