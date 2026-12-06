@@ -9,8 +9,8 @@
 -->
 <div th:fragment="authLinks" class="auth-links">
     <th:block sec:authorize="isAnonymous()">
-        <a th:href="@{/register}">Opret konto</a>
-        <a class="button button-secondary" th:href="@{/login}">Log ind</a>
+        <a th:href="@{/login}">Log ind</a>
+        <a class="button button-secondary" th:href="@{/register}">Opret konto</a>
     </th:block>
 
     <th:block sec:authorize="isAuthenticated()">
