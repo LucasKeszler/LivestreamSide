@@ -66,6 +66,18 @@ class VideoControllerTest {
     }
 
     @Test
+    @WithMockUser(roles = "ADMIN")
+    void admin_seesNoBuyButtons_onlyAWatchLink() throws Exception {
+        when(videoCatalogService.getVideoDetails(1L)).thenReturn(details(true));
+
+        mockMvc.perform(get("/videos/1"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("/videos/1/watch")))
+                .andExpect(content().string(not(containsString("/checkout/"))))
+                .andExpect(content().string(not(containsString("Køb video"))));
+    }
+
+    @Test
     @WithMockUser
     void videoNotUploadedYet_showsComingSoonAndNoBuyLink() throws Exception {
         when(videoCatalogService.getVideoDetails(1L)).thenReturn(details(false));
