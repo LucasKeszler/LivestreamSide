@@ -12,6 +12,7 @@ import com.example.livestreambackend.repository.VideoRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.context.ApplicationEventPublisher;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -38,6 +39,7 @@ class PurchaseServiceImplTest {
     private VideoRepository videoRepository;
     private EventRepository eventRepository;
     private PaymentProvider paymentProvider;
+    private ApplicationEventPublisher eventPublisher;
     private PurchaseService purchaseService;
 
     private Account account;
@@ -51,8 +53,10 @@ class PurchaseServiceImplTest {
         videoRepository = mock(VideoRepository.class);
         eventRepository = mock(EventRepository.class);
         paymentProvider = mock(PaymentProvider.class);
+        eventPublisher = mock(ApplicationEventPublisher.class);
         purchaseService = new PurchaseServiceImpl(
-                purchaseRepository, accountRepository, videoRepository, eventRepository, paymentProvider);
+                purchaseRepository, accountRepository, videoRepository, eventRepository, paymentProvider,
+                eventPublisher);
 
         account = new Account(EMAIL, "Mads", "hashed", Role.USER);
         event = new Event("Folkemødet 2026", new BigDecimal("299.00"), "Allinge", 2026);
@@ -327,6 +331,27 @@ class PurchaseServiceImplTest {
     }
 
     @Test
+    void confirmPurchase_publishesPurchasePaidEvent_soTheReceiptIsSent() {
+        Purchase purchase = pendingVideoPurchase(PAYMENT_REFERENCE);
+        when(purchaseRepository.findByPaymentReference(PAYMENT_REFERENCE)).thenReturn(Optional.of(purchase));
+
+        purchaseService.confirmPurchase(PAYMENT_REFERENCE);
+
+        verify(eventPublisher).publishEvent(new PurchasePaidEvent(purchase.getId()));
+    }
+
+    @Test
+    void confirmPurchase_rejected_publishesNoEvent() {
+        Purchase purchase = pendingVideoPurchase(PAYMENT_REFERENCE);
+        purchase.cancel();
+        when(purchaseRepository.findByPaymentReference(PAYMENT_REFERENCE)).thenReturn(Optional.of(purchase));
+
+        catchThrowable(() -> purchaseService.confirmPurchase(PAYMENT_REFERENCE));
+
+        verifyNoInteractions(eventPublisher);
+    }
+
+    @Test
     void confirmPurchase_unknownReference_throwsNotFound() {
         when(purchaseRepository.findByPaymentReference("unknown")).thenReturn(Optional.empty());
 
@@ -353,6 +378,7 @@ class PurchaseServiceImplTest {
         when(purchaseRepository.findByPaymentReference(PAYMENT_REFERENCE)).thenReturn(Optional.of(purchase));
 
         Purchase result = purchaseService.cancelPurchase(PAYMENT_REFERENCE);
+        verifyNoInteractions(eventPublisher);
 
         assertThat(result.getStatus()).isEqualTo(PurchaseStatus.CANCELLED);
         assertThat(result.getPaymentReference()).isEqualTo(PAYMENT_REFERENCE); // kept as history
