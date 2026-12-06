@@ -17,9 +17,9 @@
     <!-- GET, so the search ends up in the URL and can be shared as a link -->
     <form class="search-form" th:action="@{/search}" method="get" role="search">
         <div class="form-field">
-            <label for="q">Søg i titel og taler</label>
+            <!-- No visible label: the placeholder says what to search for, and aria-label names the field for screen readers -->
             <input id="q" name="q" type="search" th:value="${q}" placeholder="Søg efter titel eller taler…"
-                   autocomplete="off" aria-controls="search-results" autofocus>
+                   aria-label="Søg i titel og taler" autocomplete="off" aria-controls="search-results" autofocus>
         </div>
 
         <div class="form-field">
