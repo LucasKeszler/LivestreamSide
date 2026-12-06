@@ -25,6 +25,10 @@ public class SecurityConfig {
                         .requestMatchers("/", "/search", "/register", "/login", "/error", "/terms", "/privacy",
                                 "/css/**", "/js/**", "/images/**","/videos/*").permitAll()
                         .anyRequest().authenticated())
+                // The player on /videos/{id}/watch shows the video in an iframe from our own site.
+                // Spring Security's default (DENY) would block it, so frames are allowed from the same site only.
+                .headers(headers -> headers
+                        .frameOptions(frame -> frame.sameOrigin()))
                 .formLogin(form -> form
                         .loginPage("/login")
                         .usernameParameter("email")

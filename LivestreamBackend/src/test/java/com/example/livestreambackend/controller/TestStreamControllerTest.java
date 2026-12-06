@@ -37,6 +37,17 @@ class TestStreamControllerTest {
     }
 
     @Test
+    void validLink_mayBeShownInAFrameOnOurOwnSite() throws Exception {
+        long expires = signer.newExpiry();
+
+        // The watch page embeds the player in an iframe; DENY would make it a black box.
+        mockMvc.perform(get("/test-stream/ref-1").with(user("mads@example.com"))
+                        .param("expires", String.valueOf(expires))
+                        .param("token", signer.sign("ref-1", expires)))
+                .andExpect(header().string("X-Frame-Options", "SAMEORIGIN"));
+    }
+
+    @Test
     void tamperedLink_isForbidden() throws Exception {
         long expires = signer.newExpiry();
 
