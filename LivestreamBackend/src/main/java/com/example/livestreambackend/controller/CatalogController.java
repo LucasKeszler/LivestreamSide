@@ -32,7 +32,7 @@ public class CatalogController {
     @GetMapping("/")
     public String showCatalog(@RequestParam(required = false) Integer year, Principal principal, Model model) {
         model.addAttribute("catalog", videoCatalogService.getCatalogPage(year));
-        // Decides "Se video" or "Køb video" on each card
+        // Decides which cards get a lock and link to the player
         model.addAttribute("access", purchaseService.getVideoAccess(principal == null ? null : principal.getName()));
         return "index";
     }

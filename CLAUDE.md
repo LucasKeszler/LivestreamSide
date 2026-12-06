@@ -117,7 +117,7 @@ PENDING ───────────────▶ PAID ──────
 Betaling er skjult bag `PaymentProvider` (Strategy-mønster / Dependency Inversion). Servicen kender kun interfacet, så `FakePaymentProvider` kan skiftes ud med en `StripePaymentProvider` uden at røre servicen.
 
 ```
-Kunde (index.html)            CheckoutController            PurchaseService              PaymentProvider
+Kunde (video.html)            CheckoutController            PurchaseService              PaymentProvider
   │ klik "Køb video" (link)          │                            │                             │
   │ GET /checkout/video/{id} ───────▶│ ordreoversigt + checkbox (fortrydelsesret, #12)          │
   │ POST /checkout/video/{id} ──────▶│ checkbox ikke sat? → vis siden igen med fejl (intet købes)
@@ -158,10 +158,10 @@ Kunde (index.html)            CheckoutController            PurchaseService     
 - **Der er kun én vej ind i et køb: checkout-siden.** Fortrydelsesretten skal accepteres (tjekkes på serveren med `@AssertTrue` i `CheckoutForm`), før `buyVideo`/`buyYearPass` overhovedet kaldes. Den tidligere `PurchaseController` er fjernet, så der ikke findes en vej uden om checkboksen.
 - E-mailen hentes fra den indloggede bruger (`Principal.getName()`), **aldrig** fra en formular eller URL.
 - Alle routes kræver login (de står ikke i `permitAll()`).
-- `video-playback.html` og `my-purchases.html` viser `?paid`-beskeden, `index.html` viser `?cancelled`. Købsknapperne er links til `/checkout/...`.
+- `video-playback.html` og `my-purchases.html` viser `?paid`-beskeden, `index.html` viser `?cancelled`. Købsknapperne er links til `/checkout/...` (videoen købes fra detaljesiden, årspasset fra forsiden eller detaljesiden).
 - Detaljesiden (`video.html`) tilbyder både videoen og årspasset til videoens event (`VideoDetails.eventId`/`yearPassPrice`).
 - På forsiden skjules prisen under videoer, man allerede kan se. På "Mine køb" linker hver række til det købte (video → afspilleren, årspas → året på forsiden, `/?year=2026`).
-- **Har kunden allerede adgang, vises "Se video" i stedet for "Køb video"** (og "✓ Du har årspas" i stedet for "Køb årspas"). Forsiden bruger `PurchaseService.getVideoAccess(email)` (ét opslag for alle videoer, `VideoAccess`), videosiden bruger `hasAccessToVideo`. Begge følger samme regel, og købet afvises stadig i backenden.
+- **Forsidens videokort har ingen knapper** (lidt som YouTube). Kan kunden ikke se videoen, er der en lås midt på billedet, og kortet linker til detaljesiden, hvor man kan købe. Kan kunden se den (køb, årspas eller admin), er der ingen lås, og kortet linker direkte til afspilleren (eller detaljesiden, hvis videoen "kommer snart"). Kun billedet er et link (titlen er almindelig tekst), og billedet zoomer lidt ved hover. **Søgesiden (`/search`) følger samme regel:** lås på billedet, ingen pris og link til afspilleren for videoer, man kan se (`VideoSearchResult.eventId` bruges til at tjekke årspas). Årspasset vises som "✓ Du har årspas" i stedet for "Køb årspas". Forsiden bruger `PurchaseService.getVideoAccess(email)` (ét opslag for alle videoer, `VideoAccess`), videosiden bruger `hasAccessToVideo`. Begge følger samme regel, og købet afvises stadig i backenden.
 - Servicemetoderne er `@Transactional`. Ændringer på en hentet entity (fx `markAsPaid()`) gemmes automatisk ved transaktionens slutning (dirty checking), så der skal ikke kaldes `save` igen.
 
 **Ejer-tjek:** `TestPaymentController` kalder `getPendingPurchase(email, ref)` i alle tre metoder (også før `pay` og `cancel`), så man kun kan se, betale og annullere sine egne køb. Er købet en andens, gives samme `NotFoundException` som hvis referencen ikke findes. `confirmPurchase(ref)` tjekker selv ikke ejeren, fordi Stripes webhook senere skal kalde den uden en indlogget bruger.

@@ -22,6 +22,7 @@ import java.util.List;
 import java.util.Set;
 
 import static org.hamcrest.Matchers.containsString;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.hamcrest.Matchers.matchesPattern;
 import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.stringContainsInOrder;
@@ -125,21 +126,60 @@ class CatalogControllerTest {
                 .andExpect(view().name("index"));
     }
 
-    // --- "Se video" / "Køb video" and the year pass ---
+    // --- Lock on not owned videos, and the year pass ---
+
+    /** Number of lock icons on the page (one per video the user cannot watch). */
+    private int locksOn(String url) throws Exception {
+        String html = mockMvc.perform(get(url)).andReturn().getResponse().getContentAsString();
+        return html.split("class=\"lock-badge\"", -1).length - 1;
+    }
+
+    @Test
+    void guest_seesALockOnEveryVideo_andCardsLinkToTheDetailsPage() throws Exception {
+        when(videoCatalogService.getCatalogPage(null)).thenReturn(page2026());
+
+        mockMvc.perform(get("/"))
+                .andExpect(content().string(containsString("href=\"/videos/11\"")))
+                .andExpect(content().string(not(containsString("/watch"))))
+                // No buy buttons on the cards any more – buying starts on the details page
+                .andExpect(content().string(not(containsString("/checkout/video/"))));
+        assertEquals(2, locksOn("/"));
+    }
 
     @Test
     @WithMockUser(username = "kunde@example.com")
-    void boughtVideo_showsWatchButton_otherVideosStillBuyable() throws Exception {
+    void boughtVideo_hasNoLock_andLinksToThePlayer_otherVideoStillLocked() throws Exception {
         when(videoCatalogService.getCatalogPage(null)).thenReturn(page2026());
         when(purchaseService.getVideoAccess("kunde@example.com"))
                 .thenReturn(new VideoAccess(false, Set.of(11L), Set.of()));
 
         mockMvc.perform(get("/"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("/videos/11/watch")))
-                .andExpect(content().string(not(containsString("/checkout/video/11"))))
-                .andExpect(content().string(containsString("/checkout/video/12")))
+                .andExpect(content().string(containsString("href=\"/videos/11/watch\"")))
+                .andExpect(content().string(not(containsString("href=\"/videos/11\""))))
+                .andExpect(content().string(containsString("href=\"/videos/12\"")))
+                .andExpect(content().string(not(containsString("Se video"))))
+                .andExpect(content().string(not(containsString("Køb video"))))
                 .andExpect(content().string(containsString("/checkout/year-pass/1")));
+        assertEquals(1, locksOn("/"));
+    }
+
+    @Test
+    @WithMockUser(username = "kunde@example.com")
+    void boughtVideoNotUploadedYet_hasNoLock_butLinksToTheDetailsPage() throws Exception {
+        CatalogVideo comingSoon = new CatalogVideo(11L, "Klimadebat", "Beskrivelse", List.of(), 45,
+                new BigDecimal("49.00"), null, false);
+        when(videoCatalogService.getCatalogPage(null)).thenReturn(new CatalogPage(List.of(2026),
+                new YearVideoGroup(1L, 2026, "Folkemødet 2026", "Allinge", new BigDecimal("299.00"),
+                        List.of(comingSoon))));
+        when(purchaseService.getVideoAccess("kunde@example.com"))
+                .thenReturn(new VideoAccess(false, Set.of(), Set.of(1L)));
+
+        mockMvc.perform(get("/"))
+                .andExpect(content().string(containsString("href=\"/videos/11\"")))
+                .andExpect(content().string(not(containsString("/watch"))))
+                .andExpect(content().string(containsString("(kommer snart)")));
+        assertEquals(0, locksOn("/"));
     }
 
     @Test
@@ -159,7 +199,7 @@ class CatalogControllerTest {
 
     @Test
     @WithMockUser(username = "kunde@example.com")
-    void yearPass_showsWatchOnAllVideosOfThatYear_andNoYearPassButton() throws Exception {
+    void yearPass_unlocksAllVideosOfThatYear_andHidesTheYearPassButton() throws Exception {
         when(videoCatalogService.getCatalogPage(null)).thenReturn(page2026());
         when(purchaseService.getVideoAccess("kunde@example.com"))
                 .thenReturn(new VideoAccess(false, Set.of(), Set.of(1L)));
@@ -170,6 +210,7 @@ class CatalogControllerTest {
                 .andExpect(content().string(containsString("/videos/12/watch")))
                 .andExpect(content().string(containsString("Du har årspas")))
                 .andExpect(content().string(not(containsString("/checkout/year-pass/1"))));
+        assertEquals(0, locksOn("/"));
     }
 
     @Test
@@ -180,21 +221,24 @@ class CatalogControllerTest {
                 .thenReturn(new VideoAccess(false, Set.of(), Set.of(2L))); // year pass for 2025 (event 2)
 
         mockMvc.perform(get("/"))
-                .andExpect(content().string(containsString("/checkout/video/11")))
+                .andExpect(content().string(not(containsString("/watch"))))
                 .andExpect(content().string(containsString("/checkout/year-pass/1")));
+        assertEquals(2, locksOn("/"));
     }
 
     @Test
     @WithMockUser(roles = "ADMIN")
-    void admin_seesNoBuyButtonsAnywhere() throws Exception {
+    void admin_seesNoLocksAndNoBuyButtons() throws Exception {
         when(videoCatalogService.getCatalogPage(null)).thenReturn(page2026());
         when(purchaseService.getVideoAccess(any())).thenReturn(VideoAccess.admin());
 
         mockMvc.perform(get("/"))
                 .andExpect(status().isOk())
+                .andExpect(content().string(containsString("/videos/11/watch")))
                 .andExpect(content().string(not(containsString("/checkout/"))))
                 // Admin never buys anything, so the header has no "Mine køb"
                 .andExpect(content().string(not(containsString("/my-purchases"))));
+        assertEquals(0, locksOn("/"));
     }
 
     @Test

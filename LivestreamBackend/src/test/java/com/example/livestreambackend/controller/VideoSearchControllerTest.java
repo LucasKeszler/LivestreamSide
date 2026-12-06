@@ -1,20 +1,28 @@
 package com.example.livestreambackend.controller;
 
 import com.example.livestreambackend.config.SecurityConfig;
+import com.example.livestreambackend.dto.VideoAccess;
 import com.example.livestreambackend.dto.VideoSearchResult;
+import com.example.livestreambackend.service.PurchaseService;
 import com.example.livestreambackend.service.VideoSearchService;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Set;
 
 import static org.hamcrest.Matchers.containsString;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.hamcrest.Matchers.not;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -31,8 +39,16 @@ class VideoSearchControllerTest {
     @MockitoBean
     private VideoSearchService videoSearchService;
 
+    @MockitoBean
+    private PurchaseService purchaseService;
+
+    @BeforeEach
+    void noAccessByDefault() {
+        when(purchaseService.getVideoAccess(any())).thenReturn(VideoAccess.none());
+    }
+
     private VideoSearchResult klimadebat() {
-        return new VideoSearchResult(1L, "Klimadebat", 2026, "Folkemødet 2026",
+        return new VideoSearchResult(1L, 10L, "Klimadebat", 2026, "Folkemødet 2026",
                 List.of("Mette Hansen"), new BigDecimal("49.00"), true, "https://cdn.example/klima.jpg");
     }
 
@@ -48,7 +64,7 @@ class VideoSearchControllerTest {
     @Test
     void partialSearch_returnsOnlyTheResultList_forLiveSearchWhileTyping() throws Exception {
         when(videoSearchService.search("afs", null)).thenReturn(List.of(
-                new VideoSearchResult(7L, "Afslutningsdebat 2025", 2025, "Folkemødet 2025",
+                new VideoSearchResult(7L, 20L, "Afslutningsdebat 2025", 2025, "Folkemødet 2025",
                         List.of(), new BigDecimal("49.00"), true, null)));
 
         mockMvc.perform(get("/search").param("partial", "").param("q", "afs"))
@@ -65,7 +81,7 @@ class VideoSearchControllerTest {
     void result_showsThumbnail_orPlaceholderWithoutOne() throws Exception {
         when(videoSearchService.search("klima", null)).thenReturn(List.of(klimadebat()));
         when(videoSearchService.search("afs", null)).thenReturn(List.of(
-                new VideoSearchResult(7L, "Afslutningsdebat 2025", 2025, "Folkemødet 2025",
+                new VideoSearchResult(7L, 20L, "Afslutningsdebat 2025", 2025, "Folkemødet 2025",
                         List.of(), new BigDecimal("59.00"), false, null)));
 
         mockMvc.perform(get("/search").param("q", "klima"))
@@ -136,5 +152,56 @@ class VideoSearchControllerTest {
         mockMvc.perform(get("/search").param("q", "findes ikke"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Ingen videoer matcher din søgning")));
+    }
+
+    // --- Lock on the picture: same rule as the front page ---
+
+    @Test
+    void guest_seesALockAndThePrice_andTheResultLinksToTheDetailsPage() throws Exception {
+        when(videoSearchService.search("klima", null)).thenReturn(List.of(klimadebat()));
+
+        mockMvc.perform(get("/search").param("q", "klima"))
+                .andExpect(content().string(containsString("class=\"lock-badge lock-badge-small\"")))
+                .andExpect(content().string(containsString("49,00 kr.")))
+                .andExpect(content().string(containsString("href=\"/videos/1\"")));
+    }
+
+    @Test
+    @WithMockUser(username = "kunde@example.com")
+    void boughtVideo_hasNoLockAndNoPrice_andLinksToThePlayer() throws Exception {
+        when(videoSearchService.search("klima", null)).thenReturn(List.of(klimadebat()));
+        when(purchaseService.getVideoAccess("kunde@example.com"))
+                .thenReturn(new VideoAccess(false, Set.of(1L), Set.of()));
+
+        mockMvc.perform(get("/search").param("q", "klima"))
+                .andExpect(content().string(not(containsString("lock-badge"))))
+                .andExpect(content().string(not(containsString("49,00 kr."))))
+                .andExpect(content().string(containsString("class=\"search-result\" href=\"/videos/1/watch\"")));
+    }
+
+    @Test
+    @WithMockUser(username = "kunde@example.com")
+    void yearPass_removesTheLockOnlyForThatYearsVideos() throws Exception {
+        when(videoSearchService.search("debat", null)).thenReturn(List.of(klimadebat(),
+                new VideoSearchResult(7L, 20L, "Afslutningsdebat 2025", 2025, "Folkemødet 2025",
+                        List.of(), new BigDecimal("59.00"), true, null)));
+        when(purchaseService.getVideoAccess("kunde@example.com"))
+                .thenReturn(new VideoAccess(false, Set.of(), Set.of(10L))); // year pass for Klimadebat's event
+
+        String html = mockMvc.perform(get("/search").param("q", "debat"))
+                .andReturn().getResponse().getContentAsString();
+
+        assertEquals(1, html.split("class=\"lock-badge", -1).length - 1);
+        assertTrue(html.contains("href=\"/videos/1/watch\""));
+        assertTrue(html.contains("href=\"/videos/7\""));
+    }
+
+    @Test
+    @WithMockUser(username = "kunde@example.com")
+    void partialSearch_alsoShowsTheLocks() throws Exception {
+        when(videoSearchService.search("klima", null)).thenReturn(List.of(klimadebat()));
+
+        mockMvc.perform(get("/search").param("partial", "").param("q", "klima"))
+                .andExpect(content().string(containsString("lock-badge")));
     }
 }

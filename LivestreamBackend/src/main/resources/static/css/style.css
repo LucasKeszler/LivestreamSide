@@ -569,15 +569,6 @@ textarea::placeholder {
     margin: 0;
 }
 
-.video-card h3 a {
-    color: var(--color-text);
-    text-decoration: none;
-}
-
-.video-card h3 a:hover {
-    text-decoration: underline;
-}
-
 .video-card .speakers {
     color: var(--color-text-muted);
     font-size: 13px;
@@ -611,6 +602,58 @@ textarea::placeholder {
     object-fit: cover;
     border-radius: var(--radius-sm);
     background: var(--color-placeholder);
+}
+
+/* The picture on a video card. Not owned videos get a lock in the middle (see index.html). */
+.thumbnail-link {
+    position: relative;
+    display: block;
+    overflow: hidden; /* keeps the zoomed picture inside the rounded corners */
+    border-radius: var(--radius-sm);
+}
+
+.thumbnail-link .thumbnail {
+    transition: transform 0.25s ease, filter 0.25s ease;
+}
+
+/* Hover (milder than the search page): the picture zooms in a little and gets a bit darker.
+   Only the picture is a link, so only the picture reacts. */
+.thumbnail-link:hover .thumbnail,
+.thumbnail-link:focus-visible .thumbnail {
+    transform: scale(1.03);
+    filter: brightness(0.95);
+}
+
+.thumbnail-link:hover .lock-badge,
+.thumbnail-link:focus-visible .lock-badge {
+    background: rgba(0, 0, 0, 0.8);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .thumbnail-link .thumbnail {
+        transition: none;
+    }
+
+    .thumbnail-link:hover .thumbnail,
+    .thumbnail-link:focus-visible .thumbnail {
+        transform: none;
+    }
+}
+
+.lock-badge {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.65);
+    color: #fff;
+    pointer-events: none;
 }
 
 .thumbnail-placeholder {
@@ -936,9 +979,21 @@ tfoot th {
     min-width: 0;
 }
 
-.search-result-thumbnail {
+/* Wraps the picture, so the lock can sit in the middle of it */
+.search-result-picture {
+    position: relative;
     flex: 0 0 160px;
     width: 160px;
+}
+
+.search-result-thumbnail {
+    width: 160px;
+}
+
+/* Smaller lock for the small search pictures */
+.lock-badge-small {
+    width: 34px;
+    height: 34px;
 }
 
 .search-result-thumbnail.thumbnail-placeholder {

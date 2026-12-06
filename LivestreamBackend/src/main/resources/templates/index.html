@@ -69,36 +69,45 @@
         <p class="no-videos" th:if="${group.videos.isEmpty()}">Der er ikke lagt videoer op fra dette år endnu.</p>
 
         <ul class="videos" th:unless="${group.videos.isEmpty()}">
-            <li th:each="video : ${group.videos}" class="video-card">
-                <!-- Alle kort har et billede: thumbnail fra videotjenesten, ellers en pladsholder -->
-                <a th:href="@{/videos/{videoId}(videoId=${video.id})}" tabindex="-1">
+            <!--
+                owned = the user can watch the video (bought, year pass or admin).
+                Owned and uploaded videos link straight to the player; all others link to the details page,
+                where the video and the year pass can be bought. Not owned videos get a lock on the picture.
+            -->
+            <li th:each="video : ${group.videos}" class="video-card"
+                th:with="owned=${access.canWatch(video.id, group.eventId)},
+                         link=${owned and video.available}
+                             ? @{/videos/{videoId}/watch(videoId=${video.id})}
+                             : @{/videos/{videoId}(videoId=${video.id})}">
+                <!-- Every card has a picture: thumbnail from the video service, otherwise a placeholder -->
+                <!-- Only the picture is a link (the title is plain text). aria-label gives the link a name for screen readers. -->
+                <a th:href="${link}" class="thumbnail-link"
+                   th:aria-label="${owned} ? ${video.title} : ${video.title} + ' (låst)'">
                     <img th:if="${video.thumbnailUrl}" th:src="${video.thumbnailUrl}" th:alt="${video.title}"
                          class="thumbnail" width="320" height="180" loading="lazy">
                     <div th:unless="${video.thumbnailUrl}" class="thumbnail thumbnail-placeholder"
-                         role="img" th:aria-label="'Intet billede til ' + ${video.title}">▶</div>
+                         role="img" th:aria-label="'Intet billede til ' + ${video.title}"
+                         th:text="${owned} ? '▶' : ''">▶</div>
+                    <span th:unless="${owned}" class="lock-badge">
+                        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+                            <path fill="currentColor"
+                                  d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3H9z"/>
+                        </svg>
+                        <span class="visually-hidden">Låst – køb videoen eller årspasset for at se den</span>
+                    </span>
                 </a>
-                <h3><a th:href="@{/videos/{videoId}(videoId=${video.id})}" th:text="${video.title}">Videotitel</a></h3>
+                <h3 th:text="${video.title}">Videotitel</h3>
                 <p class="speakers" th:unless="${video.speakerNames.isEmpty()}">
                     <span th:text="${#strings.listJoin(video.speakerNames, ', ')}">Navn, Navn</span>
                 </p>
                 <p class="description" th:if="${video.description}" th:text="${video.description}">Beskrivelse</p>
                 <p class="status">
                     <!-- No price under videos the user can already watch (bought, year pass or admin) -->
-                    <th:block th:with="owned=${access.canWatch(video.id, group.eventId)}">
-                        <span th:unless="${owned}" th:text="${#numbers.formatDecimal(video.price, 1, 'POINT', 2, 'COMMA')} + ' kr.'">49,00 kr.</span>
-                        <span th:if="${video.durationMinutes}"
-                              th:text="${(owned ? '' : '· ') + video.durationMinutes + ' min.'}">· 45 min.</span>
-                    </th:block>
+                    <span th:unless="${owned}" th:text="${#numbers.formatDecimal(video.price, 1, 'POINT', 2, 'COMMA')} + ' kr.'">49,00 kr.</span>
+                    <span th:if="${video.durationMinutes}"
+                          th:text="${(owned ? '' : '· ') + video.durationMinutes + ' min.'}">· 45 min.</span>
                     <span th:unless="${video.available}">(kommer snart)</span>
                 </p>
-                <!-- Only for uploaded videos and logged-in users:
-                     "Se video" if the user already has access (bought, year pass or admin), otherwise "Køb video" -->
-                <th:block th:if="${video.available}" sec:authorize="isAuthenticated()">
-                    <a th:if="${access.canWatch(video.id, group.eventId)}" class="button"
-                       th:href="@{/videos/{videoId}/watch(videoId=${video.id})}">Se video</a>
-                    <a th:unless="${access.canWatch(video.id, group.eventId)}" class="button button-secondary"
-                       th:href="@{/checkout/video/{videoId}(videoId=${video.id})}">Køb video</a>
-                </th:block>
             </li>
         </ul>
     </section>
