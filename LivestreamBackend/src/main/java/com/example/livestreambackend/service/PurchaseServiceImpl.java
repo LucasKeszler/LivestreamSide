@@ -1,5 +1,6 @@
 package com.example.livestreambackend.service;
 
+import com.example.livestreambackend.dto.VideoAccess;
 import com.example.livestreambackend.exception.AlreadyPurchasedException;
 import com.example.livestreambackend.exception.NotFoundException;
 import com.example.livestreambackend.model.*;
@@ -14,6 +15,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 public class PurchaseServiceImpl implements PurchaseService {
@@ -99,6 +102,30 @@ public class PurchaseServiceImpl implements PurchaseService {
     @Transactional(readOnly = true)
     public boolean hasAccessToVideo(String email, Long videoId) {
         return hasAccess(findAccount(email), findVideo(videoId));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public VideoAccess getVideoAccess(String email) {
+        if (email == null) {
+            return VideoAccess.none();
+        }
+        Account account = findAccount(email);
+        if (account.getRole() == Role.ADMIN) {
+            return VideoAccess.admin();
+        }
+
+        List<Purchase> paid = purchaseRepository.findByAccountAndStatusInOrderByPurchasedAtDesc(
+                account, List.of(PurchaseStatus.PAID));
+        Set<Long> videoIds = paid.stream()
+                .filter(purchase -> purchase.getType() == PurchaseType.SINGLE_VIDEO)
+                .map(purchase -> purchase.getVideo().getId())
+                .collect(Collectors.toSet());
+        Set<Long> eventIds = paid.stream()
+                .filter(purchase -> purchase.getType() == PurchaseType.YEAR_PASS)
+                .map(purchase -> purchase.getEvent().getId())
+                .collect(Collectors.toSet());
+        return new VideoAccess(false, videoIds, eventIds);
     }
 
     @Override

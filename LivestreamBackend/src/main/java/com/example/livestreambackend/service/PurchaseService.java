@@ -1,5 +1,6 @@
 package com.example.livestreambackend.service;
 
+import com.example.livestreambackend.dto.VideoAccess;
 import com.example.livestreambackend.exception.AlreadyPurchasedException;
 import com.example.livestreambackend.exception.NotFoundException;
 import com.example.livestreambackend.model.Purchase;
@@ -57,6 +58,14 @@ public interface PurchaseService {
      * @throws NotFoundException if the account or video does not exist
      */
     boolean hasAccessToVideo(String email, Long videoId);
+
+    /**
+     * Everything the user may watch, in one lookup, so the catalog can show "Se video" on videos the user
+     * already has access to. Uses the same rule as {@link #hasAccessToVideo}.
+     *
+     * @param email the logged-in user's e-mail, or null for a guest (who has access to nothing)
+     */
+    VideoAccess getVideoAccess(String email);
 
     /**
      * The account's PAID and REFUNDED purchases, newest first (for the "My purchases" page).
