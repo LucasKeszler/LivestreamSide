@@ -42,6 +42,9 @@
 
 html {
     -webkit-text-size-adjust: 100%;
+    /* Always reserve space for the scrollbar, so the header does not shift
+       sideways between long pages (with scrollbar) and short pages (without). */
+    scrollbar-gutter: stable;
 }
 
 body {
@@ -130,10 +133,9 @@ img {
 }
 
 .logo-mark {
+    display: block;
     width: 32px;
     height: 32px;
-    border-radius: var(--radius-sm);
-    background: #b3b3b3;
 }
 
 .site-nav {
