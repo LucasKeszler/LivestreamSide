@@ -16,9 +16,12 @@ public class VideoSearchResult {
     private final List<String> speakerNames;
     private final BigDecimal price;
     private final boolean available;
+    /** Picture shown to the right in the result; null shows a placeholder, like on the front page. */
+    private final String thumbnailUrl;
 
     public VideoSearchResult(Long id, String title, int year, String eventTitle,
-                             List<String> speakerNames, BigDecimal price, boolean available) {
+                             List<String> speakerNames, BigDecimal price, boolean available,
+                             String thumbnailUrl) {
         this.id = id;
         this.title = title;
         this.year = year;
@@ -26,6 +29,11 @@ public class VideoSearchResult {
         this.speakerNames = speakerNames;
         this.price = price;
         this.available = available;
+        this.thumbnailUrl = thumbnailUrl;
+    }
+
+    public String getThumbnailUrl() {
+        return thumbnailUrl;
     }
 
     public Long getId() {
