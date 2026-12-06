@@ -96,7 +96,9 @@ public class VideoCatalogServiceImpl implements VideoCatalogService {
                 video.getDurationMinutes(),
                 video.getPrice(),
                 video.isAvailable(),
-                video.getEvent().getTitle());
+                video.getEvent().getTitle(),
+                video.getEvent().getId(),
+                video.getEvent().getYearPassPrice());
     }
 
     private String describeSpeaker(Speaker speaker) {

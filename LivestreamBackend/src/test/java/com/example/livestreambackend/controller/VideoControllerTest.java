@@ -41,7 +41,8 @@ class VideoControllerTest {
 
     private VideoDetails details(boolean available) {
         return new VideoDetails(1L, "Klimadebat", "Debat om klima",
-                List.of("Mette Hansen, Journalist, DR"), 45, new BigDecimal("49.00"), available, "Folkemødet 2026");
+                List.of("Mette Hansen, Journalist, DR"), 45, new BigDecimal("49.00"), available, "Folkemødet 2026",
+                7L, new BigDecimal("299.00"));
     }
 
     @Test
@@ -68,6 +69,26 @@ class VideoControllerTest {
         mockMvc.perform(get("/videos/1"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("/checkout/video/1")));
+    }
+
+    @Test
+    @WithMockUser
+    void loggedInCustomer_isAlsoOfferedTheYearPass() throws Exception {
+        when(videoCatalogService.getVideoDetails(1L)).thenReturn(details(true));
+
+        mockMvc.perform(get("/videos/1"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("299,00 kr.")))
+                .andExpect(content().string(containsString("/checkout/year-pass/7")));
+    }
+
+    @Test
+    void guest_seesYearPassPrice_butNoYearPassCheckoutLink() throws Exception {
+        when(videoCatalogService.getVideoDetails(1L)).thenReturn(details(true));
+
+        mockMvc.perform(get("/videos/1"))
+                .andExpect(content().string(containsString("299,00 kr.")))
+                .andExpect(content().string(not(containsString("/checkout/year-pass/7"))));
     }
 
     @Test

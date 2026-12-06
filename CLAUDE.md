@@ -132,7 +132,8 @@ Kunde (index.html)            CheckoutController            PurchaseService     
   │ GET /test-payment/{ref}  ──▶ TestPaymentController ─▶ getPendingPurchase(email, ref)  (ejer-tjek)
   │◀── test-payment.html (ordreoversigt + "Betal (test)" / "Annullér")
   │
-  │ POST /test-payment/{ref}/pay     ─▶ (ejer-tjek) confirmPurchase(ref) ─▶ markAsPaid()  ─▶ redirect:/?paid
+  │ POST /test-payment/{ref}/pay     ─▶ (ejer-tjek) confirmPurchase(ref) ─▶ markAsPaid()  ─▶ video: redirect:/videos/{id}/watch?paid
+  │                                                                                   årspas: redirect:/my-purchases?paid
   │ POST /test-payment/{ref}/cancel  ─▶ (ejer-tjek) cancelPurchase(ref)  ─▶ cancel()      ─▶ redirect:/?cancelled
   │
   │   confirmPurchase udsender PurchasePaidEvent ─▶ ReceiptMailListener (efter commit)
@@ -150,14 +151,16 @@ Kunde (index.html)            CheckoutController            PurchaseService     
 | POST | `/checkout/video/{videoId}` | `CheckoutController` → `buyVideo(email, videoId)` | `redirect:/test-payment/{ref}`; uden checkbox eller ved allerede købt: siden igen med besked |
 | GET/POST | `/checkout/year-pass/{eventId}` | Samme som ovenfor med `buyYearPass` | Samme som ovenfor |
 | GET | `/test-payment/{ref}` | `TestPaymentController` → `getPendingPurchase(email, ref)` | View `test-payment` med model-attribut `purchase` |
-| POST | `/test-payment/{ref}/pay` | `TestPaymentController` → `confirmPurchase(ref)` | `redirect:/?paid` |
+| POST | `/test-payment/{ref}/pay` | `TestPaymentController` → `confirmPurchase(ref)` | Video: `redirect:/videos/{id}/watch?paid` (direkte til afspilleren). Årspas: `redirect:/my-purchases?paid` |
 | POST | `/test-payment/{ref}/cancel` | `TestPaymentController` → `cancelPurchase(ref)` | `redirect:/?cancelled` |
 | GET | `/my-purchases` | `MyPurchasesController` → `MyPurchasesService.getOverview(email)` | View `my-purchases` (aktive årspas + alle betalte køb) |
 
 - **Der er kun én vej ind i et køb: checkout-siden.** Fortrydelsesretten skal accepteres (tjekkes på serveren med `@AssertTrue` i `CheckoutForm`), før `buyVideo`/`buyYearPass` overhovedet kaldes. Den tidligere `PurchaseController` er fjernet, så der ikke findes en vej uden om checkboksen.
 - E-mailen hentes fra den indloggede bruger (`Principal.getName()`), **aldrig** fra en formular eller URL.
 - Alle routes kræver login (de står ikke i `permitAll()`).
-- `index.html` viser beskederne `?paid` og `?cancelled`. Købsknapperne er links til `/checkout/...`.
+- `video-playback.html` og `my-purchases.html` viser `?paid`-beskeden, `index.html` viser `?cancelled`. Købsknapperne er links til `/checkout/...`.
+- Detaljesiden (`video.html`) tilbyder både videoen og årspasset til videoens event (`VideoDetails.eventId`/`yearPassPrice`).
+- På forsiden skjules prisen under videoer, man allerede kan se. På "Mine køb" linker hver række til det købte (video → afspilleren, årspas → året på forsiden).
 - **Har kunden allerede adgang, vises "Se video" i stedet for "Køb video"** (og "✓ Du har årspas" i stedet for "Køb årspas"). Forsiden bruger `PurchaseService.getVideoAccess(email)` (ét opslag for alle videoer, `VideoAccess`), videosiden bruger `hasAccessToVideo`. Begge følger samme regel, og købet afvises stadig i backenden.
 - Servicemetoderne er `@Transactional`. Ændringer på en hentet entity (fx `markAsPaid()`) gemmes automatisk ved transaktionens slutning (dirty checking), så der skal ikke kaldes `save` igen.
 
@@ -240,6 +243,7 @@ Gæst/kunde              VideoController            VideoCatalogService
 - Firmaoplysninger kommer fra `company.*` i `application.properties` via `CompanyInfoAdvice`.
 - Links skrives med `@{/...}`. Priser formateres med `#numbers.formatDecimal(pris, 1, 'POINT', 2, 'COMMA')` + `' kr.'`.
 - Synlighed efter login/rolle styres med `sec:authorize`.
+- Headeren viser brugerens **navn** (model-attribut `currentUserName` fra `CurrentUserAdvice`), ikke e-mailen. Navnet ligger i `AccountUserDetails`, som `AccountUserDetailsService` laver ved login, så der er intet databaseopslag pr. side. Admin ser ikke "Mine køb" (admin køber aldrig noget).
 
 ### Kode
 - Klasser, metoder, variabler og kommentarer i koden skrives på **engelsk**. Tekst, brugeren ser, på **dansk**.

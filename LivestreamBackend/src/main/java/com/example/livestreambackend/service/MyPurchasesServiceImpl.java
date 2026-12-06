@@ -54,10 +54,11 @@ public class MyPurchasesServiceImpl implements MyPurchasesService {
 
     private PurchaseRow toRow(Purchase purchase) {
         if (purchase.getType() == PurchaseType.YEAR_PASS) {
-            return new PurchaseRow(purchase.getPurchasedAt(), "Årspas",
-                    purchase.getEvent().getTitle(), purchase.getAmount());
+            Event event = purchase.getEvent();
+            return PurchaseRow.ofYearPass(purchase.getPurchasedAt(), event.getTitle(),
+                    purchase.getAmount(), event.getYear());
         }
-        return new PurchaseRow(purchase.getPurchasedAt(), "Video",
-                purchase.getVideo().getTitle(), purchase.getAmount());
+        return PurchaseRow.ofVideo(purchase.getPurchasedAt(), purchase.getVideo().getTitle(),
+                purchase.getAmount(), purchase.getVideo().getId());
     }
 }

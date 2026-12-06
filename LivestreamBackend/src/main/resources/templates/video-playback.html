@@ -11,6 +11,8 @@
 
 <main>
     <!-- Wireframe 3 (ingen adgang) and 4 (har adgang) -->
+    <!-- ?paid: the customer comes straight from the payment page -->
+    <p class="success" th:if="${param.paid}">Tak for dit køb! Du har nu adgang, og kvitteringen er sendt til din e-mail.</p>
     <p class="breadcrumb">
         <a th:href="@{/}">Videoer</a> /
         <span th:text="${playback.eventTitle}">Folkemødet 2026</span> /

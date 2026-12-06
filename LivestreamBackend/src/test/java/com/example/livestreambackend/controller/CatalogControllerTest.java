@@ -108,6 +108,22 @@ class CatalogControllerTest {
 
     @Test
     @WithMockUser(username = "kunde@example.com")
+    void boughtVideo_showsNoPrice_otherVideosStillShowTheirPrice() throws Exception {
+        when(videoCatalogService.getVideosGroupedByYear()).thenReturn(List.of(
+                new YearVideoGroup(1L, 2026, "Folkemødet 2026", "Allinge", new BigDecimal("299.00"), List.of(
+                        new CatalogVideo(11L, "Klimadebat", null, List.of(), 45, new BigDecimal("41.00"), null, true),
+                        new CatalogVideo(12L, "Sundhed", null, List.of(), 45, new BigDecimal("42.00"), null, true)))));
+        when(purchaseService.getVideoAccess("kunde@example.com"))
+                .thenReturn(new VideoAccess(false, Set.of(11L), Set.of()));
+
+        mockMvc.perform(get("/"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(not(containsString("41,00 kr."))))
+                .andExpect(content().string(containsString("42,00 kr.")));
+    }
+
+    @Test
+    @WithMockUser(username = "kunde@example.com")
     void yearPass_showsWatchOnAllVideosOfThatYear_andNoYearPassButton() throws Exception {
         when(videoCatalogService.getVideosGroupedByYear()).thenReturn(threeVideos());
         when(purchaseService.getVideoAccess("kunde@example.com"))
@@ -132,7 +148,18 @@ class CatalogControllerTest {
 
         mockMvc.perform(get("/"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(not(containsString("/checkout/"))));
+                .andExpect(content().string(not(containsString("/checkout/"))))
+                // Admin never buys anything, so the header has no "Mine køb"
+                .andExpect(content().string(not(containsString("/my-purchases"))));
+    }
+
+    @Test
+    @WithMockUser(username = "kunde@example.com")
+    void customer_seesMyPurchasesInTheHeader() throws Exception {
+        when(videoCatalogService.getVideosGroupedByYear()).thenReturn(twoYears());
+
+        mockMvc.perform(get("/"))
+                .andExpect(content().string(containsString("/my-purchases")));
     }
 
     @Test

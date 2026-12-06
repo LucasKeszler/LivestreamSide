@@ -22,8 +22,11 @@ public class VideoDetails {
     private final BigDecimal price;
     private final boolean available;
     private final String eventTitle;
+    private final Long eventId;
+    private final BigDecimal yearPassPrice;
 
-    public VideoDetails(Long id, String title, String description, List<String> speakers, Integer durationMinutes, BigDecimal price, boolean available, String eventTitle) {
+    public VideoDetails(Long id, String title, String description, List<String> speakers, Integer durationMinutes,
+                        BigDecimal price, boolean available, String eventTitle, Long eventId, BigDecimal yearPassPrice) {
         this.id = id;
         this.title = title;
         this.description = description;
@@ -32,6 +35,8 @@ public class VideoDetails {
         this.price = price;
         this.available = available;
         this.eventTitle = eventTitle;
+        this.eventId = eventId;
+        this.yearPassPrice = yearPassPrice;
     }
 
     public Long getId() {
@@ -64,5 +69,15 @@ public class VideoDetails {
 
     public String getEventTitle() {
         return eventTitle;
+    }
+
+    /** The event the video belongs to, used for the year pass checkout link. */
+    public Long getEventId() {
+        return eventId;
+    }
+
+    /** The price of the year pass for the video's event, so the page can offer it as an alternative. */
+    public BigDecimal getYearPassPrice() {
+        return yearPassPrice;
     }
 }

@@ -48,8 +48,8 @@ class MyPurchasesControllerTest {
         LocalDateTime time = LocalDateTime.of(2026, 7, 1, 14, 30);
         PurchaseOverview overview = new PurchaseOverview(
                 List.of(new ActiveYearPass(2026, "Folkemødet 2026", "Allinge", new BigDecimal("299.00"), time)),
-                List.of(new PurchaseRow(time, "Årspas", "Folkemødet 2026", new BigDecimal("299.00")),
-                        new PurchaseRow(time, "Video", "Klimadebat", new BigDecimal("49.00"))));
+                List.of(PurchaseRow.ofYearPass(time, "Folkemødet 2026", new BigDecimal("299.00"), 2026),
+                        PurchaseRow.ofVideo(time, "Klimadebat", new BigDecimal("49.00"), 7L)));
         when(myPurchasesService.getOverview("mads@example.com")).thenReturn(overview);
 
         mockMvc.perform(get("/my-purchases").with(user("mads@example.com")))
@@ -59,7 +59,10 @@ class MyPurchasesControllerTest {
                 .andExpect(content().string(containsString("Klimadebat")))
                 .andExpect(content().string(containsString("01-07-2026 14:30")))
                 .andExpect(content().string(containsString("49,00 kr.")))
-                .andExpect(content().string(containsString("348,00 kr."))); // i alt
+                .andExpect(content().string(containsString("348,00 kr."))) // i alt
+                // Each row links to what was bought
+                .andExpect(content().string(containsString("href=\"/videos/7/watch\"")))
+                .andExpect(content().string(containsString("href=\"/#aar-2026\"")));
 
         // E-mailen kommer fra login, så man kan kun se sine egne køb.
         verify(myPurchasesService).getOverview("mads@example.com");
