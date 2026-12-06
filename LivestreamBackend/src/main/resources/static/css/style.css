@@ -1042,3 +1042,8 @@ tfoot th {
 .sales-table thead th {
     vertical-align: bottom;
 }
+
+/* The group headings (Enkeltkøb / Årspas / I alt) are centred over their two columns */
+.sales-table thead th[colspan] {
+    text-align: center;
+}
