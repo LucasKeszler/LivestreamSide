@@ -256,14 +256,21 @@ button.button-small {
 }
 
 /* Admin tables: actions per row, and hidden videos shown dimmed with a "Skjult" badge */
+/* The buttons are stacked, so the column stays narrow and the table does not need to scroll sideways */
 .row-actions {
     display: flex;
-    gap: 8px;
-    align-items: center;
+    flex-direction: column;
+    gap: 6px;
+    align-items: stretch;
 }
 
 .row-actions form {
     margin: 0;
+}
+
+.row-actions .button,
+.row-actions button {
+    width: 100%;
 }
 
 .row-hidden td {
