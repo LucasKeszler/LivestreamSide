@@ -195,6 +195,7 @@ Gæst/kunde              VideoController            VideoCatalogService
 
 - **Videofilen (`videoReference`) sendes aldrig til en side uden adgangstjek.** `VideoDetails` har den bevidst ikke med; `VideoPlayback` har kun et signeret link, når kunden har adgang.
 - **Signerede links** (`PlaybackUrlSigner`, HMAC-SHA256) indeholder udløbstid og token, så et link ikke kan genbruges til en anden video eller forlænges. Nøglen læses fra miljøvariablen `VIDEO_SIGNING_KEY`. Standardværdien er kun til lokal udvikling.
+- Afspilleren vises i en iframe fra vores eget site. Derfor sætter `SecurityConfig` `X-Frame-Options: SAMEORIGIN` (Spring Securitys standard `DENY` gav en sort afspiller). Andre sites kan stadig ikke vise vores sider i en iframe.
 - `/videos/*` (én stjerne) åbner **kun** detaljesiden. Alt under den (fx `/watch`) kræver login. Brug aldrig `/videos/**` i `permitAll`.
 - `VideoProvider` er samme Strategy-mønster som `PaymentProvider`: når en videotjeneste vælges, laves fx `BunnyVideoProvider`, og `FakeVideoProvider`, `TestStreamController` og test-stream-skabelonerne fjernes. Intet andet skal ændres.
 - I `data.sql` er `video_reference` simple id'er (`demo-video-1` …), fordi testafspilleren bruger referencen i URL'en.
