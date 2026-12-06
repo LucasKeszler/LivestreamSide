@@ -217,6 +217,17 @@ Gæst/kunde              VideoController            VideoCatalogService
 - **Skjult video:** vises ikke i kataloget eller søgningen (`findAllByHiddenFalse`), kan ikke købes (`buyVideo` og checkout-siden giver `NotFoundException`), og detalje-/afspillersiden giver 404 for alle **uden** adgang (`VideoDetails.isVisibleTo`). Kunder med adgang (køb, årspas eller admin) kan stadig se den, fx via "Mine køb".
 - Kolonnen har `@ColumnDefault("false")`, så `ddl-auto=update` og `data.sql` virker uden ændringer på eksisterende databaser.
 
+### Admin: salgsoversigt (#19)
+
+| Metode | URL | Controller → service | Resultat |
+|---|---|---|---|
+| GET | `/admin/sales` | `AdminSalesController` → `SalesService.getSalesOverview()` | View `admin/sales` (`SalesOverview` med én `EventSales` pr. event + totaler) |
+
+- **Kun `PAID`-køb tæller.** `PENDING`, `CANCELLED` og `EXPIRED` er aldrig betalt, og `REFUNDED` er ikke længere omsætning.
+- Omsætningen er `Purchase.amount` (det, kunden faktisk betalte), ikke videoens nuværende pris.
+- Et enkeltkøb hører til videoens event, et årspas til sit eget event. Events uden salg vises med 0.
+- To forespørgsler i alt: `PurchaseRepository.findByStatus(PAID)` (med `@EntityGraph` på video, video.event og event) og alle events.
+
 ### Demodata og logins (`data.sql`)
 - `admin@folkemoedet.dk` / `admin123` (ADMIN) og `kunde@folkemoedet.dk` / `test1234` (USER).
 - Bruger `INSERT IGNORE`, så appen kan genstartes. Den **opdaterer ikke** rækker, der allerede findes: ændres `data.sql`, skal de berørte tabeller tømmes lokalt.

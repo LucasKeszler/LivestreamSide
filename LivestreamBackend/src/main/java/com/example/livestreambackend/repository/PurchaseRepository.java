@@ -1,6 +1,7 @@
 package com.example.livestreambackend.repository;
 
 import com.example.livestreambackend.model.*;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.Collection;
@@ -63,4 +64,13 @@ public interface PurchaseRepository extends JpaRepository<Purchase, Long> {
      * attempts are hidden from the customer but kept in the database.
      */
     List<Purchase> findByAccountAndStatusInOrderByPurchasedAtDesc(Account account, Collection<PurchaseStatus> purchaseStatuses);
+
+    // --- Admin: sales overview (user story #19) ---
+
+    /**
+     * All purchases with the given status, with the video, the video's event and the year pass event
+     * loaded in the same query. Called with PAID for the sales overview.
+     */
+    @EntityGraph(attributePaths = {"video", "video.event", "event"})
+    List<Purchase> findByStatus(PurchaseStatus status);
 }

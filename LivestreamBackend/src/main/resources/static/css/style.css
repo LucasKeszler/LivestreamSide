@@ -1026,3 +1026,12 @@ tfoot th {
 .admin-edit-form {
     max-width: 640px;
 }
+
+/* Admin: sales overview (user story #19) – numbers right-aligned so they line up */
+.sales-table .number {
+    text-align: right;
+}
+
+.sales-table thead th {
+    vertical-align: bottom;
+}
