@@ -160,7 +160,7 @@ Kunde (index.html)            CheckoutController            PurchaseService     
 - Alle routes kræver login (de står ikke i `permitAll()`).
 - `video-playback.html` og `my-purchases.html` viser `?paid`-beskeden, `index.html` viser `?cancelled`. Købsknapperne er links til `/checkout/...`.
 - Detaljesiden (`video.html`) tilbyder både videoen og årspasset til videoens event (`VideoDetails.eventId`/`yearPassPrice`).
-- På forsiden skjules prisen under videoer, man allerede kan se. På "Mine køb" linker hver række til det købte (video → afspilleren, årspas → året på forsiden).
+- På forsiden skjules prisen under videoer, man allerede kan se. På "Mine køb" linker hver række til det købte (video → afspilleren, årspas → året på forsiden, `/?year=2026`).
 - **Har kunden allerede adgang, vises "Se video" i stedet for "Køb video"** (og "✓ Du har årspas" i stedet for "Køb årspas"). Forsiden bruger `PurchaseService.getVideoAccess(email)` (ét opslag for alle videoer, `VideoAccess`), videosiden bruger `hasAccessToVideo`. Begge følger samme regel, og købet afvises stadig i backenden.
 - Servicemetoderne er `@Transactional`. Ændringer på en hentet entity (fx `markAsPaid()`) gemmes automatisk ved transaktionens slutning (dirty checking), så der skal ikke kaldes `save` igen.
 
@@ -169,6 +169,18 @@ Kunde (index.html)            CheckoutController            PurchaseService     
 **Kendt genvej (MVP):** `test-payment.html` får `Purchase`-entity'en direkte i stedet for en DTO (afviger fra regel 3 nedenfor). Det virker, fordi `@ManyToOne` hentes med det samme. Kan laves om til en DTO senere.
 
 **Efter merge af købsflowet:** `ddl-auto=update` sletter ikke gamle kolonner eller constraints. Drop din lokale `purchase`-tabel én gang (`DROP TABLE purchase;` i MySQL Workbench), så Hibernate laver den forfra.
+
+### Forsiden: ét år ad gangen
+
+| Metode | URL | Controller → service | Resultat |
+|---|---|---|---|
+| GET | `/` eller `/?year=2025` | `CatalogController` → `VideoCatalogService.getCatalogPage(year)` | View `index` med `catalog` (`CatalogPage`) og `access` (`VideoAccess`) |
+
+- Forsiden viser **kun ét år ad gangen**, fordi der med tiden kommer mange videoer. Uden `year` vises det nyeste år.
+- `CatalogPage` indeholder alle år (til årsknapperne) og den valgte `YearVideoGroup`. Den valgte knap er mørk og har `aria-current="page"`.
+- Kun det valgte års videoer hentes (`VideoRepository.findByEventAndHiddenFalse(event)`). Søgningen bruger stadig `findAllByHiddenFalse`.
+- Et år uden event giver `NotFoundException` (404). `year=abc` giver 400.
+- Årsknapperne er almindelige links (`@{/(year=${year})}`), så siden virker uden JavaScript, og man kan dele et link til et bestemt år.
 
 ### Se og afspille videoer
 

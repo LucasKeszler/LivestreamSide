@@ -1,26 +1,26 @@
 package com.example.livestreambackend.service;
 
+import com.example.livestreambackend.dto.CatalogPage;
 import com.example.livestreambackend.dto.VideoDetails;
-import com.example.livestreambackend.dto.YearVideoGroup;
 import com.example.livestreambackend.exception.NotFoundException;
 
-import java.util.List;
-
 /**
- * Videokataloget på forsiden: alle videoer grupperet pr. år (ét event pr. år).
+ * Videokataloget på forsiden: videoerne fra ét år ad gangen (ét event pr. år).
  * Also provides the details page for a single video.
  */
 public interface VideoCatalogService {
 
     /**
-     * Alle events med deres videoer, nyeste år først.
-     * Inden for hvert år er videoerne sorteret efter titel.
-     * Et event uden videoer er med i listen med en tom videoliste,
-     * så et nyoprettet år kan vises, før videoerne er lagt op.
+     * The front page: a button for every year, and the videos of one year.
+     * Only the selected year's videos are loaded, so the page stays fast with many years of videos.
+     * Within the year the videos are sorted by title; hidden videos (user story #18) are left out.
+     * A year without videos is still shown (with an empty list), so a new event can be shown before videos are added.
      *
-     * @return én gruppe pr. event; tom liste, hvis der ingen events er
+     * @param year the year to show, or null for the newest year
+     * @return the page; {@link CatalogPage#empty()} if there are no events
+     * @throws NotFoundException if there is no event in the given year
      */
-    List<YearVideoGroup> getVideosGroupedByYear();
+    CatalogPage getCatalogPage(Integer year);
 
     /**
      * Everything the details page shows about one video: title, description, duration, price,

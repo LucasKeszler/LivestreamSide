@@ -1,5 +1,6 @@
 package com.example.livestreambackend.service;
 
+import com.example.livestreambackend.dto.CatalogPage;
 import com.example.livestreambackend.dto.CatalogVideo;
 import com.example.livestreambackend.dto.VideoDetails;
 import com.example.livestreambackend.dto.YearVideoGroup;
@@ -18,8 +19,7 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 class VideoCatalogServiceImplTest {
 
@@ -57,54 +57,77 @@ class VideoCatalogServiceImplTest {
     }
 
     @Test
-    void groupsVideosByYear_newestYearFirst() {
-        when(videoRepository.findAllByHiddenFalse()).thenReturn(List.of(
-                video("Sundhed for alle", event2025, "vid-1"),
+    void withoutYear_showsTheNewestYear_andButtonsForAllYears() {
+        when(videoRepository.findByEventAndHiddenFalse(event2026)).thenReturn(List.of(
                 video("Klimadebat", event2026, "vid-2"),
                 video("Fremtidens skole", event2026, "vid-3")));
 
-        List<YearVideoGroup> groups = catalogService.getVideosGroupedByYear();
+        CatalogPage page = catalogService.getCatalogPage(null);
 
-        assertThat(groups).extracting(YearVideoGroup::getYear).containsExactly(2026, 2025, 2024);
-        assertThat(titles(groups.get(0))).containsExactlyInAnyOrder("Klimadebat", "Fremtidens skole");
-        assertThat(titles(groups.get(1))).containsExactly("Sundhed for alle");
+        assertThat(page.getYears()).containsExactly(2026, 2025, 2024);
+        assertThat(page.getSelected().getYear()).isEqualTo(2026);
+        assertThat(page.isSelected(2026)).isTrue();
+        assertThat(page.isSelected(2025)).isFalse();
+        assertThat(titles(page.getSelected())).containsExactlyInAnyOrder("Klimadebat", "Fremtidens skole");
+    }
+
+    @Test
+    void withYear_showsOnlyThatYearsVideos() {
+        when(videoRepository.findByEventAndHiddenFalse(event2025)).thenReturn(List.of(
+                video("Sundhed for alle", event2025, "vid-1")));
+
+        CatalogPage page = catalogService.getCatalogPage(2025);
+
+        assertThat(page.getSelected().getYear()).isEqualTo(2025);
+        assertThat(titles(page.getSelected())).containsExactly("Sundhed for alle");
+        // Only the selected year's videos are fetched
+        verify(videoRepository).findByEventAndHiddenFalse(event2025);
+        verifyNoMoreInteractions(videoRepository);
+    }
+
+    @Test
+    void unknownYear_throwsNotFound() {
+        assertThatThrownBy(() -> catalogService.getCatalogPage(1999)).isInstanceOf(NotFoundException.class);
     }
 
     @Test
     void videosWithinAYear_areSortedByTitle_ignoringCase() {
-        when(videoRepository.findAllByHiddenFalse()).thenReturn(List.of(
+        when(videoRepository.findByEventAndHiddenFalse(event2026)).thenReturn(List.of(
                 video("klimadebat", event2026, "vid-1"),
                 video("Bæredygtighed", event2026, "vid-2"),
                 video("Fremtidens skole", event2026, "vid-3")));
 
-        YearVideoGroup group2026 = catalogService.getVideosGroupedByYear().getFirst();
+        YearVideoGroup group2026 = catalogService.getCatalogPage(2026).getSelected();
 
         assertThat(titles(group2026)).containsExactly("Bæredygtighed", "Fremtidens skole", "klimadebat");
     }
 
     @Test
-    void eventWithoutVideos_isIncludedWithEmptyList() {
-        when(videoRepository.findAllByHiddenFalse()).thenReturn(List.of(video("Klimadebat", event2026, "vid-1")));
+    void yearWithoutVideos_isShownWithEmptyList() {
+        when(videoRepository.findByEventAndHiddenFalse(event2024)).thenReturn(List.of());
 
-        YearVideoGroup group2024 = catalogService.getVideosGroupedByYear().get(2);
+        YearVideoGroup group2024 = catalogService.getCatalogPage(2024).getSelected();
 
         assertThat(group2024.getYear()).isEqualTo(2024);
         assertThat(group2024.getVideos()).isEmpty();
     }
 
     @Test
-    void noEvents_returnsEmptyList() {
+    void noEvents_givesAnEmptyPage() {
         when(eventRepository.findAllByOrderByYearDesc()).thenReturn(List.of());
-        when(videoRepository.findAllByHiddenFalse()).thenReturn(List.of());
 
-        assertThat(catalogService.getVideosGroupedByYear()).isEmpty();
+        CatalogPage page = catalogService.getCatalogPage(null);
+
+        assertThat(page.isEmpty()).isTrue();
+        assertThat(page.getYears()).isEmpty();
+        verifyNoInteractions(videoRepository);
     }
 
     @Test
     void groupContainsEventInfoAndYearPassPrice() {
-        when(videoRepository.findAllByHiddenFalse()).thenReturn(List.of());
+        when(videoRepository.findByEventAndHiddenFalse(event2026)).thenReturn(List.of());
 
-        YearVideoGroup group2026 = catalogService.getVideosGroupedByYear().getFirst();
+        YearVideoGroup group2026 = catalogService.getCatalogPage(null).getSelected();
 
         assertThat(group2026.getEventTitle()).isEqualTo("Folkemødet 2026");
         assertThat(group2026.getLocation()).isEqualTo("Allinge");
@@ -113,10 +136,10 @@ class VideoCatalogServiceImplTest {
 
     @Test
     void videoContainsCatalogInfo_speakersSortedByName() {
-        when(videoRepository.findAllByHiddenFalse()).thenReturn(List.of(
+        when(videoRepository.findByEventAndHiddenFalse(event2025)).thenReturn(List.of(
                 video("Sundhed for alle", event2025, null, new Speaker("Mette Hansen"), new Speaker("Ali Khan"))));
 
-        CatalogVideo video = catalogService.getVideosGroupedByYear().get(1).getVideos().getFirst();
+        CatalogVideo video = catalogService.getCatalogPage(2025).getSelected().getVideos().getFirst();
 
         assertThat(video.getTitle()).isEqualTo("Sundhed for alle");
         assertThat(video.getDescription()).isEqualTo("Beskrivelse");

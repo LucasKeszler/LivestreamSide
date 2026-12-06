@@ -485,11 +485,27 @@ textarea::placeholder {
     font-size: 16px;
 }
 
+/* The year buttons stay at the top of the window while scrolling through a long year */
+.year-nav {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    margin-top: -28px; /* sits close under the hero text, as when it was inside the hero */
+    padding: 12px 0;
+    background: var(--color-surface);
+    border-bottom: 1px solid var(--color-border);
+}
+
+/* The year nav's own bottom line replaces the line above the year group */
+.year-nav + .year-group {
+    border-top: none;
+}
+
 .year-nav ul {
     display: flex;
     gap: 12px;
     flex-wrap: wrap;
-    margin: 20px 0 0;
+    margin: 0;
     padding: 0;
     list-style: none;
 }

@@ -1,9 +1,11 @@
 package com.example.livestreambackend.controller;
 
 import com.example.livestreambackend.config.SecurityConfig;
+import com.example.livestreambackend.dto.CatalogPage;
 import com.example.livestreambackend.dto.CatalogVideo;
 import com.example.livestreambackend.dto.VideoAccess;
 import com.example.livestreambackend.dto.YearVideoGroup;
+import com.example.livestreambackend.exception.NotFoundException;
 import com.example.livestreambackend.service.PurchaseService;
 import com.example.livestreambackend.service.VideoCatalogService;
 import org.junit.jupiter.api.BeforeEach;
@@ -20,7 +22,7 @@ import java.util.List;
 import java.util.Set;
 
 import static org.hamcrest.Matchers.containsString;
-import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.matchesPattern;
 import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.stringContainsInOrder;
 import static org.mockito.ArgumentMatchers.any;
@@ -47,53 +49,88 @@ class CatalogControllerTest {
         when(purchaseService.getVideoAccess(any())).thenReturn(VideoAccess.none());
     }
 
-    /** Two videos in 2026 (event 1) and one in 2025 (event 2), each with its own id. */
-    private List<YearVideoGroup> threeVideos() {
-        return List.of(
+    private static CatalogVideo video(Long id, String title, String speaker, String price) {
+        return new CatalogVideo(id, title, "Beskrivelse", speaker == null ? List.of() : List.of(speaker), 45,
+                new BigDecimal(price), null, true);
+    }
+
+    /** 2026 (event 1) is selected and has two videos; 2025 only has a button. */
+    private static CatalogPage page2026() {
+        return new CatalogPage(List.of(2026, 2025),
                 new YearVideoGroup(1L, 2026, "Folkemødet 2026", "Allinge", new BigDecimal("299.00"), List.of(
-                        new CatalogVideo(11L, "Klimadebat", null, List.of(), 45, new BigDecimal("49.00"), null, true),
-                        new CatalogVideo(12L, "Sundhed", null, List.of(), 45, new BigDecimal("49.00"), null, true))),
-                new YearVideoGroup(2L, 2025, "Folkemødet 2025", "Allinge", new BigDecimal("249.00"), List.of(
-                        new CatalogVideo(21L, "Skole", null, List.of(), 45, new BigDecimal("49.00"), null, true))));
+                        video(11L, "Klimadebat", "Mette Hansen", "49.00"),
+                        video(12L, "Sundhed", null, "49.00"))));
     }
 
-    private CatalogVideo video(String title, String speaker) {
-        return new CatalogVideo(1L, title, "Beskrivelse", List.of(speaker), 45,
-                new BigDecimal("49.00"), null, true);
-    }
-
-    private List<YearVideoGroup> twoYears() {
-        return List.of(
-                new YearVideoGroup(1L, 2026, "Folkemødet 2026", "Allinge", new BigDecimal("299.00"),
-                        List.of(video("Klimadebat", "Mette Hansen"))),
-                new YearVideoGroup(2L, 2025, "Folkemødet 2025", "Allinge", new BigDecimal("249.00"),
-                        List.of(video("Sundhed for alle", "Ali Khan"))));
-    }
+    // --- One year at a time ---
 
     @Test
-    void catalog_isPublicForGuests() throws Exception {
-        when(videoCatalogService.getVideosGroupedByYear()).thenReturn(twoYears());
+    void catalog_isPublicForGuests_andShowsTheNewestYear() throws Exception {
+        when(videoCatalogService.getCatalogPage(null)).thenReturn(page2026());
 
         mockMvc.perform(get("/"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("index"))
-                .andExpect(model().attribute("groups", hasSize(2)));
+                .andExpect(content().string(stringContainsInOrder("Folkemødet 2026", "Klimadebat", "Mette Hansen")))
+                .andExpect(content().string(containsString("299,00 kr.")));
+    }
+
+    @Test
+    void yearButtons_linkToEachYear_andTheShownYearIsSelected() throws Exception {
+        when(videoCatalogService.getCatalogPage(null)).thenReturn(page2026());
+
+        mockMvc.perform(get("/"))
+                .andExpect(content().string(containsString("href=\"/?year=2026\"")))
+                .andExpect(content().string(containsString("href=\"/?year=2025\"")))
+                // Only the shown year is marked as the current one
+                .andExpect(content().string(matchesPattern("(?s).*class=\"button\"\\s+href=\"/\\?year=2026\" aria-current=\"page\".*")))
+                .andExpect(content().string(matchesPattern("(?s).*class=\"button button-secondary\"\\s+href=\"/\\?year=2025\">.*")));
+    }
+
+    @Test
+    void yearParameter_isPassedToTheService() throws Exception {
+        when(videoCatalogService.getCatalogPage(2025)).thenReturn(new CatalogPage(List.of(2026, 2025),
+                new YearVideoGroup(2L, 2025, "Folkemødet 2025", "Allinge", new BigDecimal("249.00"),
+                        List.of(video(21L, "Skole", "Ali Khan", "39.00")))));
+
+        mockMvc.perform(get("/").param("year", "2025"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Folkemødet 2025")))
+                .andExpect(content().string(containsString("Skole")))
+                .andExpect(content().string(not(containsString("Klimadebat"))))
+                .andExpect(content().string(matchesPattern("(?s).*class=\"button\"\\s+href=\"/\\?year=2025\" aria-current=\"page\".*")));
+    }
+
+    @Test
+    void unknownYear_gives404() throws Exception {
+        when(videoCatalogService.getCatalogPage(1999)).thenThrow(new NotFoundException("Der er ingen videoer fra 1999"));
+
+        mockMvc.perform(get("/").param("year", "1999"))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void yearThatIsNotANumber_givesBadRequest() throws Exception {
+        mockMvc.perform(get("/").param("year", "abc"))
+                .andExpect(status().isBadRequest());
     }
 
     @Test
     @WithMockUser
     void catalog_worksForLoggedInUsers() throws Exception {
-        when(videoCatalogService.getVideosGroupedByYear()).thenReturn(twoYears());
+        when(videoCatalogService.getCatalogPage(null)).thenReturn(page2026());
 
         mockMvc.perform(get("/"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("index"));
     }
 
+    // --- "Se video" / "Køb video" and the year pass ---
+
     @Test
     @WithMockUser(username = "kunde@example.com")
     void boughtVideo_showsWatchButton_otherVideosStillBuyable() throws Exception {
-        when(videoCatalogService.getVideosGroupedByYear()).thenReturn(threeVideos());
+        when(videoCatalogService.getCatalogPage(null)).thenReturn(page2026());
         when(purchaseService.getVideoAccess("kunde@example.com"))
                 .thenReturn(new VideoAccess(false, Set.of(11L), Set.of()));
 
@@ -102,22 +139,20 @@ class CatalogControllerTest {
                 .andExpect(content().string(containsString("/videos/11/watch")))
                 .andExpect(content().string(not(containsString("/checkout/video/11"))))
                 .andExpect(content().string(containsString("/checkout/video/12")))
-                .andExpect(content().string(containsString("/checkout/video/21")))
                 .andExpect(content().string(containsString("/checkout/year-pass/1")));
     }
 
     @Test
     @WithMockUser(username = "kunde@example.com")
     void boughtVideo_showsNoPrice_otherVideosStillShowTheirPrice() throws Exception {
-        when(videoCatalogService.getVideosGroupedByYear()).thenReturn(List.of(
+        when(videoCatalogService.getCatalogPage(null)).thenReturn(new CatalogPage(List.of(2026),
                 new YearVideoGroup(1L, 2026, "Folkemødet 2026", "Allinge", new BigDecimal("299.00"), List.of(
-                        new CatalogVideo(11L, "Klimadebat", null, List.of(), 45, new BigDecimal("41.00"), null, true),
-                        new CatalogVideo(12L, "Sundhed", null, List.of(), 45, new BigDecimal("42.00"), null, true)))));
+                        video(11L, "Klimadebat", null, "41.00"),
+                        video(12L, "Sundhed", null, "42.00")))));
         when(purchaseService.getVideoAccess("kunde@example.com"))
                 .thenReturn(new VideoAccess(false, Set.of(11L), Set.of()));
 
         mockMvc.perform(get("/"))
-                .andExpect(status().isOk())
                 .andExpect(content().string(not(containsString("41,00 kr."))))
                 .andExpect(content().string(containsString("42,00 kr.")));
     }
@@ -125,7 +160,7 @@ class CatalogControllerTest {
     @Test
     @WithMockUser(username = "kunde@example.com")
     void yearPass_showsWatchOnAllVideosOfThatYear_andNoYearPassButton() throws Exception {
-        when(videoCatalogService.getVideosGroupedByYear()).thenReturn(threeVideos());
+        when(videoCatalogService.getCatalogPage(null)).thenReturn(page2026());
         when(purchaseService.getVideoAccess("kunde@example.com"))
                 .thenReturn(new VideoAccess(false, Set.of(), Set.of(1L)));
 
@@ -134,16 +169,25 @@ class CatalogControllerTest {
                 .andExpect(content().string(containsString("/videos/11/watch")))
                 .andExpect(content().string(containsString("/videos/12/watch")))
                 .andExpect(content().string(containsString("Du har årspas")))
-                .andExpect(content().string(not(containsString("/checkout/year-pass/1\""))))
-                // 2025 is not covered by the 2026 year pass
-                .andExpect(content().string(containsString("/checkout/video/21")))
-                .andExpect(content().string(containsString("/checkout/year-pass/2")));
+                .andExpect(content().string(not(containsString("/checkout/year-pass/1"))));
+    }
+
+    @Test
+    @WithMockUser(username = "kunde@example.com")
+    void yearPassForAnotherYear_doesNotCoverThisYear() throws Exception {
+        when(videoCatalogService.getCatalogPage(null)).thenReturn(page2026());
+        when(purchaseService.getVideoAccess("kunde@example.com"))
+                .thenReturn(new VideoAccess(false, Set.of(), Set.of(2L))); // year pass for 2025 (event 2)
+
+        mockMvc.perform(get("/"))
+                .andExpect(content().string(containsString("/checkout/video/11")))
+                .andExpect(content().string(containsString("/checkout/year-pass/1")));
     }
 
     @Test
     @WithMockUser(roles = "ADMIN")
     void admin_seesNoBuyButtonsAnywhere() throws Exception {
-        when(videoCatalogService.getVideosGroupedByYear()).thenReturn(twoYears());
+        when(videoCatalogService.getCatalogPage(null)).thenReturn(page2026());
         when(purchaseService.getVideoAccess(any())).thenReturn(VideoAccess.admin());
 
         mockMvc.perform(get("/"))
@@ -156,30 +200,20 @@ class CatalogControllerTest {
     @Test
     @WithMockUser(username = "kunde@example.com")
     void customer_seesMyPurchasesInTheHeader() throws Exception {
-        when(videoCatalogService.getVideosGroupedByYear()).thenReturn(twoYears());
+        when(videoCatalogService.getCatalogPage(null)).thenReturn(page2026());
 
         mockMvc.perform(get("/"))
                 .andExpect(content().string(containsString("/my-purchases")));
     }
 
-    @Test
-    void showsVideosUnderTheirYear_newestYearFirst() throws Exception {
-        when(videoCatalogService.getVideosGroupedByYear()).thenReturn(twoYears());
-
-        mockMvc.perform(get("/"))
-                .andExpect(content().string(stringContainsInOrder(
-                        "Folkemødet 2026", "Klimadebat", "Mette Hansen",
-                        "Folkemødet 2025", "Sundhed for alle", "Ali Khan")))
-                .andExpect(content().string(containsString("299,00 kr.")))
-                .andExpect(content().string(containsString("49,00 kr.")));
-    }
+    // --- Video cards ---
 
     @Test
     void videoCard_showsTitleSpeakersThumbnailAndPrice() throws Exception {
         CatalogVideo klimadebat = new CatalogVideo(1L, "Klimadebat", "Beskrivelse",
                 List.of("Ali Khan", "Mette Hansen"), 55, new BigDecimal("39.50"),
                 "https://cdn.example.com/klima.jpg", true);
-        when(videoCatalogService.getVideosGroupedByYear()).thenReturn(List.of(
+        when(videoCatalogService.getCatalogPage(null)).thenReturn(new CatalogPage(List.of(2026),
                 new YearVideoGroup(1L, 2026, "Folkemødet 2026", "Allinge", new BigDecimal("299.00"),
                         List.of(klimadebat))));
 
@@ -193,7 +227,7 @@ class CatalogControllerTest {
 
     @Test
     void videoCard_withoutThumbnail_showsPlaceholder() throws Exception {
-        when(videoCatalogService.getVideosGroupedByYear()).thenReturn(twoYears());
+        when(videoCatalogService.getCatalogPage(null)).thenReturn(page2026());
 
         mockMvc.perform(get("/"))
                 .andExpect(status().isOk())
@@ -202,7 +236,7 @@ class CatalogControllerTest {
 
     @Test
     void yearWithoutVideos_showsMessage() throws Exception {
-        when(videoCatalogService.getVideosGroupedByYear()).thenReturn(List.of(
+        when(videoCatalogService.getCatalogPage(null)).thenReturn(new CatalogPage(List.of(2026),
                 new YearVideoGroup(1L, 2026, "Folkemødet 2026", "Allinge", new BigDecimal("299.00"), List.of())));
 
         mockMvc.perform(get("/"))
@@ -212,10 +246,11 @@ class CatalogControllerTest {
 
     @Test
     void noEvents_showsMessage() throws Exception {
-        when(videoCatalogService.getVideosGroupedByYear()).thenReturn(List.of());
+        when(videoCatalogService.getCatalogPage(null)).thenReturn(CatalogPage.empty());
 
         mockMvc.perform(get("/"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("Der er ingen videoer endnu.")));
+                .andExpect(content().string(containsString("Der er ingen videoer endnu.")))
+                .andExpect(content().string(not(containsString("Vælg år"))));
     }
 }

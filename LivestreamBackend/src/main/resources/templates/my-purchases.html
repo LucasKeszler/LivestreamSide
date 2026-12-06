@@ -25,7 +25,7 @@
         <ul class="stack" th:unless="${overview.activeYearPasses.isEmpty()}">
             <li th:each="pass : ${overview.activeYearPasses}" class="year-pass-card panel">
                 <div>
-                    <p class="panel-title">✓ <a th:href="@{'/#aar-' + ${pass.year}}"
+                    <p class="panel-title">✓ <a th:href="@{/(year=${pass.year})}"
                                                 th:text="${pass.eventTitle}">Folkemødet 2026</a></p>
                     <p class="panel-text">
                         <span th:text="${pass.location}">Allinge</span>
@@ -62,10 +62,10 @@
                     <td th:text="${#temporals.format(row.purchasedAt, 'dd-MM-yyyy HH:mm')}">01-07-2026 14:30</td>
                     <td th:text="${row.typeLabel}">Video</td>
                     <td>
-                        <!-- A video links to its player, a year pass to that year on the front page -->
+                        <!-- A video links to its player, a year pass to that year on the front page (/?year=…) -->
                         <a th:if="${row.videoId}" th:href="@{/videos/{id}/watch(id=${row.videoId})}"
                            th:text="${row.description}">Videotitel</a>
-                        <a th:if="${row.eventYear}" th:href="@{'/#aar-' + ${row.eventYear}}"
+                        <a th:if="${row.eventYear}" th:href="@{/(year=${row.eventYear})}"
                            th:text="${row.description}">Folkemødet 2026</a>
                     </td>
                     <td class="nowrap" th:text="${#numbers.formatDecimal(row.amount, 1, 'POINT', 2, 'COMMA')} + ' kr.'">49,00 kr.</td>

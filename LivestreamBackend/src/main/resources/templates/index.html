@@ -19,23 +19,28 @@
 
         <h1>Taler og foredrag fra Folkemødet</h1>
         <p class="hero-lead">Se debatter og foredrag fra Folkemødet på Bornholm. Køb en enkelt video eller et årspas til alle videoer fra ét år.</p>
-
-        <!-- Hurtige links til hvert år -->
-        <nav class="year-nav" aria-label="Vælg år" th:unless="${groups.isEmpty()}">
-            <ul>
-                <li th:each="group, stat : ${groups}">
-                    <a th:class="${stat.first} ? 'button' : 'button button-secondary'"
-                       th:href="'#aar-' + ${group.year}" th:text="${group.year}">2026</a>
-                </li>
-            </ul>
-        </nav>
     </section>
 
-    <p class="no-events" th:if="${groups.isEmpty()}">
+    <!--
+        One button per year. The page shows one year at a time (?year=2024), so the dark button
+        is always the year you are looking at. Without ?year the newest year is shown.
+        Placed directly in <main> (not in the hero), so it can stay at the top while scrolling (position: sticky).
+    -->
+    <nav class="year-nav" aria-label="Vælg år" th:unless="${catalog.empty}">
+        <ul>
+            <li th:each="year : ${catalog.years}">
+                <a th:class="${catalog.isSelected(year)} ? 'button' : 'button button-secondary'"
+                   th:href="@{/(year=${year})}" th:text="${year}"
+                   th:attr="aria-current=${catalog.isSelected(year)} ? 'page' : null">2026</a>
+            </li>
+        </ul>
+    </nav>
+
+    <p class="no-events" th:if="${catalog.empty}">
         Der er ingen videoer endnu. Kom snart igen.
     </p>
 
-    <section th:each="group : ${groups}" th:id="'aar-' + ${group.year}" class="year-group">
+    <section th:unless="${catalog.empty}" th:with="group=${catalog.selected}" class="year-group">
         <div class="year-group-header">
             <div>
                 <h2 th:text="${group.eventTitle}">Folkemødet 2026</h2>
