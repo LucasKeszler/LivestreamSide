@@ -5,7 +5,10 @@ import com.example.livestreambackend.dto.VideoPlayback.AccessType;
 import com.example.livestreambackend.exception.NotFoundException;
 import com.example.livestreambackend.model.Purchase;
 import com.example.livestreambackend.model.PurchaseType;
+import com.example.livestreambackend.model.Role;
 import com.example.livestreambackend.model.Video;
+import com.example.livestreambackend.model.Account;
+import com.example.livestreambackend.repository.AccountRepository;
 import com.example.livestreambackend.repository.VideoRepository;
 import com.example.livestreambackend.streaming.VideoProvider;
 import org.springframework.stereotype.Service;
@@ -27,13 +30,16 @@ public class VideoPlaybackServiceImpl implements VideoPlaybackService {
     private final VideoRepository videoRepository;
     private final PurchaseService purchaseService;
     private final VideoProvider videoProvider;
+    private final AccountRepository accountRepository;
 
     public VideoPlaybackServiceImpl(VideoRepository videoRepository,
                                     PurchaseService purchaseService,
-                                    VideoProvider videoProvider) {
+                                    VideoProvider videoProvider,
+                                    AccountRepository accountRepository) {
         this.videoRepository = videoRepository;
         this.purchaseService = purchaseService;
         this.videoProvider = videoProvider;
+        this.accountRepository = accountRepository;
     }
 
     @Override
@@ -56,8 +62,15 @@ public class VideoPlaybackServiceImpl implements VideoPlaybackService {
                 accessType, video.isAvailable(), playbackUrl);
     }
 
-    /** A year pass is shown first if the customer has both, because it covers the whole year. */
+    /** Admin first; a year pass is shown before a single purchase, because it covers the whole year. */
     private AccessType findAccessType(String email, Video video) {
+        boolean admin = accountRepository.findByEmail(Account.normalizeEmail(email))
+                .map(account -> account.getRole() == Role.ADMIN)
+                .orElse(false);
+        if (admin) {
+            return AccessType.ADMIN;
+        }
+
         List<Purchase> paidPurchases = purchaseService.getPurchases(email).stream()
                 .filter(Purchase::isPaid)
                 .toList();

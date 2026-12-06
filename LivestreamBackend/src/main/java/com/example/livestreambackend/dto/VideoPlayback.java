@@ -10,7 +10,9 @@ public class VideoPlayback {
     public enum AccessType {
         NONE,
         SINGLE_VIDEO,
-        YEAR_PASS
+        YEAR_PASS,
+        /** Admins watch all videos for free. */
+        ADMIN
     }
 
     private final Long videoId;

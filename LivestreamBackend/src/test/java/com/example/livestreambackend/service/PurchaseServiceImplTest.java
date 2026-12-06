@@ -243,6 +243,29 @@ class PurchaseServiceImplTest {
         assertThat(purchaseService.hasAccessToVideo(EMAIL, 1L)).isFalse();
     }
 
+    // ---------- admin ----------
+
+    @Test
+    void admin_hasAccessToEveryVideoWithoutBuying() {
+        Account admin = new Account("admin@folkemoedet.dk", "Admin", "hashed", Role.ADMIN);
+        when(accountRepository.findByEmail("admin@folkemoedet.dk")).thenReturn(Optional.of(admin));
+
+        assertThat(purchaseService.hasAccessToVideo("admin@folkemoedet.dk", 1L)).isTrue();
+    }
+
+    @Test
+    void admin_cannotBuyVideoOrYearPass() {
+        Account admin = new Account("admin@folkemoedet.dk", "Admin", "hashed", Role.ADMIN);
+        when(accountRepository.findByEmail("admin@folkemoedet.dk")).thenReturn(Optional.of(admin));
+
+        assertThatThrownBy(() -> purchaseService.buyVideo("admin@folkemoedet.dk", 1L))
+                .isInstanceOf(AlreadyPurchasedException.class);
+        assertThatThrownBy(() -> purchaseService.buyYearPass("admin@folkemoedet.dk", 10L))
+                .isInstanceOf(AlreadyPurchasedException.class);
+        verify(purchaseRepository, never()).save(any());
+        verifyNoInteractions(paymentProvider);
+    }
+
     // ---------- confirmPurchase ----------
 
     @Test

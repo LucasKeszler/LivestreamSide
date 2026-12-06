@@ -45,6 +45,7 @@
             <p class="access-type muted" th:switch="${playback.accessType.name()}">
                 <span th:case="'YEAR_PASS'">Via årspas <span th:text="${playback.year}">2026</span></span>
                 <span th:case="'SINGLE_VIDEO'">Via enkeltkøb</span>
+                <span th:case="'ADMIN'">Som administrator (gratis)</span>
             </p>
             <a class="button button-secondary button-block" th:href="@{/}">Tilbage til videoerne</a>
         </aside>

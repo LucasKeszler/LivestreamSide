@@ -51,8 +51,8 @@ public interface PurchaseService {
     Purchase buyYearPass(String email, Long eventId);
 
     /**
-     * True if the account may watch the video: it has a PAID purchase of the video itself,
-     * or a PAID year pass for the video's event.
+     * True if the account may watch the video: it is an ADMIN (admins watch everything for free),
+     * it has a PAID purchase of the video itself, or a PAID year pass for the video's event.
      *
      * @throws NotFoundException if the account or video does not exist
      */

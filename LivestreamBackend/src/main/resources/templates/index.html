@@ -51,8 +51,9 @@
                     Årspas <span th:text="${group.year}">2026</span>:
                     <strong th:text="${#numbers.formatDecimal(group.yearPassPrice, 1, 'POINT', 2, 'COMMA')} + ' kr.'">299,00 kr.</strong>
                 </p>
-                <!-- Buying requires login. The link goes to "Bekræft køb", where the purchase is started. -->
-                <a sec:authorize="isAuthenticated()" class="button"
+                <!-- Buying requires login. The link goes to "Bekræft køb", where the purchase is started.
+                     Admins watch everything for free, so they never see buy buttons. -->
+                <a sec:authorize="isAuthenticated() and !hasRole('ADMIN')" class="button"
                    th:href="@{/checkout/year-pass/{eventId}(eventId=${group.eventId})}">Køb årspas</a>
                 <a sec:authorize="isAnonymous()" class="button button-secondary" th:href="@{/login}">Log ind for at købe</a>
             </div>
@@ -79,9 +80,12 @@
                     <span th:if="${video.durationMinutes}" th:text="'· ' + ${video.durationMinutes} + ' min.'">· 45 min.</span>
                     <span th:unless="${video.available}">(kommer snart)</span>
                 </p>
-                <!-- Buy link: only for uploaded videos and logged-in users -->
-                <a th:if="${video.available}" sec:authorize="isAuthenticated()" class="button button-secondary"
+                <!-- Buy link: only for uploaded videos and logged-in users (not admins, who watch for free) -->
+                <a th:if="${video.available}" sec:authorize="isAuthenticated() and !hasRole('ADMIN')"
+                   class="button button-secondary"
                    th:href="@{/checkout/video/{videoId}(videoId=${video.id})}">Køb video</a>
+                <a th:if="${video.available}" sec:authorize="hasRole('ADMIN')" class="button button-secondary"
+                   th:href="@{/videos/{videoId}/watch(videoId=${video.id})}">Se video</a>
             </li>
         </ul>
     </section>
