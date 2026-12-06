@@ -13,6 +13,10 @@ import java.util.List;
  * Search page for guests: search in title and speaker, filter on year (user story #5).
  * Uses GET with query parameters, e.g. /search?q=klima&year=2026,
  * so a search can be bookmarked or shared as a link.
+ * <p>
+ * While the user types, search.js asks for {@code /search?q=...&partial} and gets only the result list
+ * back (the "results" fragment of search.html), so the results update without reloading the page.
+ * Without JavaScript the normal form still works.
  */
 @Controller
 public class VideoSearchController {
@@ -35,5 +39,14 @@ public class VideoSearchController {
         model.addAttribute("q", query);
         model.addAttribute("year", year);
         return "search";
+    }
+
+    /** Only the result list, for live search while typing. Same search, same template, no page around it. */
+    @GetMapping(value = "/search", params = "partial")
+    public String searchResults(@RequestParam(name = "q", required = false) String query,
+                                @RequestParam(required = false) Integer year,
+                                Model model) {
+        model.addAttribute("results", videoSearchService.search(query, year));
+        return "search :: results";
     }
 }

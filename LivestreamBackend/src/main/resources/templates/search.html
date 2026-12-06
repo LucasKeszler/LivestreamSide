@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Søg i videoer</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
+    <!-- Live search: updates the results while typing. The form also works without it. -->
+    <script th:src="@{/js/search.js}" defer></script>
 </head>
 <body>
 <header th:replace="~{fragments/header :: header}"></header>
@@ -15,8 +17,9 @@
     <!-- GET, so the search ends up in the URL and can be shared as a link -->
     <form class="search-form" th:action="@{/search}" method="get" role="search">
         <div class="form-field">
-            <label for="q">Søg i titel og taler</label>
-            <input id="q" name="q" type="search" th:value="${q}" placeholder="Søg efter titel eller taler…">
+            <!-- No visible label: the placeholder says what to search for, and aria-label names the field for screen readers -->
+            <input id="q" name="q" type="search" th:value="${q}" placeholder="Søg efter titel eller taler…"
+                   aria-label="Søg i titel og taler" autocomplete="off" aria-controls="search-results" autofocus>
         </div>
 
         <div class="form-field">
@@ -31,6 +34,8 @@
         <button type="submit">Søg</button>
     </form>
 
+    <!-- "results" is also returned alone (/search?partial) and swapped in by search.js while typing -->
+    <div id="search-results" aria-live="polite" th:fragment="results">
     <p class="muted" th:if="${!results.isEmpty()}"
        th:text="${results.size() == 1} ? '1 video fundet' : ${results.size()} + ' videoer fundet'">3 videoer fundet</p>
 
@@ -41,20 +46,28 @@
 
     <ul class="results search-results" th:unless="${results.isEmpty()}">
         <li th:each="video : ${results}">
-            <h2 th:text="${video.title}">Videotitel</h2>
-            <p>
-                <span th:text="${video.eventTitle}">Folkemødet 2026</span>
-                (<span th:text="${video.year}">2026</span>)
-            </p>
-            <p th:unless="${video.speakerNames.isEmpty()}">
-                Talere: <span th:text="${#strings.listJoin(video.speakerNames, ', ')}">Navn, Navn</span>
-            </p>
-            <p>
-                Pris: <span th:text="${#numbers.formatDecimal(video.price, 1, 'POINT', 2, 'COMMA')} + ' kr.'">49,00 kr.</span>
-                <span th:unless="${video.available}">(kommer snart)</span>
-            </p>
+            <!-- The whole box is one link to the video's page -->
+            <a class="search-result" th:href="@{/videos/{id}(id=${video.id})}">
+                <div class="search-result-text">
+                    <h2 th:text="${video.title}">Videotitel</h2>
+                    <p th:text="${video.eventTitle}">Folkemødet 2026</p>
+                    <p th:unless="${video.speakerNames.isEmpty()}">
+                        Talere: <span th:text="${#strings.listJoin(video.speakerNames, ', ')}">Navn, Navn</span>
+                    </p>
+                    <p>
+                        Pris: <span th:text="${#numbers.formatDecimal(video.price, 1, 'POINT', 2, 'COMMA')} + ' kr.'">49,00 kr.</span>
+                        <span th:unless="${video.available}">(kommer snart)</span>
+                    </p>
+                </div>
+                <!-- Same picture as on the front page: thumbnail, otherwise a placeholder -->
+                <img th:if="${video.thumbnailUrl}" th:src="${video.thumbnailUrl}" alt=""
+                     class="thumbnail search-result-thumbnail" width="160" height="90" loading="lazy">
+                <div th:unless="${video.thumbnailUrl}" class="thumbnail thumbnail-placeholder search-result-thumbnail"
+                     aria-hidden="true">▶</div>
+            </a>
         </li>
     </ul>
+    </div>
 </main>
 
 <footer th:replace="~{fragments/footer :: footer}"></footer>

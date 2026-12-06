@@ -78,6 +78,7 @@ public class VideoSearchServiceImpl implements VideoSearchService {
                 video.getEvent().getTitle(),
                 speakerNames,
                 video.getPrice(),
-                video.isAvailable());
+                video.isAvailable(),
+                video.getThumbnailUrl());
     }
 }
