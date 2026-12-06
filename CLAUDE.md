@@ -84,7 +84,7 @@ LivestreamSide/
 | `Account` | `users` | `email` unik og normaliseret med `Account.normalizeEmail()`. Rollen sættes altid i servicen, aldrig fra en formular. |
 | `Event` | `event` | `year` (kolonne `event_year`) og `title` er unikke. `yearPassPrice` er prisen på årspasset. |
 | `Speaker` | `speaker` | Kun `name` er påkrævet. |
-| `Video` | `video` | `@ManyToOne` til `Event`, `@ManyToMany` til `Speaker` via `video_speaker`. `videoReference` er ID'et hos videotjenesten og må være null, indtil filen er uploadet (`isAvailable()`). |
+| `Video` | `video` | `@ManyToOne` til `Event`, `@ManyToMany` til `Speaker` via `video_speaker`. `videoReference` er ID'et hos videotjenesten og må være null, indtil filen er uploadet (`isAvailable()`). `hidden` (#18) skjuler videoen fra katalog, søgning og køb via `hide()`/`show()`. Rettelser sker via `editDetails(...)` og `replaceSpeakers(...)`. |
 | `Purchase` | `purchase` | Enten `video` eller `event` er sat, afhængigt af `type`. Prisen kopieres til `amount` ved køb. Har `status` (`PurchaseStatus`) og `paymentReference` (unik). Oprettes kun via `Purchase.ofVideo(...)` og `Purchase.ofYearPass(...)` og starter altid som `PENDING`. |
 
 **Penge:** altid `BigDecimal` med `precision = 10, scale = 2`. Priser er inkl. moms.
@@ -204,6 +204,18 @@ Gæst/kunde              VideoController            VideoCatalogService
 - `GET/POST /reset-password?token=…` → `resetPassword(token, ny kode)` → `redirect:/login?reset`. Ugyldigt, brugt eller udløbet link giver siden `reset-password-invalid`.
 - `PasswordResetToken` gemmer kun en SHA-256-hash af tokenet, udløber efter `password-reset.validity-minutes` (standard 60) og kan kun bruges én gang (`markAsUsed`). Et nyt link gør ældre ubrugte links ugyldige.
 - Linket bygges med `app.base-url` (standard `http://localhost:8080`). Begge sider står i `permitAll`.
+
+### Admin: redigere og skjule videoer (#18)
+
+| Metode | URL | Controller → service | Resultat |
+|---|---|---|---|
+| GET | `/admin/videos/{id}/edit` | `AdminVideoController` → `VideoService.getEditForm` + `getAdminRow` | View `admin/video-edit` |
+| POST | `/admin/videos/{id}/edit` | → `updateVideo(...)` | `redirect:/admin/videos?updated`, ved fejl siden igen med fejl ved feltet |
+| POST | `/admin/videos/{id}/hide` / `show` | → `setHidden(id, true/false)` | `redirect:/admin/videos?hidden` / `?shown` |
+
+- **Eventet kan ikke ændres** ved redigering (videoen ville flytte til et andet årspas). En ny pris gælder kun nye køb, fordi prisen kopieres til `Purchase.amount`.
+- **Skjult video:** vises ikke i kataloget eller søgningen (`findAllByHiddenFalse`), kan ikke købes (`buyVideo` og checkout-siden giver `NotFoundException`), og detalje-/afspillersiden giver 404 for alle **uden** adgang (`VideoDetails.isVisibleTo`). Kunder med adgang (køb, årspas eller admin) kan stadig se den, fx via "Mine køb".
+- Kolonnen har `@ColumnDefault("false")`, så `ddl-auto=update` og `data.sql` virker uden ændringer på eksisterende databaser.
 
 ### Demodata og logins (`data.sql`)
 - `admin@folkemoedet.dk` / `admin123` (ADMIN) og `kunde@folkemoedet.dk` / `test1234` (USER).

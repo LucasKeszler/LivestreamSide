@@ -1,8 +1,10 @@
 package com.example.livestreambackend.model;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.ColumnDefault;
 
 import java.math.BigDecimal;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
@@ -30,6 +32,15 @@ public class Video {
 
     private String thumbnailUrl;
 
+    /**
+     * Hidden videos are not shown in the catalogue or search and cannot be bought (user story #18),
+     * but customers who already have access can still watch them.
+     * The column default makes Hibernate's ddl-auto=update fill existing rows with false.
+     */
+    @Column(nullable = false)
+    @ColumnDefault("false")
+    private boolean hidden;
+
     @ManyToOne(optional = false)
     @JoinColumn(name = "event_id")
     private Event event;
@@ -56,6 +67,40 @@ public class Video {
 
     public void attachVideo(String videoReference) {
         this.videoReference = videoReference;
+    }
+
+    /**
+     * Corrects the video's details (user story #18). The event cannot be changed here,
+     * because that would move the video to another year pass.
+     * A new price only applies to new purchases; existing purchases keep their copied amount.
+     */
+    public void editDetails(String title, String description, Integer durationMinutes,
+                            BigDecimal price, String thumbnailUrl) {
+        this.title = title;
+        this.description = description;
+        this.durationMinutes = durationMinutes;
+        this.price = price;
+        this.thumbnailUrl = thumbnailUrl;
+    }
+
+    /** Replaces all speakers with the given ones. */
+    public void replaceSpeakers(Collection<Speaker> newSpeakers) {
+        speakers.clear();
+        speakers.addAll(newSpeakers);
+    }
+
+    /** Removes the video from the catalogue and search. Customers with access can still watch it. */
+    public void hide() {
+        this.hidden = true;
+    }
+
+    /** Shows a hidden video in the catalogue and search again. */
+    public void show() {
+        this.hidden = false;
+    }
+
+    public boolean isHidden() {
+        return hidden;
     }
 
     public boolean isAvailable() {

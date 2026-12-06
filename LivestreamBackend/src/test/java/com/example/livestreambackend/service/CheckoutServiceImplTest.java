@@ -56,4 +56,13 @@ class CheckoutServiceImplTest {
         assertThatThrownBy(() -> service.getVideoSummary(9L)).isInstanceOf(NotFoundException.class);
         assertThatThrownBy(() -> service.getYearPassSummary(9L)).isInstanceOf(NotFoundException.class);
     }
+
+    @Test
+    void hiddenVideo_hasNoCheckoutPage() {
+        Video video = new Video("Klimadebat", null, 45, new BigDecimal("49.00"), null, event, "ref");
+        video.hide();
+        when(videoRepository.findById(1L)).thenReturn(Optional.of(video));
+
+        assertThatThrownBy(() -> service.getVideoSummary(1L)).isInstanceOf(NotFoundException.class);
+    }
 }

@@ -16,6 +16,9 @@
     </ul>
 
     <p class="success" th:if="${param.created}">Videoen er tilføjet.</p>
+    <p class="success" th:if="${param.updated}">Videoen er gemt.</p>
+    <p class="success" th:if="${param.hidden}">Videoen er skjult. Den vises ikke længere i kataloget, men kunder med adgang kan stadig se den.</p>
+    <p class="success" th:if="${param.shown}">Videoen vises igen i kataloget.</p>
 
     <div class="admin-layout">
     <section class="admin-form">
@@ -91,15 +94,30 @@
                 <th>Talere</th>
                 <th>Pris</th>
                 <th>Status</th>
+                <th><span class="visually-hidden">Handlinger</span></th>
             </tr>
             </thead>
             <tbody>
-            <tr th:each="video : ${videos}">
+            <tr th:each="video : ${videos}" th:classappend="${video.hidden} ? 'row-hidden'">
                 <td th:text="${video.year}">2026</td>
                 <td th:text="${video.title}">Klimadebat</td>
                 <td th:text="${#strings.listJoin(video.speakerNames, ', ')}">Mette Hansen</td>
                 <td class="nowrap" th:text="${#numbers.formatDecimal(video.price, 1, 'POINT', 2, 'COMMA')} + ' kr.'">49,00 kr.</td>
-                <td th:text="${video.available} ? 'Klar' : 'Mangler videofil'">Mangler videofil</td>
+                <td>
+                    <span th:text="${video.available} ? 'Klar' : 'Mangler videofil'">Mangler videofil</span>
+                    <span th:if="${video.hidden}" class="badge">Skjult</span>
+                </td>
+                <td class="row-actions">
+                    <a class="button button-secondary button-small"
+                       th:href="@{/admin/videos/{id}/edit(id=${video.id})}">Rediger</a>
+                    <!-- POST forms (with CSRF token via th:action), because they change data -->
+                    <form th:unless="${video.hidden}" th:action="@{/admin/videos/{id}/hide(id=${video.id})}" method="post">
+                        <button type="submit" class="button-secondary button-small">Skjul</button>
+                    </form>
+                    <form th:if="${video.hidden}" th:action="@{/admin/videos/{id}/show(id=${video.id})}" method="post">
+                        <button type="submit" class="button-secondary button-small">Vis</button>
+                    </form>
+                </td>
             </tr>
             </tbody>
         </table>

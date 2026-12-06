@@ -1,6 +1,7 @@
 package com.example.livestreambackend.service;
 
 import com.example.livestreambackend.dto.AdminVideoRow;
+import com.example.livestreambackend.dto.VideoForm;
 import com.example.livestreambackend.exception.NotFoundException;
 import com.example.livestreambackend.exception.VideoReferenceAlreadyInUseException;
 import com.example.livestreambackend.model.Video;
@@ -29,6 +30,35 @@ public interface VideoService {
     Video createVideo(Long eventId, String title, String description, Integer durationMinutes,
                       BigDecimal price, String thumbnailUrl, List<String> speakerNames, String videoReference);
 
-    /** All videos for the admin list, newest year first and then by title. */
+    /** All videos for the admin list, newest year first and then by title. Hidden videos are included. */
     List<AdminVideoRow> findAllForAdmin();
+
+    /**
+     * The video's current values as a filled-in form, for the edit page (user story #18).
+     *
+     * @throws NotFoundException if the video does not exist
+     */
+    VideoForm getEditForm(Long videoId);
+
+    /** The title and event of the video being edited, shown above the form. */
+    AdminVideoRow getAdminRow(Long videoId);
+
+    /**
+     * Corrects a video (user story #18). The event cannot be changed; the event id in the form is ignored.
+     * Speakers are replaced by the given names (reused or created as in {@link #createVideo}).
+     *
+     * @throws NotFoundException                   if the video does not exist
+     * @throws VideoReferenceAlreadyInUseException if another video already has the reference
+     * @throws IllegalArgumentException            if no speaker name is given
+     */
+    void updateVideo(Long videoId, String title, String description, Integer durationMinutes,
+                     BigDecimal price, String thumbnailUrl, List<String> speakerNames, String videoReference);
+
+    /**
+     * Hides or shows a video (user story #18). Hidden videos are not shown in the catalogue or search
+     * and cannot be bought, but customers with access can still watch them.
+     *
+     * @throws NotFoundException if the video does not exist
+     */
+    void setHidden(Long videoId, boolean hidden);
 }

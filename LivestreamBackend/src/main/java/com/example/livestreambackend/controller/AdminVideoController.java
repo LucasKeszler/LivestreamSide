@@ -12,11 +12,12 @@ import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 
 /**
- * Admin: see and add videos (user story #17).
+ * Admin: see, add, edit and hide videos (user stories #17 and #18).
  * @PreAuthorize applies to every method in the class, so only ADMIN has access. See MethodSecurityConfig.
  */
 @Controller
@@ -59,6 +60,46 @@ public class AdminVideoController {
         // Show the page again with the errors, the event list and the existing videos.
         addPageData(model);
         return "admin/videos";
+    }
+
+    /** The edit page for one video (user story #18). */
+    @GetMapping("/{videoId}/edit")
+    public String showEditForm(@PathVariable Long videoId, Model model) {
+        model.addAttribute("form", videoService.getEditForm(videoId));
+        model.addAttribute("video", videoService.getAdminRow(videoId));
+        return "admin/video-edit";
+    }
+
+    @PostMapping("/{videoId}/edit")
+    public String updateVideo(@PathVariable Long videoId,
+                              @Valid @ModelAttribute("form") VideoForm form,
+                              BindingResult bindingResult,
+                              Model model) {
+        if (!bindingResult.hasErrors()) {
+            try {
+                videoService.updateVideo(videoId, form.getTitle(), form.getDescription(),
+                        form.getDurationMinutes(), form.getPrice(), form.getThumbnailUrl(),
+                        form.toSpeakerNameList(), form.getVideoReference());
+                return "redirect:/admin/videos?updated";
+            } catch (VideoReferenceAlreadyInUseException e) {
+                bindingResult.rejectValue("videoReference", "duplicate", e.getMessage());
+            }
+        }
+        model.addAttribute("video", videoService.getAdminRow(videoId));
+        return "admin/video-edit";
+    }
+
+    /** Hides the video from the catalogue and search. Customers with access can still watch it. */
+    @PostMapping("/{videoId}/hide")
+    public String hideVideo(@PathVariable Long videoId) {
+        videoService.setHidden(videoId, true);
+        return "redirect:/admin/videos?hidden";
+    }
+
+    @PostMapping("/{videoId}/show")
+    public String showVideo(@PathVariable Long videoId) {
+        videoService.setHidden(videoId, false);
+        return "redirect:/admin/videos?shown";
     }
 
     /** The dropdown with events and the list of existing videos. */

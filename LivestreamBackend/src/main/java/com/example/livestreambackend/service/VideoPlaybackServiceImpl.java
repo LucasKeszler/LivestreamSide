@@ -52,6 +52,12 @@ public class VideoPlaybackServiceImpl implements VideoPlaybackService {
                 ? findAccessType(email, video)
                 : AccessType.NONE;
 
+        // A hidden video (user story #18) only exists for those who can still watch it,
+        // so others do not get a locked player with buy links that lead nowhere.
+        if (video.isHidden() && accessType == AccessType.NONE) {
+            throw new NotFoundException("Video not found: " + videoId);
+        }
+
         // The link is only created after access has been checked, so it never reaches a customer without access.
         String playbackUrl = accessType != AccessType.NONE && video.isAvailable()
                 ? videoProvider.createPlaybackUrl(video.getVideoReference())

@@ -1,6 +1,7 @@
 package com.example.livestreambackend.service;
 
 import com.example.livestreambackend.dto.AdminVideoRow;
+import com.example.livestreambackend.dto.VideoForm;
 import com.example.livestreambackend.exception.NotFoundException;
 import com.example.livestreambackend.exception.VideoReferenceAlreadyInUseException;
 import com.example.livestreambackend.model.Event;
@@ -77,6 +78,75 @@ public class VideoServiceImpl implements VideoService {
                 .toList();
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public VideoForm getEditForm(Long videoId) {
+        Video video = findVideoWithSpeakers(videoId);
+        VideoForm form = new VideoForm();
+        form.setEventId(video.getEvent().getId());
+        form.setTitle(video.getTitle());
+        form.setDescription(video.getDescription());
+        form.setDurationMinutes(video.getDurationMinutes());
+        form.setPrice(video.getPrice());
+        form.setThumbnailUrl(video.getThumbnailUrl());
+        form.setSpeakerNames(String.join(", ", video.getSpeakers().stream().map(Speaker::getName).sorted().toList()));
+        form.setVideoReference(video.getVideoReference());
+        return form;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public AdminVideoRow getAdminRow(Long videoId) {
+        return toRow(findVideoWithSpeakers(videoId));
+    }
+
+    @Override
+    @Transactional
+    public void updateVideo(Long videoId, String title, String description, Integer durationMinutes,
+                            BigDecimal price, String thumbnailUrl, List<String> speakerNames,
+                            String videoReference) {
+        Video video = findVideoWithSpeakers(videoId);
+
+        List<String> names = cleanNames(speakerNames);
+        if (names.isEmpty()) {
+            throw new IllegalArgumentException("Angiv mindst én taler");
+        }
+
+        String reference = blankToNull(videoReference);
+        if (reference != null && videoRepository.existsByVideoReferenceAndIdNot(reference, videoId)) {
+            throw new VideoReferenceAlreadyInUseException("Video-referencen bruges allerede af en anden video");
+        }
+
+        video.editDetails(title.trim(), blankToNull(description), durationMinutes, price, blankToNull(thumbnailUrl));
+        video.replaceSpeakers(names.stream().map(this::findOrCreateSpeaker).toList());
+        video.attachVideo(reference);
+
+        try {
+            // Flush now, so a UNIQUE violation from a simultaneous save is caught here and not after the method.
+            videoRepository.flush();
+        } catch (DataIntegrityViolationException e) {
+            throw new VideoReferenceAlreadyInUseException("Video-referencen bruges allerede af en anden video");
+        }
+    }
+
+    @Override
+    @Transactional
+    public void setHidden(Long videoId, boolean hidden) {
+        Video video = videoRepository.findById(videoId)
+                .orElseThrow(() -> new NotFoundException("Videoen findes ikke"));
+        // Saved automatically at the end of the transaction (dirty checking)
+        if (hidden) {
+            video.hide();
+        } else {
+            video.show();
+        }
+    }
+
+    private Video findVideoWithSpeakers(Long videoId) {
+        return videoRepository.findWithEventAndSpeakersById(videoId)
+                .orElseThrow(() -> new NotFoundException("Videoen findes ikke"));
+    }
+
     /** Trims the names, drops empty ones and keeps each name once (ignoring case), in the order typed. */
     private List<String> cleanNames(List<String> speakerNames) {
         Map<String, String> byLowerCase = new LinkedHashMap<>();
@@ -112,6 +182,7 @@ public class VideoServiceImpl implements VideoService {
                 video.getEvent().getTitle(),
                 speakerNames,
                 video.getPrice(),
-                video.isAvailable());
+                video.isAvailable(),
+                video.isHidden());
     }
 }

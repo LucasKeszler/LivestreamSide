@@ -42,7 +42,7 @@ class VideoControllerTest {
     private VideoDetails details(boolean available) {
         return new VideoDetails(1L, "Klimadebat", "Debat om klima",
                 List.of("Mette Hansen, Journalist, DR"), 45, new BigDecimal("49.00"), available, "Folkemødet 2026",
-                7L, new BigDecimal("299.00"));
+                7L, new BigDecimal("299.00"), false);
     }
 
     @Test
@@ -144,5 +144,31 @@ class VideoControllerTest {
         mockMvc.perform(get("/videos/1/watch"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/login"));
+    }
+
+    // --- Hidden videos (user story #18) ---
+
+    private VideoDetails hiddenDetails() {
+        return new VideoDetails(1L, "Klimadebat", "Debat om klima", List.of(), 45, new BigDecimal("49.00"),
+                true, "Folkemødet 2026", 7L, new BigDecimal("299.00"), true);
+    }
+
+    @Test
+    void hiddenVideo_isNotFoundForGuests() throws Exception {
+        when(videoCatalogService.getVideoDetails(1L)).thenReturn(hiddenDetails());
+
+        mockMvc.perform(get("/videos/1"))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    @WithMockUser(username = "kunde@example.com")
+    void hiddenVideo_isStillShownToCustomersWithAccess() throws Exception {
+        when(videoCatalogService.getVideoDetails(1L)).thenReturn(hiddenDetails());
+        when(purchaseService.hasAccessToVideo("kunde@example.com", 1L)).thenReturn(true);
+
+        mockMvc.perform(get("/videos/1"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("/videos/1/watch")));
     }
 }

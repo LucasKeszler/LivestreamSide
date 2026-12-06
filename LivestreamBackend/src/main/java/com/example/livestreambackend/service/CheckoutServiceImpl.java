@@ -24,6 +24,8 @@ public class CheckoutServiceImpl implements CheckoutService {
     @Transactional(readOnly = true)
     public CheckoutSummary getVideoSummary(Long videoId) {
         Video video = videoRepository.findById(videoId)
+                // Hidden videos (user story #18) are not for sale, so their checkout page does not exist either
+                .filter(found -> !found.isHidden())
                 .orElseThrow(() -> new NotFoundException("Video not found: " + videoId));
         return new CheckoutSummary("Video", video.getTitle(), video.getEvent().getTitle(), video.getPrice());
     }

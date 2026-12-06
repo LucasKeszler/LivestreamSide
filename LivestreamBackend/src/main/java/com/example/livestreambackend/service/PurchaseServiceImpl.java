@@ -53,6 +53,11 @@ public class PurchaseServiceImpl implements PurchaseService {
             throw new AlreadyPurchasedException("You already have access to this video");
         }
 
+        // Hidden videos (user story #18) are no longer for sale, also not via a direct link.
+        if (video.isHidden()) {
+            throw new NotFoundException("Videoen findes ikke");
+        }
+
         // Unfinished purchase (customer clicked "Buy" earlier but did not pay): continue it.
         Optional<Purchase> unfinishedPurchase =
                 purchaseRepository.findByAccountAndVideoAndStatus(account, video, PurchaseStatus.PENDING);

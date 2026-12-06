@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="da" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="'Rediger ' + ${video.title} + ' – Admin'">Rediger video – Admin</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header th:replace="~{fragments/header :: header}"></header>
+<main>
+    <!--
+        Edit one video (user story #18).
+        Model: "form" (VideoForm with the current values) and "video" (AdminVideoRow) – set by AdminVideoController.
+    -->
+    <p class="breadcrumb">
+        <a th:href="@{/admin/videos}">Admin – Videoer</a> /
+        <span th:text="${video.title}">Klimadebat</span>
+    </p>
+
+    <h1>Rediger video</h1>
+    <p class="muted">
+        Event: <strong th:text="${video.eventTitle}">Folkemødet 2026</strong>
+        (kan ikke ændres, fordi videoen så ville flytte til et andet årspas)
+    </p>
+    <p th:if="${video.hidden}" class="notice">
+        Videoen er skjult og vises ikke i kataloget. Kunder med adgang kan stadig se den.
+    </p>
+
+    <!-- th:action adds the CSRF token automatically -->
+    <form class="card admin-edit-form" th:action="@{/admin/videos/{id}/edit(id=${video.id})}" th:object="${form}"
+          method="post" novalidate>
+        <!-- Needed by the form validation; the service ignores it, so the event cannot be changed -->
+        <input type="hidden" th:field="*{eventId}">
+
+        <div class="form-field">
+            <label for="title">Titel</label>
+            <input id="title" type="text" th:field="*{title}" required>
+            <p class="error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></p>
+        </div>
+        <div class="form-field">
+            <label for="speakerNames">Talere (mindst én, adskilt med komma)</label>
+            <input id="speakerNames" type="text" th:field="*{speakerNames}" required>
+            <p class="error" th:if="${#fields.hasErrors('speakerNames')}" th:errors="*{speakerNames}"></p>
+        </div>
+        <div class="form-field">
+            <label for="description">Beskrivelse</label>
+            <textarea id="description" th:field="*{description}" rows="4"></textarea>
+            <p class="error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></p>
+        </div>
+        <div class="form-field">
+            <label for="durationMinutes">Varighed (minutter)</label>
+            <input id="durationMinutes" type="number" th:field="*{durationMinutes}" min="1" max="1440">
+            <p class="error" th:if="${#fields.hasErrors('durationMinutes')}" th:errors="*{durationMinutes}"></p>
+        </div>
+        <div class="form-field">
+            <label for="price">Pris (kr.)</label>
+            <input id="price" type="number" th:field="*{price}" min="0.01" step="0.01" required>
+            <p class="hint">En ny pris gælder kun nye køb. Kunder, der allerede har købt, beholder deres pris.</p>
+            <p class="error" th:if="${#fields.hasErrors('price')}" th:errors="*{price}"></p>
+        </div>
+        <div class="form-field">
+            <label for="thumbnailUrl">Thumbnail (link til billede)</label>
+            <input id="thumbnailUrl" type="url" th:field="*{thumbnailUrl}" placeholder="https://...">
+            <p class="error" th:if="${#fields.hasErrors('thumbnailUrl')}" th:errors="*{thumbnailUrl}"></p>
+        </div>
+        <div class="form-field">
+            <label for="videoReference">Video-reference (ID hos videotjenesten)</label>
+            <input id="videoReference" type="text" th:field="*{videoReference}" placeholder="fx 3f2a9c1e-...">
+            <p class="hint">Tom = videoen vises som "kommer snart" og kan ikke købes eller afspilles.</p>
+            <p class="error" th:if="${#fields.hasErrors('videoReference')}" th:errors="*{videoReference}"></p>
+        </div>
+
+        <div class="button-row">
+            <button type="submit">Gem ændringer</button>
+            <a class="button button-secondary" th:href="@{/admin/videos}">Annullér</a>
+        </div>
+    </form>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>
