@@ -31,7 +31,7 @@
                         </svg>
                     </span>
                     <span class="search-suggestion-text">
-                        <span class="search-suggestion-title" th:text="${speaker.name}">Mette Hansen</span>
+                        <span class="search-suggestion-title"><span th:text="${speaker.name}">Mette Hansen</span><th:block th:if="${speaker.verified}"><span th:replace="~{fragments/verified :: check}"></span></th:block></span>
                         <span class="search-suggestion-meta"
                               th:text="${speaker.videoCount == 1} ? '1 video' : ${speaker.videoCount} + ' videoer'">3 videoer</span>
                     </span>

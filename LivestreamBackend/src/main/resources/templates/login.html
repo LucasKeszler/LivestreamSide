@@ -15,11 +15,15 @@
     <section class="card card-narrow">
         <h1>Log ind</h1>
 
-        <p class="success" th:if="${param.registered}">Din konto er oprettet. Du kan nu logge ind.</p>
         <p class="success" th:if="${param.logout}">Du er nu logget ud.</p>
         <p class="success" th:if="${param.reset}">Din adgangskode er ændret. Du kan nu logge ind.</p>
         <!-- Samme besked uanset om e-mailen findes eller adgangskoden er forkert -->
         <p class="error-box" th:if="${param.error}">Forkert e-mail eller adgangskode.</p>
+        <!-- The account exists, but the e-mail is not verified yet (SecurityConfig.loginFailureHandler) -->
+        <div class="error-box" th:if="${param.unverified}">
+            <p>Du skal bekræfte din e-mail, før du kan logge ind. Klik på linket i den mail, vi har sendt dig.</p>
+            <p><a th:href="@{/verify-email/resend}">Få et nyt link</a></p>
+        </div>
 
         <!-- th:action tilføjer automatisk CSRF-token, som Spring Security kræver -->
         <form th:action="@{/login}" method="post">

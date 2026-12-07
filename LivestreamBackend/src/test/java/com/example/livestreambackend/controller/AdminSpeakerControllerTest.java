@@ -6,6 +6,8 @@ import com.example.livestreambackend.dto.AdminSpeakerRow;
 import com.example.livestreambackend.dto.SpeakerForm;
 import com.example.livestreambackend.exception.NotFoundException;
 import com.example.livestreambackend.exception.SpeakerAlreadyExistsException;
+import com.example.livestreambackend.exception.SpeakerEmailInUseException;
+import com.example.livestreambackend.service.SpeakerAccountService;
 import com.example.livestreambackend.service.SpeakerService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -40,6 +42,9 @@ class AdminSpeakerControllerTest {
 
     @MockitoBean
     private SpeakerService speakerService;
+
+    @MockitoBean
+    private SpeakerAccountService speakerAccountService;
 
     @BeforeEach
     void setUp() {
@@ -157,5 +162,49 @@ class AdminSpeakerControllerTest {
 
         mockMvc.perform(get("/admin/speakers/99/edit").with(admin()))
                 .andExpect(status().isNotFound());
+    }
+
+    // ---------- Speaker e-mail and linked account (user story B) ----------
+
+    @Test
+    void emailUsedByAnotherSpeaker_showsErrorAtTheEmail() throws Exception {
+        doThrow(new SpeakerEmailInUseException("En anden taler har allerede denne e-mail"))
+                .when(speakerService).updateSpeaker(eq(1L), any());
+
+        mockMvc.perform(post("/admin/speakers/1/edit").with(admin()).with(csrf())
+                        .param("name", "Anna Holm").param("email", "jonas@example.com"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("admin/speaker-edit"))
+                .andExpect(model().attributeHasFieldErrors("form", "email"))
+                .andExpect(content().string(containsString("En anden taler har allerede denne e-mail")));
+    }
+
+    @Test
+    void editPage_showsTheLinkedAccount_andAnUnlinkButton() throws Exception {
+        SpeakerForm form = new SpeakerForm();
+        form.setName("Anna Holm");
+        when(speakerService.getEditForm(1L)).thenReturn(form);
+        when(speakerService.getLinkedAccountEmail(1L)).thenReturn("anna@example.com");
+
+        mockMvc.perform(get("/admin/speakers/1/edit").with(admin()))
+                .andExpect(content().string(containsString("anna@example.com")))
+                .andExpect(content().string(containsString("action=\"/admin/speakers/1/unlink\"")));
+    }
+
+    @Test
+    void unlink_removesTheLink_andReturnsToTheEditPage() throws Exception {
+        mockMvc.perform(post("/admin/speakers/1/unlink").with(admin()).with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/admin/speakers/1/edit?unlinked"));
+
+        verify(speakerAccountService).unlinkSpeaker(1L);
+    }
+
+    @Test
+    void unlink_isOnlyForAdmin() throws Exception {
+        mockMvc.perform(post("/admin/speakers/1/unlink").with(user("kunde@example.com").roles("USER")).with(csrf()))
+                .andExpect(status().isForbidden());
+
+        verifyNoInteractions(speakerAccountService);
     }
 }

@@ -200,6 +200,7 @@ img {
 
 /* The round icon with the first letter of the name; no default triangle marker */
 .profile-button {
+    position: relative; /* for the red notification dot */
     display: block;
     list-style: none;
     border-radius: 50%;
@@ -2380,4 +2381,398 @@ tfoot th {
     margin: 2px 0 0;
     font-size: 15px;
     font-weight: 700;
+}
+
+/* ---------- Speaker accounts: "Min konto", "Mine foredrag" and "Gør krav på profilen" ---------- */
+.badge-linked {
+    background: var(--color-success-bg);
+    color: var(--color-success);
+}
+
+.badge-warning {
+    background: #FDF1DC;
+    color: #8A5A00;
+}
+
+/* "Er det dig?" under the speaker card on the profile page */
+.claim-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-top: 16px;
+    padding: 16px 20px;
+    border: 1px solid var(--color-border-light);
+    border-radius: 12px;
+    background: var(--color-surface);
+}
+
+.claim-box p {
+    margin: 0;
+}
+
+.account-card,
+.linked-account {
+    max-width: 720px;
+    margin-bottom: 24px;
+}
+
+.account-facts {
+    display: grid;
+    gap: 14px;
+    margin: 0 0 16px;
+}
+
+.account-facts dt {
+    color: var(--color-text-muted);
+    font-size: 13px;
+}
+
+.account-facts dd {
+    margin: 2px 0 0;
+    font-weight: 600;
+}
+
+.stat-value-text {
+    font-size: 22px;
+}
+
+/* A box with more than one paragraph, e.g. "Bekræft din e-mail" on the login page */
+.error-box p {
+    margin: 0;
+}
+
+.error-box p + p {
+    margin-top: 6px;
+}
+
+/* ---------- Notifications: red dot on the profile icon and in the menu, and the "Notifikationer" page ---------- */
+.notification-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: #D93025;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+/* In the top right corner of the round profile icon, with a white ring so it stands out */
+.profile-badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    box-shadow: 0 0 0 2px #fff;
+}
+
+.auth-links .profile-dropdown-links a.profile-link-with-badge {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.notification-list {
+    display: grid;
+    gap: 10px;
+    max-width: 760px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.notification-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px 20px;
+    border: 1px solid var(--color-border-light);
+    border-radius: 12px;
+    background: var(--color-surface);
+}
+
+.notification-unread {
+    border-color: #BFD8E3; /* light version of the logo colour: "new", not "error" */
+    background: #F1F7FA;
+}
+
+.notification-dot {
+    flex: none;
+    width: 10px;
+    height: 10px;
+    margin-top: 6px;
+    border-radius: 50%;
+    background: #1F5F7A; /* the logo colour */
+}
+
+.notification-content p {
+    margin: 0;
+}
+
+.notification-content .notification-message {
+    margin-top: 4px;
+}
+
+.notification-content .notification-meta {
+    margin-top: 8px;
+    color: var(--color-text-muted);
+    font-size: 13px;
+}
+
+/* The red dot after "Anmodninger" on the admin tabs */
+.tab-badge {
+    min-width: 18px;
+    height: 18px;
+    margin-left: 4px;
+    padding: 0 5px;
+    font-size: 11px;
+    vertical-align: 1px;
+}
+
+/* Blue check mark for a verified speaker (fragments/verified :: check). Scales with the font size of the name. */
+.verified-check {
+    display: inline-block;
+    width: 0.95em;
+    height: 0.95em;
+    margin-left: 0.3em;
+    color: #1D9BF0;
+    vertical-align: -0.1em;
+    line-height: 0;
+}
+
+.verified-check svg {
+    width: 100%;
+    height: 100%;
+}
+
+.speaker-card-info h1 .verified-check {
+    width: 0.7em;
+    height: 0.7em;
+    vertical-align: 0;
+}
+
+.badge-verified {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: 6px;
+    background: #E8F4FD;
+    color: #0B5394;
+}
+
+.badge-verified .verified-check {
+    margin-left: 0;
+}
+
+/* Comments under a video (video-playback.html), like on YouTube */
+.comments {
+    margin-top: 32px;
+    max-width: 960px;
+}
+
+.comments h2 {
+    margin: 0 0 16px;
+    font-size: 20px;
+}
+
+.comment-form,
+.comment {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+}
+
+.comment-form {
+    margin-bottom: 28px;
+}
+
+.comment-avatar {
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    font-size: 16px;
+}
+
+.comment-form-body,
+.comment-body {
+    flex: 1;
+    min-width: 0;
+}
+
+.comment-form textarea {
+    width: 100%;
+    min-height: 0;
+    resize: vertical;
+}
+
+.comment-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 8px;
+}
+
+.comment-list {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.comment-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 4px;
+    font-size: 14px;
+}
+
+.comment-author {
+    color: var(--color-text-strong);
+}
+
+.comment-speaker-badge {
+    margin-left: 0;
+    background: #E8F4FD;
+    color: #0B5394;
+}
+
+.comment-time {
+    font-size: 13px;
+}
+
+.comment-text {
+    margin: 0;
+    white-space: pre-line; /* keep the line breaks the user wrote */
+    overflow-wrap: anywhere;
+}
+
+/* The row under a comment: like, "Svar", "Rapportér" and "Slet" */
+.comment-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 4px 6px;
+    margin-top: 6px;
+}
+
+.comment-actions form {
+    margin: 0;
+}
+
+.comment-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 32px;
+    padding: 4px 10px;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: var(--color-text-strong);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+}
+
+.comment-action::-webkit-details-marker {
+    display: none;
+}
+
+.comment-action:hover,
+.comment-action:focus-visible,
+details[open] > .comment-action {
+    background: var(--color-surface-alt);
+}
+
+.comment-like.is-liked {
+    color: #1F5F7A; /* the logo colour */
+}
+
+.comment-delete:hover,
+.comment-delete:focus-visible {
+    color: #D93025;
+}
+
+.comment-reported {
+    align-self: center;
+    padding: 0 10px;
+    font-size: 13px;
+}
+
+/* "Svar" and "Rapportér" open below the row and take the full width */
+.comment-reply[open],
+.comment-report[open] {
+    flex-basis: 100%;
+}
+
+.comment-reply-form,
+.comment-report-form {
+    margin-top: 8px;
+}
+
+.comment-reply-form textarea {
+    width: 100%;
+    resize: vertical;
+}
+
+.comment-report-form {
+    max-width: 420px;
+    padding: 14px 16px;
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    background: #fff;
+}
+
+.comment-report-form fieldset {
+    margin: 0 0 12px;
+    padding: 0;
+    border: 0;
+}
+
+.comment-report-form legend {
+    margin-bottom: 8px;
+    font-weight: 600;
+}
+
+.comment-report-form label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 3px 0;
+    font-weight: 400;
+}
+
+/* Replies are indented under the comment, like on YouTube */
+.comment-replies {
+    margin-top: 16px;
+    gap: 16px;
+}
+
+.comment-replies .comment-avatar {
+    width: 32px;
+    height: 32px;
+    font-size: 14px;
+}
+
+/* Admin: reported comments */
+.report-comment-text {
+    max-width: 420px;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.report-reasons {
+    margin: 4px 0;
+    padding-left: 18px;
 }

@@ -27,6 +27,14 @@ public class Speaker {
      */
     private String photoUrl;
 
+    /**
+     * The speaker's own e-mail, filled in by the admin (e.g. from the consent form at Folkemødet).
+     * Never shown publicly. When an account with this e-mail is verified, it is linked to the profile ("Mine foredrag").
+     * Unique, so two profiles cannot claim the same person. Stored like Account e-mails (trimmed, lower case).
+     */
+    @Column(unique = true)
+    private String email;
+
     protected Speaker() {
     }
 
@@ -82,6 +90,17 @@ public class Speaker {
 
     public String getPhotoUrl() {
         return photoUrl;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    /**
+     * Sets or removes (null or blank) the speaker's e-mail. Normalised like {@link Account#normalizeEmail(String)}.
+     */
+    public void changeEmail(String email) {
+        this.email = email == null || email.isBlank() ? null : Account.normalizeEmail(email);
     }
 
     /**

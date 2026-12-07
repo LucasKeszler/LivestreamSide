@@ -11,6 +11,10 @@ public class SpeakerProfile {
     private final Long id;
     private final String name;
     /**
+     * True if the speaker's own account is linked to the profile: shown as a blue check mark.
+     */
+    private final boolean verified;
+    /**
      * Title and organisation, e.g. "Klimaforsker, Københavns Universitet"; "" if the speaker has neither.
      */
     private final String role;
@@ -25,13 +29,14 @@ public class SpeakerProfile {
     private final List<SpeakerYear> years;
 
     public SpeakerProfile(Long id, String name, String role, String bio, String photoUrl,
-                          List<SpeakerYear> years) {
+                          List<SpeakerYear> years, boolean verified) {
         this.id = id;
         this.name = name;
         this.role = role == null ? "" : role;
         this.bio = bio;
         this.photoUrl = photoUrl;
         this.years = List.copyOf(years);
+        this.verified = verified;
     }
 
     public Long getId() {
@@ -77,5 +82,9 @@ public class SpeakerProfile {
      */
     public Integer getLatestYear() {
         return years.isEmpty() ? null : years.getFirst().getYear();
+    }
+
+    public boolean isVerified() {
+        return verified;
     }
 }

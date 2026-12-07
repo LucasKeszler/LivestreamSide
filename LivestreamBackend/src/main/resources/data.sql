@@ -5,6 +5,7 @@
 -- Logins:
 --   admin@folkemoedet.dk / admin123   (ADMIN)
 --   kunde@folkemoedet.dk / test1234   (USER)
+--   anna@folkemoedet.dk  / test1234   (USER, linked to the speaker profile "Anna Holm" – sees "Mine foredrag")
 --
 -- video_reference is the id the video has at the hosting service. Until a real service
 -- (Bunny/Mux) is chosen, FakeVideoProvider turns it into a signed link to our own test player
@@ -82,3 +83,21 @@ IGNORE INTO video_speaker (video_id, speaker_id) VALUES
 (7, 4),
 (8, 3),
 (9, 2), (9, 4);
+
+-- ---------- Speaker accounts (user stories A–C, doc/user-stories/mine-foredrag.md) ----------
+-- The demo logins count as verified, so they work as before. UPDATE (not INSERT IGNORE), so existing databases get it too.
+UPDATE users
+SET email_verified_at = NOW()
+WHERE email IN ('admin@folkemoedet.dk', 'kunde@folkemoedet.dk')
+  AND email_verified_at IS NULL;
+
+-- Anna Holm has an e-mail on her profile and a verified account with it, so the account is linked to her profile.
+UPDATE speaker
+SET email = 'anna@folkemoedet.dk'
+WHERE id = 1
+  AND email IS NULL;
+
+-- No id: the unique e-mail stops a second insert. Same password as the test customer (test1234).
+INSERT
+IGNORE INTO users (email, name, password_hash, role, created_at, email_verified_at, speaker_id) VALUES
+('anna@folkemoedet.dk', 'Anna Holm', '$2a$10$TNpt/wdFFuV.aMTN/aEnXuxXnGOl6zugVOx4gc./ohKwmpFfeAD8W', 'USER', NOW(), NOW(), 1);

@@ -18,13 +18,15 @@ class AccountServiceImplTest {
 
     private AccountRepository accountRepository;
     private PasswordEncoder passwordEncoder;
+    private EmailVerificationService emailVerificationService;
     private AccountService accountService;
 
     @BeforeEach
     void setUp() {
         accountRepository = mock(AccountRepository.class);
         passwordEncoder = mock(PasswordEncoder.class);
-        accountService = new AccountServiceImpl(accountRepository, passwordEncoder);
+        emailVerificationService = mock(EmailVerificationService.class);
+        accountService = new AccountServiceImpl(accountRepository, passwordEncoder, emailVerificationService);
 
         when(passwordEncoder.encode(any())).thenReturn("hashed");
         when(accountRepository.saveAndFlush(any(Account.class))).thenAnswer(inv -> inv.getArgument(0));

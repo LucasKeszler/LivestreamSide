@@ -14,6 +14,8 @@
     <ul class="admin-tabs">
         <li><a th:href="@{/admin/videos}">Videoer</a></li>
         <li><a th:href="@{/admin/speakers}">Talere</a></li>
+        <li><a th:href="@{/admin/speaker-claims}">Anmodninger <span class="notification-badge tab-badge" th:if="${pendingClaimCount > 0}" th:text="${pendingClaimCount > 9} ? '9+' : ${pendingClaimCount}">1</span><span class="visually-hidden" th:if="${pendingClaimCount > 0}"> venter</span></a></li>
+        <li><a th:href="@{/admin/comment-reports}">Rapporteringer <span class="notification-badge tab-badge" th:if="${reportedCommentCount > 0}" th:text="${reportedCommentCount > 9} ? '9+' : ${reportedCommentCount}">1</span><span class="visually-hidden" th:if="${reportedCommentCount > 0}"> venter</span></a></li>
         <li><a th:href="@{/admin/events}" aria-current="page">Events</a></li>
         <li><a th:href="@{/admin/sales}">Salg</a></li>
     </ul>

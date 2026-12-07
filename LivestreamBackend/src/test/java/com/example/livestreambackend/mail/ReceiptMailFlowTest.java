@@ -4,6 +4,7 @@ import com.example.livestreambackend.model.*;
 import com.example.livestreambackend.repository.AccountRepository;
 import com.example.livestreambackend.repository.EventRepository;
 import com.example.livestreambackend.repository.VideoRepository;
+import com.example.livestreambackend.repository.NotificationRepository;
 import com.example.livestreambackend.service.PurchaseService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,8 +16,8 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * The whole chain on H2 with real transactions: paying a purchase sends the receipt
- * after the payment is saved, and cancelling sends nothing.
+ * The whole chain on H2 with real transactions: paying a purchase sends the receipt and gives a
+ * "Tak for dit køb" notification after the payment is saved, and cancelling gives neither.
  */
 @SpringBootTest
 class ReceiptMailFlowTest {
@@ -31,6 +32,8 @@ class ReceiptMailFlowTest {
     private EventRepository eventRepository;
     @Autowired
     private VideoRepository videoRepository;
+    @Autowired
+    private NotificationRepository notificationRepository;
 
     private Video saveVideo(int year) {
         Event event = eventRepository.save(
@@ -57,6 +60,22 @@ class ReceiptMailFlowTest {
     }
 
     @Test
+    void payingGivesANotification_savedAfterThePayment() {
+        String email = "notify-paid@example.com";
+        accountRepository.save(new Account(email, "Mads", "hashed", Role.USER));
+        Video video = saveVideo(2033);
+
+        Purchase purchase = purchaseService.buyVideo(email, video.getId());
+        purchaseService.confirmPurchase(purchase.getPaymentReference());
+
+        List<Notification> notifications = notificationRepository.findByAccountEmailOrderByCreatedAtDescIdDesc(email);
+        assertThat(notifications).hasSize(1);
+        assertThat(notifications.getFirst().getTitle()).isEqualTo("Tak for dit køb");
+        assertThat(notifications.getFirst().getLink()).isEqualTo("/videos/" + video.getId() + "/watch");
+        assertThat(notificationRepository.countByAccountEmailAndReadAtIsNull(email)).isEqualTo(1);
+    }
+
+    @Test
     void cancellingSendsNoReceipt() {
         String email = "receipt-cancelled@example.com";
         accountRepository.save(new Account(email, "Mads", "hashed", Role.USER));
@@ -66,5 +85,6 @@ class ReceiptMailFlowTest {
         purchaseService.cancelPurchase(purchase.getPaymentReference());
 
         assertThat(fakeEmailSender.findSentTo(email)).isEmpty();
+        assertThat(notificationRepository.countByAccountEmailAndReadAtIsNull(email)).isZero();
     }
 }

@@ -17,7 +17,11 @@
         fx kvitteringer for dine køb. Mailene forsvinder, når serveren genstartes.
     </p>
 
-    <p class="muted" th:if="${emails.isEmpty()}">
+    <!-- Guest: only the mails to the e-mail they registered with in this browser (TestMailboxController) -->
+    <p class="muted" th:if="${email == null}">
+        Log ind for at se dine mails. Har du lige oprettet en konto i denne browser, ser du bekræftelsesmailen her.
+    </p>
+    <p class="muted" th:if="${email != null and emails.isEmpty()}">
         Du har ingen mails endnu. Når du har betalt for et køb, kommer kvitteringen her.
     </p>
 

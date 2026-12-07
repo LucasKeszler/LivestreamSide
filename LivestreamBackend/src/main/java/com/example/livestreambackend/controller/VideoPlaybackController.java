@@ -1,6 +1,8 @@
 package com.example.livestreambackend.controller;
 
+import com.example.livestreambackend.dto.CommentForm;
 import com.example.livestreambackend.exception.NotFoundException;
+import com.example.livestreambackend.service.CommentService;
 import com.example.livestreambackend.service.VideoPlaybackService;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
@@ -23,14 +25,19 @@ import java.security.Principal;
 public class VideoPlaybackController {
 
     private final VideoPlaybackService videoPlaybackService;
+    private final CommentService commentService;
 
-    public VideoPlaybackController(VideoPlaybackService videoPlaybackService) {
+    public VideoPlaybackController(VideoPlaybackService videoPlaybackService, CommentService commentService) {
         this.videoPlaybackService = videoPlaybackService;
+        this.commentService = commentService;
     }
 
     @GetMapping("/videos/{videoId}/watch")
     public String watch(@PathVariable Long videoId, Principal principal, Model model) {
         model.addAttribute("playback", videoPlaybackService.getPlayback(principal.getName(), videoId));
+        // Comments under the video, like on YouTube (only for users with access)
+        model.addAttribute("comments", commentService.getComments(principal.getName(), videoId));
+        model.addAttribute("commentForm", new CommentForm());
         return "video-playback";
     }
 

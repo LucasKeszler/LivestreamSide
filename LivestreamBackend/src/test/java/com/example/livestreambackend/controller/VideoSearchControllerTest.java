@@ -252,8 +252,8 @@ class VideoSearchControllerTest {
     @Test
     void suggestions_showMatchingSpeakers_withPicture_orDefaultPicture() throws Exception {
         when(videoSearchService.searchSpeakers("an")).thenReturn(List.of(
-                new SpeakerSuggestion(1L, "Anna Holm", "https://cdn.example/anna.jpg", 1),
-                new SpeakerSuggestion(2L, "Jonas Berg", null, 3)));
+                new SpeakerSuggestion(1L, "Anna Holm", "https://cdn.example/anna.jpg", 1, false),
+                new SpeakerSuggestion(2L, "Jonas Berg", null, 3, false)));
 
         mockMvc.perform(get("/search").param("suggest", "").param("q", "an"))
                 .andExpect(content().string(containsString("Talere")))

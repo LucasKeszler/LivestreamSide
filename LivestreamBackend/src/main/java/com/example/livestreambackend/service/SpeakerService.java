@@ -46,4 +46,11 @@ public interface SpeakerService {
      * @throws SpeakerAlreadyExistsException if another speaker has the new name (ignoring case)
      */
     void updateSpeaker(Long speakerId, SpeakerForm form);
+
+    /**
+     * The e-mail of the account linked to the speaker profile (the speaker's own account), or null.
+     *
+     * @throws NotFoundException if the speaker does not exist
+     */
+    String getLinkedAccountEmail(Long speakerId);
 }

@@ -12,21 +12,13 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-import java.security.SecureRandom;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.LocalDateTime;
-import java.util.Base64;
-import java.util.HexFormat;
 import java.util.Optional;
 
 @Service
 public class PasswordResetServiceImpl implements PasswordResetService {
-
-    private static final SecureRandom RANDOM = new SecureRandom();
 
     private final AccountRepository accountRepository;
     private final PasswordResetTokenRepository tokenRepository;
@@ -124,21 +116,11 @@ public class PasswordResetServiceImpl implements PasswordResetService {
                 """.formatted(account.getName(), baseUrl, token, validity.toMinutes());
     }
 
-    /**
-     * 32 random bytes, URL-safe, so the token can be put directly in the link.
-     */
     private static String newToken() {
-        byte[] bytes = new byte[32];
-        RANDOM.nextBytes(bytes);
-        return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
+        return OneTimeTokens.newToken();
     }
 
     static String hash(String token) {
-        try {
-            byte[] digest = MessageDigest.getInstance("SHA-256").digest(token.getBytes(StandardCharsets.UTF_8));
-            return HexFormat.of().formatHex(digest);
-        } catch (NoSuchAlgorithmException e) {
-            throw new IllegalStateException("SHA-256 is not available", e);
-        }
+        return OneTimeTokens.hash(token);
     }
 }

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="da" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mine foredrag – DemokratipiloterneTV</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="icon" type="image/svg+xml" th:href="@{/images/logo.svg}">
+</head>
+<body>
+<header th:replace="~{fragments/header :: header}"></header>
+
+<main class="main-wide">
+    <!--
+        "Mine foredrag" (MyTalksController). Model: "talks" (MyTalks).
+        A linked speaker sees their own videos and watches them for free (VideoAccess.ownVideoIds).
+    -->
+    <h1>Mine foredrag</h1>
+
+    <th:block th:unless="${talks.linked}">
+        <section class="card account-card">
+            <p>Din konto er ikke koblet til en talerprofil.</p>
+            <th:block th:unless="${talks.emailVerified}">
+                <p>Bekræft først din e-mail med linket, vi har sendt dig. Har vi din e-mail på din talerprofil, kobles
+                    kontoen så automatisk.</p>
+                <p><a class="button" th:href="@{/account}">Gå til Min konto</a></p>
+            </th:block>
+            <th:block th:if="${talks.emailVerified}">
+                <p>Er du taler på Folkemødet? Find din profil, og tryk på "Gør krav på profilen". Admin godkender
+                    anmodningen, og så vises dine foredrag her.</p>
+                <p><a class="button" th:href="@{/speakers}">Find din profil</a></p>
+            </th:block>
+        </section>
+    </th:block>
+
+    <th:block th:if="${talks.linked}">
+        <p class="muted">
+            Du er koblet til talerprofilen
+            <a th:href="@{/speakers/{id}(id=${talks.speakerId})}" th:text="${talks.speakerName}">Anna Holm</a><span
+                th:unless="${talks.role == null or talks.role.isEmpty()}" th:text="' – ' + ${talks.role}"></span>.
+            Du kan se dine egne foredrag gratis. Din profil har et blåt flueben
+            <span th:replace="~{fragments/verified :: check}"></span>, så andre kan se, at det er dig.
+        </p>
+
+        <ul class="stat-tiles">
+            <li class="stat-tile">
+                <span class="stat-value" th:text="${talks.videos.size()}">3</span>
+                <span class="stat-label" >foredrag</span>
+            </li>
+            <li class="stat-tile">
+                <span class="stat-value stat-value-text" th:text="${talks.totalViewsLabel}">1,2 t. visninger</span>
+                <span class="stat-label">i alt</span>
+            </li>
+        </ul>
+
+        <p class="empty-state" th:if="${talks.videos.isEmpty()}">Der er ingen videoer med dig endnu.</p>
+
+        <ul class="videos" th:unless="${talks.videos.isEmpty()}">
+            <li th:each="video : ${talks.videos}" class="video-card"
+                th:with="link=${video.available}
+                             ? @{/videos/{videoId}/watch(videoId=${video.id})}
+                             : @{/videos/{videoId}(videoId=${video.id})}">
+                <a th:href="${link}" class="thumbnail-link" th:aria-label="${video.title}">
+                    <img th:if="${video.thumbnailUrl}" th:src="${video.thumbnailUrl}" th:alt="${video.title}"
+                         class="thumbnail" width="320" height="180" loading="lazy">
+                    <div th:unless="${video.thumbnailUrl}" class="thumbnail thumbnail-placeholder"
+                         role="img" th:aria-label="'Intet billede til ' + ${video.title}">▶
+                    </div>
+                    <span th:if="${video.durationLabel}" class="duration-badge"><span aria-hidden="true"
+                            th:text="${video.durationLabel}">45:00</span><span class="visually-hidden"
+                            th:text="${video.durationMinutes} + ' min.'">45 min.</span></span>
+                </a>
+                <h3><span th:text="${video.title}">Videotitel</span> <span th:unless="${video.available}" class="coming-soon">(kommer snart)</span></h3>
+                <p th:replace="~{fragments/video-stats :: stats(${video})}">Talere: Navn • 12 visninger • for 1 år siden</p>
+            </li>
+        </ul>
+    </th:block>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>

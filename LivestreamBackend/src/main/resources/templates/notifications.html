@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="da" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Notifikationer – DemokratipiloterneTV</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="icon" type="image/svg+xml" th:href="@{/images/logo.svg}">
+</head>
+<body>
+<header th:replace="~{fragments/header :: header}"></header>
+
+<main>
+    <!--
+        "Notifikationer" (NotificationController). Model: "notifications" (List<NotificationRow>), newest first.
+        New ones (unread before the page was opened) are highlighted with a dot.
+    -->
+    <h1>Notifikationer</h1>
+
+    <p class="empty-state" th:if="${notifications.isEmpty()}">Du har ingen notifikationer endnu.</p>
+
+    <ul class="notification-list" th:unless="${notifications.isEmpty()}">
+        <li th:each="n : ${notifications}" class="notification-item" th:classappend="${n.unread} ? 'notification-unread'">
+            <span class="notification-dot" th:if="${n.unread}" aria-hidden="true"></span>
+            <div class="notification-content">
+                <p class="notification-title">
+                    <strong th:text="${n.title}">Din talerprofil er godkendt</strong>
+                    <span class="visually-hidden" th:if="${n.unread}">(ny)</span>
+                </p>
+                <p class="notification-message" th:text="${n.message}">Admin har godkendt, at du er Mette Lund.</p>
+                <p class="notification-meta">
+                    <time th:datetime="${n.createdAt}" th:text="${n.timeAgoLabel}">for 5 minutter siden</time>
+                    <th:block th:if="${n.link}"> · <a th:href="@{${n.link}}">Gå til siden</a></th:block>
+                </p>
+            </div>
+        </li>
+    </ul>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>

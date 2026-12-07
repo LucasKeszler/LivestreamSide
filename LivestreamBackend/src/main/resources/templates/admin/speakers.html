@@ -19,6 +19,8 @@
     <ul class="admin-tabs">
         <li><a th:href="@{/admin/videos}">Videoer</a></li>
         <li><a th:href="@{/admin/speakers}" aria-current="page">Talere</a></li>
+        <li><a th:href="@{/admin/speaker-claims}">Anmodninger <span class="notification-badge tab-badge" th:if="${pendingClaimCount > 0}" th:text="${pendingClaimCount > 9} ? '9+' : ${pendingClaimCount}">1</span><span class="visually-hidden" th:if="${pendingClaimCount > 0}"> venter</span></a></li>
+        <li><a th:href="@{/admin/comment-reports}">Rapporteringer <span class="notification-badge tab-badge" th:if="${reportedCommentCount > 0}" th:text="${reportedCommentCount > 9} ? '9+' : ${reportedCommentCount}">1</span><span class="visually-hidden" th:if="${reportedCommentCount > 0}"> venter</span></a></li>
         <li><a th:href="@{/admin/events}">Events</a></li>
         <li><a th:href="@{/admin/sales}">Salg</a></li>
     </ul>
@@ -47,6 +49,7 @@
                         <th>Navn</th>
                         <th>Titel</th>
                         <th>Videoer</th>
+                        <th>Konto</th>
                         <th><span class="visually-hidden">Handlinger</span></th>
                     </tr>
                     </thead>
@@ -56,6 +59,12 @@
                         </td>
                         <td th:text="${speaker.role.isEmpty()} ? '–' : ${speaker.role}">Klimaforsker</td>
                         <td th:text="${speaker.videoCount}">2</td>
+                        <td>
+                            <span class="badge badge-linked" th:if="${speaker.linked}"
+                                  th:title="${speaker.linkedAccountEmail}">Koblet</span>
+                            <span class="muted" th:if="${!speaker.linked and speaker.hasEmail}">Venter på konto</span>
+                            <span class="muted" th:if="${!speaker.linked and !speaker.hasEmail}">–</span>
+                        </td>
                         <td class="row-actions">
                             <a class="button button-secondary button-small"
                                th:href="@{/admin/speakers/{id}/edit(id=${speaker.id})}">Rediger</a>

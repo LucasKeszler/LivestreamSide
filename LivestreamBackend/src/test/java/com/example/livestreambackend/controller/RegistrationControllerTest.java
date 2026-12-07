@@ -37,14 +37,16 @@ class RegistrationControllerTest {
     }
 
     @Test
-    void postValidForm_registersAndRedirectsToLogin() throws Exception {
+    void postValidForm_registers_andShowsTjekDinIndbakke() throws Exception {
         mockMvc.perform(post("/register").with(csrf())
                         .param("name", "Mads")
                         .param("email", "mads@example.com")
                         .param("password", "hemmelig123")
                         .param("confirmPassword", "hemmelig123"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/login?registered"));
+                .andExpect(redirectedUrl("/register/check-email"))
+                // The e-mail goes in a flash attribute, not in the URL
+                .andExpect(flash().attribute("email", "mads@example.com"));
 
         verify(accountService).register("Mads", "mads@example.com", "hemmelig123");
     }
@@ -87,5 +89,15 @@ class RegistrationControllerTest {
                 .andExpect(status().isForbidden());
 
         verifyNoInteractions(accountService);
+    }
+
+    @Test
+    void checkEmailPage_isPublic_andShowsTheEmailWithAResendButton() throws Exception {
+        mockMvc.perform(get("/register/check-email").flashAttr("email", "mads@example.com"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("check-email"))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Tjek din indbakke")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("mads@example.com")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("action=\"/verify-email/resend\"")));
     }
 }

@@ -247,7 +247,55 @@ class PurchaseServiceImplTest {
         assertThat(purchaseService.hasAccessToVideo(EMAIL, 1L)).isFalse();
     }
 
-    // ---------- admin ----------
+    // ---------- speaker's own videos ("Mine foredrag") ----------
+
+    private Speaker linkAccountToSpeakerOfTheVideo() {
+        Speaker speaker = new Speaker("Mads Taler");
+        ReflectionTestUtils.setField(speaker, "id", 4L);
+        video.addSpeaker(speaker);
+        account.markEmailVerified(java.time.LocalDateTime.of(2026, 12, 1, 9, 0));
+        account.linkToSpeaker(speaker);
+        return speaker;
+    }
+
+    @Test
+    void linkedSpeaker_watchesOwnVideoForFree() {
+        linkAccountToSpeakerOfTheVideo();
+
+        assertThat(purchaseService.hasAccessToVideo(EMAIL, 1L)).isTrue();
+    }
+
+    @Test
+    void linkedSpeaker_cannotBuyOwnVideo() {
+        linkAccountToSpeakerOfTheVideo();
+
+        assertThatThrownBy(() -> purchaseService.buyVideo(EMAIL, 1L))
+                .isInstanceOf(AlreadyPurchasedException.class);
+        verify(purchaseRepository, never()).save(any());
+    }
+
+    @Test
+    void linkedSpeaker_hasNoFreeAccessToOtherSpeakersVideos() {
+        Speaker other = new Speaker("Anden Taler");
+        ReflectionTestUtils.setField(other, "id", 8L);
+        account.markEmailVerified(java.time.LocalDateTime.of(2026, 12, 1, 9, 0));
+        account.linkToSpeaker(other);
+
+        assertThat(purchaseService.hasAccessToVideo(EMAIL, 1L)).isFalse();
+    }
+
+    @Test
+    void getVideoAccess_includesTheSpeakersOwnVideos() {
+        Speaker speaker = linkAccountToSpeakerOfTheVideo();
+        ReflectionTestUtils.setField(video, "id", 1L);
+        when(videoRepository.findDistinctBySpeakersId(speaker.getId())).thenReturn(List.of(video));
+
+        VideoAccess access = purchaseService.getVideoAccess(EMAIL);
+
+        assertThat(access.isOwnVideo(1L)).isTrue();
+        assertThat(access.canWatch(1L, 10L)).isTrue();
+    }
+
 
     @Test
     void admin_hasAccessToEveryVideoWithoutBuying() {

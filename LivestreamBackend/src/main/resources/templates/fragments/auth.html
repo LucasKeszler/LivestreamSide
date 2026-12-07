@@ -19,9 +19,15 @@
         profile-menu.js only closes it on a click outside or Escape.
     -->
     <details class="profile-menu" sec:authorize="isAuthenticated()">
-        <summary class="profile-button" aria-label="Profilmenu" th:title="${currentUserName}">
+        <!-- The red dot on the icon: unread notifications + (admin) requests that wait (NotificationAdvice) -->
+        <summary class="profile-button" th:title="${currentUserName}"
+                 th:with="attention=${(unreadNotificationCount ?: 0) + (pendingClaimCount ?: 0) + (reportedCommentCount ?: 0)}"
+                 th:aria-label="${attention == 1} ? 'Profilmenu, 1 ny'
+                     : (${attention > 1} ? 'Profilmenu, ' + ${attention} + ' nye' : 'Profilmenu')">
             <span class="profile-avatar" aria-hidden="true"
                   th:text="${currentUserName != null and !#strings.isEmpty(currentUserName)} ? ${#strings.toUpperCase(#strings.substring(currentUserName, 0, 1))} : '?'">M</span>
+            <span class="notification-badge profile-badge" aria-hidden="true" th:if="${attention > 0}"
+                  th:text="${attention > 9} ? '9+' : ${attention}">1</span>
         </summary>
 
         <div class="profile-dropdown">
@@ -36,14 +42,38 @@
             </div>
 
             <ul class="profile-dropdown-links">
+                <li><a th:href="@{/account}">Min konto</a></li>
+                <li>
+                    <a class="profile-link-with-badge" th:href="@{/notifications}">Notifikationer
+                        <span class="notification-badge" th:if="${unreadNotificationCount > 0}"
+                              th:text="${unreadNotificationCount > 9} ? '9+' : ${unreadNotificationCount}">1</span>
+                        <span class="visually-hidden" th:if="${unreadNotificationCount > 0}">nye</span>
+                    </a>
+                </li>
                 <!-- Admin sees every video for free and never buys anything, so no "Mine køb" -->
                 <li sec:authorize="!hasRole('ADMIN')"><a th:href="@{/my-purchases}">Mine køb</a></li>
+                <!-- A speaker's own talks; for other users the page explains how to link to a speaker profile -->
+                <li sec:authorize="!hasRole('ADMIN')"><a th:href="@{/my-talks}">Mine foredrag</a></li>
                 <li><a th:href="@{/test-mailbox}">Mine e-mails (test)</a></li>
                 <th:block sec:authorize="hasRole('ADMIN')">
                     <li class="profile-dropdown-label">Admin</li>
                     <li><a th:href="@{/admin/videos}">Videoer</a></li>
                     <li><a th:href="@{/admin/events}">Folkemøder</a></li>
                     <li><a th:href="@{/admin/speakers}">Talere</a></li>
+                    <li>
+                        <a class="profile-link-with-badge" th:href="@{/admin/speaker-claims}">Anmodninger
+                            <span class="notification-badge" th:if="${pendingClaimCount > 0}"
+                                  th:text="${pendingClaimCount > 9} ? '9+' : ${pendingClaimCount}">1</span>
+                            <span class="visually-hidden" th:if="${pendingClaimCount > 0}">venter</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a class="profile-link-with-badge" th:href="@{/admin/comment-reports}">Rapporteringer
+                            <span class="notification-badge" th:if="${reportedCommentCount > 0}"
+                                  th:text="${reportedCommentCount > 9} ? '9+' : ${reportedCommentCount}">1</span>
+                            <span class="visually-hidden" th:if="${reportedCommentCount > 0}">venter</span>
+                        </a>
+                    </li>
                     <li><a th:href="@{/admin/sales}">Salg</a></li>
                 </th:block>
             </ul>

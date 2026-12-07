@@ -5,9 +5,13 @@ import com.example.livestreambackend.dto.SpeakerForm;
 import com.example.livestreambackend.dto.SpeakerOption;
 import com.example.livestreambackend.exception.NotFoundException;
 import com.example.livestreambackend.exception.SpeakerAlreadyExistsException;
+import com.example.livestreambackend.exception.SpeakerEmailInUseException;
+import com.example.livestreambackend.model.Account;
+import com.example.livestreambackend.model.Role;
 import com.example.livestreambackend.model.Event;
 import com.example.livestreambackend.model.Speaker;
 import com.example.livestreambackend.model.Video;
+import com.example.livestreambackend.repository.AccountRepository;
 import com.example.livestreambackend.repository.SpeakerRepository;
 import com.example.livestreambackend.repository.VideoRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -28,13 +32,17 @@ class SpeakerServiceImplTest {
 
     private SpeakerRepository speakerRepository;
     private VideoRepository videoRepository;
+    private AccountRepository accountRepository;
+    private SpeakerAccountService speakerAccountService;
     private SpeakerService speakerService;
 
     @BeforeEach
     void setUp() {
         speakerRepository = mock(SpeakerRepository.class);
         videoRepository = mock(VideoRepository.class);
-        speakerService = new SpeakerServiceImpl(speakerRepository, videoRepository);
+        accountRepository = mock(AccountRepository.class);
+        speakerAccountService = mock(SpeakerAccountService.class);
+        speakerService = new SpeakerServiceImpl(speakerRepository, videoRepository, accountRepository, speakerAccountService);
         when(speakerRepository.saveAndFlush(any(Speaker.class))).thenAnswer(inv -> inv.getArgument(0));
     }
 
@@ -154,5 +162,55 @@ class SpeakerServiceImplTest {
 
         assertThatThrownBy(() -> speakerService.getEditForm(99L)).isInstanceOf(NotFoundException.class);
         assertThatThrownBy(() -> speakerService.updateSpeaker(99L, form("X"))).isInstanceOf(NotFoundException.class);
+    }
+
+    // --- Speaker e-mail (user story B) ---
+
+    @Test
+    void createSpeaker_withEmail_normalisesIt_andLinksAnExistingAccount() {
+        SpeakerForm form = form("Anna Holm");
+        form.setEmail("  Anna@Example.COM ");
+
+        Speaker anna = speakerService.createSpeaker(form);
+
+        assertThat(anna.getEmail()).isEqualTo("anna@example.com");
+        verify(speakerAccountService).linkIfAccountExists(anna);
+    }
+
+    @Test
+    void createSpeaker_emailUsedByAnotherSpeaker_isRejected() {
+        SpeakerForm form = form("Anna Holm");
+        form.setEmail("jonas@example.com");
+        when(speakerRepository.existsByEmail("jonas@example.com")).thenReturn(true);
+
+        assertThatThrownBy(() -> speakerService.createSpeaker(form))
+                .isInstanceOf(SpeakerEmailInUseException.class);
+        verify(speakerRepository, never()).saveAndFlush(any());
+    }
+
+    @Test
+    void updateSpeaker_emailUsedByAnotherSpeaker_isRejected_andNothingChanges() {
+        Speaker anna = speaker(1L, "Anna Holm");
+        when(speakerRepository.findById(1L)).thenReturn(Optional.of(anna));
+        when(speakerRepository.existsByEmailAndIdNot("jonas@example.com", 1L)).thenReturn(true);
+        SpeakerForm form = form("Anna Holm");
+        form.setEmail("jonas@example.com");
+
+        assertThatThrownBy(() -> speakerService.updateSpeaker(1L, form))
+                .isInstanceOf(SpeakerEmailInUseException.class);
+        assertThat(anna.getEmail()).isNull();
+        verifyNoInteractions(speakerAccountService);
+    }
+
+    @Test
+    void getLinkedAccountEmail_isTheLinkedAccount_orNull() {
+        Speaker anna = speaker(1L, "Anna Holm");
+        when(speakerRepository.findById(1L)).thenReturn(Optional.of(anna));
+        when(accountRepository.findBySpeaker(anna)).thenReturn(Optional.empty());
+        assertThat(speakerService.getLinkedAccountEmail(1L)).isNull();
+
+        Account account = new Account("anna@example.com", "Anna", "hash", Role.USER);
+        when(accountRepository.findBySpeaker(anna)).thenReturn(Optional.of(account));
+        assertThat(speakerService.getLinkedAccountEmail(1L)).isEqualTo("anna@example.com");
     }
 }

@@ -81,11 +81,17 @@ LivestreamSide/
 
 | Entity | Tabel | Vigtigt |
 |---|---|---|
-| `Account` | `users` | `email` unik og normaliseret med `Account.normalizeEmail()`. Rollen sættes altid i servicen, aldrig fra en formular. |
+| `Account` | `users` | `email` unik og normaliseret med `Account.normalizeEmail()`. Rollen sættes altid i servicen, aldrig fra en formular. `emailVerifiedAt` (null = ikke bekræftet, `markEmailVerified`) og `speaker` (`@OneToOne`, kolonne `speaker_id`, unik): den talerprofil, kontoen er koblet til (`linkToSpeaker` kræver bekræftet e-mail, `unlinkSpeaker`). |
 | `Event` | `event` | `year` (kolonne `event_year`) og `title` er unikke. `yearPassPrice` er prisen på årspasset. |
-| `Speaker` | `speaker` | `name` er påkrævet og unik. **Ingen alder eller fødselsdato** (besluttet af PO: alderen vises ingen steder og udfyldes ikke). `photoUrl` (valgfri); uden billede vises en standardfigur. Rettes via `editDetails(...)`. |
+| `Speaker` | `speaker` | `name` er påkrævet og unik. **Ingen alder eller fødselsdato** (besluttet af PO: alderen vises ingen steder og udfyldes ikke). `photoUrl` (valgfri); uden billede vises en standardfigur. Rettes via `editDetails(...)`. `email` (valgfri, unik, normaliseret, `changeEmail`) vises aldrig offentligt; den bruges til automatisk kobling til en konto. |
 | `Video` | `video` | `@ManyToOne` til `Event`, `@ManyToMany` til `Speaker` via `video_speaker`. `videoReference` er ID'et hos videotjenesten og må være null, indtil filen er uploadet (`isAvailable()`). `hidden` (#18) skjuler videoen fra katalog, søgning og køb via `hide()`/`show()`. Rettelser sker via `editDetails(...)` og `replaceSpeakers(...)`. |
 | `Purchase` | `purchase` | Enten `video` eller `event` er sat, afhængigt af `type`. Prisen kopieres til `amount` ved køb. Har `status` (`PurchaseStatus`) og `paymentReference` (unik). Oprettes kun via `Purchase.ofVideo(...)` og `Purchase.ofYearPass(...)` og starter altid som `PENDING`. |
+| `SpeakerClaim` | `speaker_claim` | "Gør krav på profilen": `account`, `speaker`, valgfri `message` (500), `status` (`PENDING` → `APPROVED`/`REJECTED` via `approve`/`reject`, ellers `IllegalStateException`). |
+| `Notification` | `notification` | Besked til én bruger under "Notifikationer": `title`, `message`, valgfrit `link`, `createdAt`, `readAt` (null = ulæst, `markAsRead`). |
+| `Comment` | `video_comment` | Kommentar under en video: `video`, `account`, `text` (1–1000 tegn, trimmes i constructoren, ellers `IllegalArgumentException`), `createdAt`, `parent` (null = hovedkommentar). Svar laves med `Comment.reply(...)` og er kun ét niveau dybe: et svar på et svar lægges under hovedkommentaren. `isWrittenBy(account)`. |
+| `CommentLike` | `comment_like` | "Synes godt om" på en kommentar. Unik pr. (comment, account). |
+| `CommentReport` | `comment_report` | "Rapportér kommentar": `reason` (`ReportReason` med danske `label`s), unik pr. (comment, account). Fjernes, når admin afviser eller sletter. |
+| `EmailVerificationToken` | `email_verification_token` | Som `PasswordResetToken`: kun SHA-256-hash, udløber (`email-verification.validity-hours`, standard 24), kan bruges én gang. |
 
 **Penge:** altid `BigDecimal` med `precision = 10, scale = 2`. Priser er inkl. moms.
 
@@ -109,7 +115,7 @@ PENDING ───────────────▶ PAID ──────
 | `refund()` | `PAID` → `REFUNDED` | Kun admin/Stripe – ikke kunden selv (ikke i MVP) |
 
 - Alle metoder kalder `requireStatus(...)`. En ulovlig overgang kaster `IllegalStateException`, og status er uændret ("alt eller intet").
-- **Kun `PAID` giver adgang** – undtagen for `ADMIN`, som ser alle videoer gratis. `hasAccessToVideo` giver adgang, hvis kontoen er `ADMIN`, **eller** har et køb af videoen med status `PAID`, **eller** et årspas til videoens event med status `PAID`. En admin kan derfor ikke købe video eller årspas (`AlreadyPurchasedException`).
+- **Kun `PAID` giver adgang** – undtagen for `ADMIN`, som ser alle videoer gratis. `hasAccessToVideo` giver adgang, hvis kontoen er `ADMIN`, **eller** har et køb af videoen med status `PAID`, **eller** et årspas til videoens event med status `PAID`, **eller** kontoen er koblet til en taler i videoen (talere ser deres egne foredrag gratis og kan ikke købe dem). En admin kan derfor ikke købe video eller årspas (`AlreadyPurchasedException`).
 - **"Mine køb"** viser `PAID` og `REFUNDED`. `PENDING`, `CANCELLED` og `EXPIRED` er ikke rigtige køb og vises ikke.
 - Der er **ingen** unique constraint på (account, video) / (account, event) længere, fordi en kunde godt kan have fx et `CANCELLED` og senere et `PAID` køb af samme video. Reglen "kun ét betalt køb" håndhæves i servicen.
 
@@ -136,7 +142,7 @@ Kunde (video.html)            CheckoutController            PurchaseService     
   │                                                                                   årspas: redirect:/my-purchases?paid
   │ POST /test-payment/{ref}/cancel  ─▶ (ejer-tjek) cancelPurchase(ref)  ─▶ cancel()      ─▶ redirect:/?cancelled
   │
-  │   confirmPurchase udsender PurchasePaidEvent ─▶ ReceiptMailListener (efter commit)
+  │   confirmPurchase udsender PurchasePaidEvent ─▶ ReceiptMailListener + PurchaseNotificationListener (efter commit)
   │     ─▶ ReceiptService.sendReceipt ─▶ EmailSender: kvittering med beløb inkl. moms og CVR (#15)
   │   GET /test-mailbox ─▶ TestMailboxController: viser mails til den indloggede bruger
   │
@@ -245,6 +251,60 @@ Gæst/kunde              VideoController            VideoCatalogService
 - `VideoProvider` er samme Strategy-mønster som `PaymentProvider`: når en videotjeneste vælges, laves fx `BunnyVideoProvider`, og `FakeVideoProvider`, `TestStreamController` og test-stream-skabelonerne fjernes. Intet andet skal ændres.
 - I `data.sql` er `video_reference` simple id'er (`demo-video-1` …), fordi testafspilleren bruger referencen i URL'en.
 
+### Kommentarer på videoer (som YouTube)
+
+| Metode | URL | Controller → service | Resultat |
+|---|---|---|---|
+| GET | `/videos/{id}/watch` | `VideoPlaybackController` → `CommentService.getComments(email, id)` | Afsnittet `#comments` under afspilleren (`CommentSection` med `CommentView` og svar) |
+| POST | `/videos/{id}/comments` (`text`, valgfri `parentId`) | `VideoCommentController` → `addComment(email, id, parentId, tekst)` | `redirect:/videos/{id}/watch#comment-{nyt id}`; tom eller for lang tekst: siden igen med fejlen ved den formular, der blev brugt |
+| POST | `/videos/{id}/comments/{commentId}/like` | → `toggleLike(email, commentId)` | Synes godt om / fjern igen → `#comment-{id}` |
+| POST | `/videos/{id}/comments/{commentId}/report` (`reason`) | → `reportComment(email, commentId, reason)` | `?reported#comment-{id}` ("Tak! Vi har modtaget …"); uden grund `?reportMissingReason` |
+| POST | `/videos/{id}/comments/{commentId}/delete` | → `deleteComment(email, commentId)` | `redirect:/videos/{id}/watch#comments` |
+| GET | `/admin/comment-reports` | `AdminCommentReportController` → `getReportedComments()` | Fanen "Rapporteringer" (`ReportedComment`, mest rapporterede først) |
+| POST | `/admin/comment-reports/{commentId}/delete` / `dismiss` | → `deleteReportedComment` / `dismissReports` | `?deleted` / `?dismissed` |
+
+- **Kun brugere med adgang til videoen** (køb, årspas, egen tale eller admin, samme regel som afspilleren: `hasAccessToVideo`) kan se, skrive, svare, like og rapportere. Uden adgang giver `getComments` `CommentSection.locked(...)`, og de andre metoder kaster `AccessDeniedException` (403). Kræver login (ikke i `permitAll`).
+- Hovedkommentarer står nyest først, **svar ældst først** under kommentaren (rykket ind). Antallet ("3 kommentarer") tæller svarene med. Hver kommentar er fragmentet `fragments/comment :: item(comment, section)`. Alle handlinger er almindelige POST-formularer (svar og rapportér er `<details>`), så det virker uden JavaScript. **Enter sender** kommentaren eller svaret, og Shift+Enter giver en ny linje (`static/js/comment-enter.js`; et tomt felt sendes ikke).
+- **En verificeret taler skriver under talerens navn** med det blå flueben, og står taleren i videoen, vises mærket "Taler i videoen" (som YouTubes skaber-mærke). Andre skriver under kontoens navn.
+- **Likes:** tommelfinger med antal; er den trykket, er den i logofarven (`aria-pressed`). Et nyt tryk fjerner den.
+- **Rapportér:** kun på andres kommentarer; vælg en grund (`ReportReason`). Efter rapportering står der "Rapporteret". Én rapportering pr. bruger pr. kommentar.
+- **Admin "Rapporteringer":** rød prik på fanen, i profilmenuen og på profilikonet (`reportedCommentCount` fra `NotificationAdvice`, antal rapporterede kommentarer). "Slet kommentar" sletter den med svar, likes og rapporteringer; "Afvis" fjerner kun rapporteringerne.
+- **Slet:** forfatteren kan slette sin egen kommentar, admin kan slette alle. En hovedkommentar slettes med sine svar, og likes og rapporteringer slettes først (`deleteWithReplies`).
+- **Notifikationer:** forfatteren til den kommentar, der svares på, får "X svarede på din kommentar". Talerne i videoen med en konto får "Ny kommentar på \"<titel>\"". Ingen får besked om sin egen kommentar eller to beskeder om samme kommentar. Linket går til `#comment-{id}`, og teksten forkortes til 120 tegn.
+
+### Talerkonti og "Mine foredrag" (user stories A–C, `doc/user-stories/mine-foredrag.md`)
+
+| Metode | URL | Controller → service | Resultat |
+|---|---|---|---|
+| POST | `/register` | `RegistrationController` → `AccountService.register` (sender linket) | `redirect:/register/check-email` ("Tjek din indbakke", e-mailen som flash-attribut). **Offentlig** |
+| GET | `/verify-email?token=…` | `EmailVerificationController` → `EmailVerificationService.verify` | `email-verified` eller `email-verification-invalid`. **Offentlig** |
+| GET / POST | `/verify-email/resend` | `EmailVerificationController` → `resendVerification(email)` | "Få et nyt link"; svarer altid det samme (`?sent`), uanset om kontoen findes. **Offentlig** |
+| GET / POST | `/account`, `/account/resend-verification` | `AccountController` → `SpeakerAccountService.getAccountOverview` / `resendVerification` | "Min konto"; nyt link → `redirect:/account?sent` |
+| GET | `/my-talks` | `MyTalksController` → `getMyTalks(email)` | "Mine foredrag" (`MyTalks`); uden kobling en forklaring |
+| GET / POST | `/speakers/{id}/claim` | `SpeakerClaimController` → `getClaimState` / `requestClaim` | Formular; efter afsendelse `redirect:/speakers/{id}?claimed` |
+| GET / POST | `/admin/speaker-claims`, `/{id}/approve`, `/{id}/reject` | `AdminSpeakerClaimController` | Fanen "Anmodninger" (kun admin) |
+| POST | `/admin/speakers/{id}/unlink` | `AdminSpeakerController` → `unlinkSpeaker` | `redirect:/admin/speakers/{id}/edit?unlinked` |
+
+- **Bekræft e-mail før login:** ved oprettelse sendes et link (`EmailVerificationService.sendVerification`), og man kommer til "Tjek din indbakke". **Man kan ikke logge ind, før e-mailen er bekræftet**: `AccountUserDetails` er *disabled* indtil da, Spring Security kaster `DisabledException`, og `SecurityConfig.loginFailureHandler` sender til `/login?unverified` med et link til "Få et nyt link". Så kan ingen bruge en andens e-mail. Demo-logins er bekræftede i `data.sql`. **Lokale testkonti oprettet før denne ændring er ikke bekræftede**: brug "Få et nyt link" på login-siden (mailen ligger i testindbakken) eller sæt `email_verified_at` i MySQL.
+- **Testindbakken (`/test-mailbox`) er offentlig**, fordi en ny bruger ikke kan logge ind og finde bekræftelsesmailen. En gæst ser kun mails til den e-mail, der er oprettet i samme browser (`TestMailboxController.REGISTERED_EMAIL_SESSION_KEY` i sessionen), aldrig andres. Fjernes sammen med `FakeEmailSender`.
+- **Kobling sker aldrig på navn**, kun på to måder: (1) automatisk, når en bekræftet konto har samme e-mail som talerprofilen (`linkIfEmailMatches` ved bekræftelse, `linkIfAccountExists`, når admin giver taleren en e-mail), eller (2) når admin godkender en "Gør krav på profilen"-anmodning (`approveClaim`; taleren får kontoens e-mail, hvis profilen ingen havde). Admin-konti kobles aldrig. Én konto ↔ én profil.
+- `ClaimState` styrer boksen "Er det dig?" på talerprofilen (`LOGIN_REQUIRED`, `CAN_CLAIM`, `VERIFY_EMAIL`, `PENDING`, `OWN_PROFILE`; `HIDDEN`/`ALREADY_SPEAKER` viser intet). `requestClaim` tjekker de samme regler igen. Brugeren får en mail ved godkendelse og afvisning.
+- Admin ser i talerlisten kolonnen "Konto" (Koblet / Venter på konto / –) og på redigeringssiden den koblede konto med knappen "Fjern kobling".
+- `VideoAccess.ownVideoIds` gør, at talerens egne videoer ingen lås har på forsiden, talerprofilen og søgningen.
+- **Blåt flueben ("Verificeret taler"):** en talerprofil, der er koblet til en konto, får et blåt ✓ ved navnet på talerprofilen, i talerlisten, på hover-kortet og i talerforslagene i søgefeltet (fragmentet `fragments/verified :: check`, flaget `verified` på `SpeakerProfile`, `SpeakerListItem` og `SpeakerSuggestion`, sat i `VideoSearchServiceImpl` via `AccountRepository.existsBySpeaker` / `findBySpeakerIsNotNull`). "Min konto" viser mærket "Verificeret taler". `Account.isVerifiedSpeaker()` er klar til fx et forum senere. "Fjern kobling" fjerner også fluebenet. Fluebenet er kun så troværdigt som admins godkendelse af anmodningen.
+
+### Notifikationer
+
+| Metode | URL | Controller → service | Resultat |
+|---|---|---|---|
+| GET | `/notifications` | `NotificationController` → `NotificationService.openNotifications(email)` | View `notifications` (nyeste først, nye fremhævet). Kræver login |
+
+- **Rød prik:** `NotificationAdvice` lægger `unreadNotificationCount` på alle sider (én `count`-forespørgsel pr. side for en indlogget bruger). Tallet står i en rød cirkel i hjørnet af profilikonet og ved "Notifikationer" i menuen; over 9 vises "9+".
+- **Admin:** `NotificationAdvice` lægger også `pendingClaimCount` (ventende "Gør krav på profilen"-anmodninger, kun for admin) på siderne. Den vises som rød cirkel ved "Anmodninger" i profilmenuen og på admin-fanerne (`.tab-badge`), og cirklen på profilikonet viser summen af ulæste notifikationer og ventende anmodninger. Den forsvinder først, når anmodningerne er godkendt eller afvist.
+- **At åbne siden tæller som at læse dem**, så prikken forsvinder. Rækkerne viser stadig, hvilke der var nye.
+- Notifikationer oprettes med `NotificationService.notify(account, title, message, link)`. I dag: talerprofil godkendt, anmodning afvist og automatisk kobling via e-mail (`SpeakerAccountServiceImpl`) samt **betalt køb** ("Tak for dit køb" / "Tak for dit årspas" med link til afspilleren eller året): `PurchaseNotificationListener` lytter på `PurchasePaidEvent` efter commit ligesom `ReceiptMailListener`, og `NotificationService.notifyPurchasePaid` kører i sin egen transaktion (`REQUIRES_NEW`), ellers bliver notifikationen ikke gemt. Mails sendes stadig ved siden af.
+- `NotificationAdvice` henter servicen via `ObjectProvider`, så `@WebMvcTest`-tests uden `NotificationService`-mock bare får 0.
+
 ### Glemt adgangskode (#8)
 - `GET/POST /forgot-password` → `PasswordResetService.requestReset(email)`: sender et link via `EmailSender`, hvis kontoen findes. Siden svarer det samme, uanset om e-mailen findes (ingen afsløring af konti).
 - `GET/POST /reset-password?token=…` → `resetPassword(token, ny kode)` → `redirect:/login?reset`. Ugyldigt, brugt eller udløbet link giver siden `reset-password-invalid`.
@@ -288,7 +348,7 @@ Gæst/kunde              VideoController            VideoCatalogService
 - To forespørgsler i alt: `PurchaseRepository.findByStatus(PAID)` (med `@EntityGraph` på video, video.event og event) og alle events.
 
 ### Demodata og logins (`data.sql`)
-- `admin@folkemoedet.dk` / `admin123` (ADMIN) og `kunde@folkemoedet.dk` / `test1234` (USER).
+- `admin@folkemoedet.dk` / `admin123` (ADMIN), `kunde@folkemoedet.dk` / `test1234` (USER) og `anna@folkemoedet.dk` / `test1234` (USER, koblet til talerprofilen Anna Holm, ser "Mine foredrag"). Demo-logins er bekræftede (`UPDATE` i `data.sql`).
 - Bruger `INSERT IGNORE`, så appen kan genstartes. Den **opdaterer ikke** rækker, der allerede findes: ændres `data.sql`, skal de berørte tabeller tømmes lokalt.
 - Tests bruger den ikke (`spring.sql.init.mode=never` i `src/test/resources/application.properties`).
 
@@ -312,7 +372,7 @@ Gæst/kunde              VideoController            VideoCatalogService
 - Exception-beskeder, der vises for brugeren, skrives på dansk.
 
 ### Sikkerhed
-- **Offentlige sider** står i `permitAll()` i `SecurityConfig`: `/`, `/search`, `/videos/*`, `/register`, `/login`, `/error`, `/terms`, `/privacy` og statiske filer. Alt andet kræver login. Åbn så lidt som muligt: brug `*` (ét led) frem for `**` (alt under), så nye undersider ikke bliver offentlige ved et uheld.
+- **Offentlige sider** står i `permitAll()` i `SecurityConfig`: `/`, `/search`, `/videos/*`, `/register`, `/login`, `/forgot-password`, `/reset-password`, `/register/check-email`, `/verify-email`, `/verify-email/resend`, `/test-mailbox`, `/speakers`, `/speakers/*`, `/error`, `/terms`, `/privacy` og statiske filer. Alt andet kræver login. Åbn så lidt som muligt: brug `*` (ét led) frem for `**` (alt under), så nye undersider ikke bliver offentlige ved et uheld.
 - **Rækkefølgen af regler** i `authorizeHttpRequests` betyder noget: den første regel, der matcher, vinder. Specifikke regler øverst, `anyRequest()` altid sidst. Inden for ét `requestMatchers(...)`-kald er rækkefølgen ligegyldig.
 - **Admin-sider** ligger under `/admin/...` og beskyttes med `@PreAuthorize("hasRole('ADMIN')")` på controller-klassen (aktiveret i `MethodSecurityConfig`).
 - **Adgangsregler tjekkes altid i backenden**, ikke kun ved at skjule knapper i Thymeleaf.
@@ -326,7 +386,7 @@ Gæst/kunde              VideoController            VideoCatalogService
 - **Tekstlinks er blå** (`--color-link`, mørkere blå `--color-link-hover`, når musen er over) og har aldrig en streg under. Det står på `a` i `style.css`, så nye links automatisk bliver blå. Knapper, menuen, admin-fanerne og kort (videokort, talerkort, årspas) sætter deres egen farve.
 - Links skrives med `@{/...}`. Priser formateres med `#numbers.formatDecimal(pris, 1, 'POINT', 2, 'COMMA')` + `' kr.'`.
 - Synlighed efter login/rolle styres med `sec:authorize`.
-- **Profilmenu øverst til højre:** når man er logget ind, erstattes "Mine køb", navnet og "Log ud" af et rundt profilikon (`fragments/auth.html`, `.profile-menu`) med forbogstavet i navnet (`currentUserName` fra `CurrentUserAdvice`; navnet ligger i `AccountUserDetails`, så der er intet databaseopslag pr. side). Et klik åbner en lille menu med navn og e-mail, "Mine køb" (ikke admin), "Mine e-mails (test)" (`/test-mailbox`), admin-siderne (kun admin) og "Log ud" (POST-formular med CSRF). Menuen er et `<details>`-element, så den virker uden JavaScript; `static/js/profile-menu.js` lukker den ved klik udenfor eller Escape. Admin ser ikke "Mine køb" (admin køber aldrig noget). Gæster ser stadig "Log ind" og "Opret konto".
+- **Profilmenu øverst til højre:** når man er logget ind, erstattes "Mine køb", navnet og "Log ud" af et rundt profilikon (`fragments/auth.html`, `.profile-menu`) med forbogstavet i navnet (`currentUserName` fra `CurrentUserAdvice`; navnet ligger i `AccountUserDetails`, så der er intet databaseopslag pr. side). Et klik åbner en lille menu med navn og e-mail, i denne rækkefølge "Min konto", "Notifikationer" (med rød prik ved ulæste), "Mine køb" (ikke admin), "Mine foredrag" (ikke admin), "Mine e-mails (test)" (`/test-mailbox`), admin-siderne inkl. "Anmodninger" og "Rapporteringer" (kun admin) og "Log ud" (POST-formular med CSRF). Menuen er et `<details>`-element, så den virker uden JavaScript; `static/js/profile-menu.js` lukker den ved klik udenfor eller Escape. Admin ser ikke "Mine køb" (admin køber aldrig noget). Gæster ser stadig "Log ind" og "Opret konto".
 
 ### Kode
 - Klasser, metoder, variabler og kommentarer i koden skrives på **engelsk**. Tekst, brugeren ser, på **dansk**.

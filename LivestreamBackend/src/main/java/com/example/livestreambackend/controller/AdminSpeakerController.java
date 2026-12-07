@@ -2,6 +2,8 @@ package com.example.livestreambackend.controller;
 
 import com.example.livestreambackend.dto.SpeakerForm;
 import com.example.livestreambackend.exception.SpeakerAlreadyExistsException;
+import com.example.livestreambackend.exception.SpeakerEmailInUseException;
+import com.example.livestreambackend.service.SpeakerAccountService;
 import com.example.livestreambackend.service.SpeakerService;
 import jakarta.validation.Valid;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -26,9 +28,11 @@ import org.springframework.web.bind.annotation.RequestMapping;
 public class AdminSpeakerController {
 
     private final SpeakerService speakerService;
+    private final SpeakerAccountService speakerAccountService;
 
-    public AdminSpeakerController(SpeakerService speakerService) {
+    public AdminSpeakerController(SpeakerService speakerService, SpeakerAccountService speakerAccountService) {
         this.speakerService = speakerService;
+        this.speakerAccountService = speakerAccountService;
     }
 
     @GetMapping
@@ -48,6 +52,8 @@ public class AdminSpeakerController {
                 return "redirect:/admin/speakers?created";
             } catch (SpeakerAlreadyExistsException e) {
                 bindingResult.rejectValue("name", "duplicate", e.getMessage());
+            } catch (SpeakerEmailInUseException e) {
+                bindingResult.rejectValue("email", "duplicate", e.getMessage());
             }
         }
         // Show the page again with the errors and the existing speakers
@@ -58,7 +64,7 @@ public class AdminSpeakerController {
     @GetMapping("/{speakerId}/edit")
     public String showEditForm(@PathVariable Long speakerId, Model model) {
         model.addAttribute("form", speakerService.getEditForm(speakerId));
-        model.addAttribute("speakerId", speakerId);
+        addEditPageAttributes(speakerId, model);
         return "admin/speaker-edit";
     }
 
@@ -73,9 +79,27 @@ public class AdminSpeakerController {
                 return "redirect:/admin/speakers?updated";
             } catch (SpeakerAlreadyExistsException e) {
                 bindingResult.rejectValue("name", "duplicate", e.getMessage());
+            } catch (SpeakerEmailInUseException e) {
+                bindingResult.rejectValue("email", "duplicate", e.getMessage());
             }
         }
-        model.addAttribute("speakerId", speakerId);
+        addEditPageAttributes(speakerId, model);
         return "admin/speaker-edit";
+    }
+
+    /**
+     * Removes the link between the speaker profile and its account, e.g. if the admin approved the wrong person.
+     * The account itself is kept; it just loses "Mine foredrag" and free access to the speaker's videos.
+     */
+    @PostMapping("/{speakerId}/unlink")
+    public String unlinkAccount(@PathVariable Long speakerId) {
+        speakerAccountService.unlinkSpeaker(speakerId);
+        return "redirect:/admin/speakers/" + speakerId + "/edit?unlinked";
+    }
+
+    private void addEditPageAttributes(Long speakerId, Model model) {
+        model.addAttribute("speakerId", speakerId);
+        // null if no account is linked to the profile
+        model.addAttribute("linkedAccountEmail", speakerService.getLinkedAccountEmail(speakerId));
     }
 }

@@ -7,9 +7,12 @@ import com.example.livestreambackend.dto.SpeakerSuggestion;
 import com.example.livestreambackend.dto.SpeakerYear;
 import com.example.livestreambackend.exception.NotFoundException;
 import com.example.livestreambackend.dto.VideoSearchResult;
+import com.example.livestreambackend.model.Account;
 import com.example.livestreambackend.model.Event;
+import com.example.livestreambackend.model.Role;
 import com.example.livestreambackend.model.Speaker;
 import com.example.livestreambackend.model.Video;
+import com.example.livestreambackend.repository.AccountRepository;
 import com.example.livestreambackend.repository.EventRepository;
 import com.example.livestreambackend.repository.SpeakerRepository;
 import com.example.livestreambackend.repository.VideoRepository;
@@ -29,6 +32,7 @@ class VideoSearchServiceImplTest {
     private VideoRepository videoRepository;
     private EventRepository eventRepository;
     private SpeakerRepository speakerRepository;
+    private AccountRepository accountRepository;
     private VideoSearchService searchService;
 
     private Event event2025;
@@ -40,7 +44,8 @@ class VideoSearchServiceImplTest {
         videoRepository = mock(VideoRepository.class);
         eventRepository = mock(EventRepository.class);
         speakerRepository = mock(SpeakerRepository.class);
-        searchService = new VideoSearchServiceImpl(videoRepository, eventRepository, speakerRepository);
+        accountRepository = mock(AccountRepository.class);
+        searchService = new VideoSearchServiceImpl(videoRepository, eventRepository, speakerRepository, accountRepository);
 
         event2025 = new Event("Folkemødet 2025", new BigDecimal("249.00"), "Allinge", 2025);
         event2026 = new Event("Folkemødet 2026", new BigDecimal("299.00"), "Allinge", 2026);
@@ -264,5 +269,44 @@ class VideoSearchServiceImplTest {
                 .containsExactly("Ali Khan", "Lars Jensen", "Lise Kjær", "Mette Hansen");
         assertThat(directory.getSpeakers().get(2).getVideoCount()).isZero();
         assertThat(directory.getSpeakers().get(3).getVideoCount()).isEqualTo(2);
+    }
+
+    // --- Verified speakers (blue check mark) ---
+
+    @Test
+    void speakerProfile_isVerified_onlyWhenAnAccountIsLinked() {
+        ReflectionTestUtils.setField(mette, "id", 7L);
+        when(speakerRepository.findById(7L)).thenReturn(java.util.Optional.of(mette));
+
+        assertThat(searchService.getSpeakerProfile(7L).isVerified()).isFalse();
+
+        when(accountRepository.existsBySpeaker(mette)).thenReturn(true);
+        assertThat(searchService.getSpeakerProfile(7L).isVerified()).isTrue();
+    }
+
+    @Test
+    void speakerDirectoryAndSuggestions_markOnlyLinkedSpeakersAsVerified() {
+        ReflectionTestUtils.setField(mette, "id", 7L);
+        Speaker ali = new Speaker("Ali Khan");
+        ReflectionTestUtils.setField(ali, "id", 8L);
+        when(videoRepository.findAllByHiddenFalse()).thenReturn(List.of(
+                video("Sundhed for alle", event2025, "vid-3", mette, ali)));
+        when(accountRepository.findBySpeakerIsNotNull()).thenReturn(List.of(linkedAccount(mette)));
+
+        assertThat(searchService.getSpeakerDirectory(null).getSpeakers())
+                .extracting(SpeakerListItem::getName, SpeakerListItem::isVerified)
+                .containsExactly(org.assertj.core.groups.Tuple.tuple("Ali Khan", false),
+                        org.assertj.core.groups.Tuple.tuple("Mette Hansen", true));
+        assertThat(searchService.searchSpeakers("a"))
+                .extracting(SpeakerSuggestion::getName, SpeakerSuggestion::isVerified)
+                .containsExactly(org.assertj.core.groups.Tuple.tuple("Ali Khan", false),
+                        org.assertj.core.groups.Tuple.tuple("Mette Hansen", true));
+    }
+
+    private static Account linkedAccount(Speaker speaker) {
+        Account account = new Account("mette@example.dk", "Mette", "hash", Role.USER);
+        account.markEmailVerified(java.time.LocalDateTime.now());
+        account.linkToSpeaker(speaker);
+        return account;
     }
 }

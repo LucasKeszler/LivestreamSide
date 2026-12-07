@@ -18,7 +18,7 @@
     </div>
     <div class="speaker-hovercard-info">
         <span class="speaker-hovercard-label">Taler</span>
-        <strong class="speaker-hovercard-name" th:text="${speaker.name}">Anna Holm</strong>
+        <strong class="speaker-hovercard-name"><span th:text="${speaker.name}">Anna Holm</span><th:block th:if="${speaker.verified}"><span th:replace="~{fragments/verified :: check}"></span></th:block></strong>
         <span class="speaker-hovercard-role" th:unless="${speaker.role.isEmpty()}" th:text="${speaker.role}">
             Klimaforsker, Københavns Universitet</span>
     </div>
