@@ -4,10 +4,12 @@ import com.example.livestreambackend.dto.VideoForm;
 import com.example.livestreambackend.config.MethodSecurityConfig;
 import com.example.livestreambackend.config.SecurityConfig;
 import com.example.livestreambackend.dto.AdminVideoRow;
+import com.example.livestreambackend.dto.SpeakerOption;
 import com.example.livestreambackend.exception.NotFoundException;
 import com.example.livestreambackend.exception.VideoReferenceAlreadyInUseException;
 import com.example.livestreambackend.model.Event;
 import com.example.livestreambackend.service.EventService;
+import com.example.livestreambackend.service.SpeakerService;
 import com.example.livestreambackend.service.VideoService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -44,6 +46,9 @@ class AdminVideoControllerTest {
     @MockitoBean
     private EventService eventService;
 
+    @MockitoBean
+    private SpeakerService speakerService;
+
     @BeforeEach
     void setUp() {
         when(eventService.findAllEvents())
@@ -51,6 +56,10 @@ class AdminVideoControllerTest {
         when(videoService.findAllForAdmin())
                 .thenReturn(List.of(new AdminVideoRow(1L, "Klimadebat", 2026, "Folkemødet 2026",
                         List.of("Mette Hansen"), new BigDecimal("49.00"), false, false)));
+        // The speaker profiles that can be chosen in the search field
+        when(speakerService.findAllOptions()).thenReturn(List.of(
+                new SpeakerOption(1L, "Mette Hansen", 45, "Journalist, DR"),
+                new SpeakerOption(2L, "Lars Jensen", null, "")));
     }
 
     // --- Access ---
@@ -97,7 +106,7 @@ class AdminVideoControllerTest {
                 .andExpect(redirectedUrl("/admin/videos?created"));
 
         verify(videoService).createVideo(1L, "Klimadebat", "Debat om klima", 60,
-                new BigDecimal("49.00"), "", List.of("Mette Hansen", " Lars Jensen"), "abc-123");
+                new BigDecimal("49.00"), "", List.of(1L, 2L), "abc-123");
     }
 
     @Test
@@ -107,10 +116,10 @@ class AdminVideoControllerTest {
                         .param("title", "")
                         .param("price", "0")
                         .param("durationMinutes", "0")
-                        .param("speakerNames", " , "))
+                        .param("speakerIds", ""))
                 .andExpect(status().isOk())
                 .andExpect(view().name("admin/videos"))
-                .andExpect(model().attributeHasFieldErrors("form", "eventId", "title", "price", "durationMinutes", "speakerNames"));
+                .andExpect(model().attributeHasFieldErrors("form", "eventId", "title", "price", "durationMinutes", "speakerIds"));
 
         verify(videoService, never()).createVideo(any(), any(), any(), any(), any(), any(), any(), any());
     }
@@ -145,7 +154,7 @@ class AdminVideoControllerTest {
                 .param("durationMinutes", "60")
                 .param("price", "49.00")
                 .param("thumbnailUrl", "")
-                .param("speakerNames", "Mette Hansen, Lars Jensen")
+                .param("speakerIds", "1", "2")
                 .param("videoReference", "abc-123");
     }
 
@@ -159,7 +168,7 @@ class AdminVideoControllerTest {
         VideoForm form = new VideoForm();
         form.setEventId(1L);
         form.setTitle("Klimadebat");
-        form.setSpeakerNames("Mette Hansen");
+        form.setSpeakerIds(List.of(1L));
         form.setPrice(new BigDecimal("49.00"));
         when(videoService.getEditForm(1L)).thenReturn(form);
         when(videoService.getAdminRow(1L)).thenReturn(new AdminVideoRow(1L, "Klimadebat", 2026, "Folkemødet 2026",
@@ -170,7 +179,7 @@ class AdminVideoControllerTest {
         return post("/admin/videos/1/edit").with(csrf())
                 .param("eventId", "1")
                 .param("title", "Klimadebat (rettet)")
-                .param("speakerNames", "Mette Hansen, Lars Jensen")
+                .param("speakerIds", "1", "2")
                 .param("price", "59.00")
                 .param("videoReference", "ref-1");
     }
@@ -210,7 +219,7 @@ class AdminVideoControllerTest {
                 .andExpect(redirectedUrl("/admin/videos?updated"));
 
         verify(videoService).updateVideo(eq(1L), eq("Klimadebat (rettet)"), any(), any(),
-                eq(new BigDecimal("59.00")), any(), eq(List.of("Mette Hansen", " Lars Jensen")), eq("ref-1"));
+                eq(new BigDecimal("59.00")), any(), eq(List.of(1L, 2L)), eq("ref-1"));
     }
 
     @Test
@@ -218,7 +227,7 @@ class AdminVideoControllerTest {
         editPageData();
 
         mockMvc.perform(post("/admin/videos/1/edit").with(admin()).with(csrf())
-                        .param("eventId", "1").param("title", "").param("speakerNames", "Mette").param("price", "49"))
+                        .param("eventId", "1").param("title", "").param("speakerIds", "1").param("price", "49"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("admin/video-edit"))
                 .andExpect(content().string(containsString("Titel skal udfyldes")));
@@ -265,5 +274,61 @@ class AdminVideoControllerTest {
 
         verify(videoService, never()).updateVideo(any(), any(), any(), any(), any(), any(), any(), any());
         verify(videoService, never()).setHidden(any(), anyBoolean());
+    }
+
+    // --- Choosing speaker profiles in a search field ---
+
+    @Test
+    void form_hasTheSpeakerSearchField_withEveryProfile_andNoNameTextField() throws Exception {
+        mockMvc.perform(get("/admin/videos").with(admin()))
+                .andExpect(model().attributeExists("speakerOptions"))
+                .andExpect(content().string(containsString("id=\"speaker-search\"")))
+                .andExpect(content().string(containsString("data-label=\"Mette Hansen, 45\"")))
+                .andExpect(content().string(containsString("data-label=\"Lars Jensen\"")))
+                .andExpect(content().string(containsString("/js/speaker-picker.js")))
+                .andExpect(content().string(org.hamcrest.Matchers.not(containsString("name=\"speakerNames\""))));
+    }
+
+    @Test
+    void editPage_showsTheChosenSpeakersAsChips() throws Exception {
+        editPageData();
+
+        String html = mockMvc.perform(get("/admin/videos/1/edit").with(admin()))
+                .andReturn().getResponse().getContentAsString();
+
+        // Mette (id 1) is chosen: a chip with a hidden input; Lars is only in the search list
+        org.assertj.core.api.Assertions.assertThat(html)
+                .contains("class=\"speaker-chip\"")
+                .contains("<input type=\"hidden\" name=\"speakerIds\" value=\"1\">")
+                .doesNotContain("<input type=\"hidden\" name=\"speakerIds\" value=\"2\">");
+    }
+
+    @Test
+    void noSpeakerChosen_showsErrorAtTheSpeakers() throws Exception {
+        mockMvc.perform(post("/admin/videos").with(admin()).with(csrf())
+                        .param("eventId", "1").param("title", "Klimadebat").param("price", "49.00"))
+                .andExpect(status().isOk())
+                .andExpect(model().attributeHasFieldErrors("form", "speakerIds"))
+                .andExpect(content().string(containsString("Vælg mindst én taler")));
+    }
+
+    @Test
+    void unknownSpeaker_showsErrorAtTheSpeakers() throws Exception {
+        when(videoService.createVideo(any(), any(), any(), any(), any(), any(), any(), any()))
+                .thenThrow(new IllegalArgumentException("En af de valgte talere findes ikke længere"));
+
+        mockMvc.perform(validPost().with(admin()))
+                .andExpect(status().isOk())
+                .andExpect(model().attributeHasFieldErrors("form", "speakerIds"))
+                .andExpect(content().string(containsString("findes ikke længere")));
+    }
+
+    @Test
+    void withoutProfiles_theFormLinksToCreateASpeaker() throws Exception {
+        when(speakerService.findAllOptions()).thenReturn(List.of());
+
+        mockMvc.perform(get("/admin/videos").with(admin()))
+                .andExpect(content().string(containsString("Der er ingen talerprofiler endnu.")))
+                .andExpect(content().string(containsString("href=\"/admin/speakers\"")));
     }
 }

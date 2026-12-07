@@ -3,7 +3,9 @@ package com.example.livestreambackend.dto;
 import java.math.BigDecimal;
 import java.util.List;
 
-/** The whole admin sales overview (user story #19): one row per event plus totals. */
+/**
+ * The whole admin sales overview (user story #19): one row per event plus totals.
+ */
 public class SalesOverview {
 
     private final List<EventSales> events;
@@ -12,7 +14,9 @@ public class SalesOverview {
         this.events = List.copyOf(events);
     }
 
-    /** One row per event, newest year first. Events without sales are included with zeros. */
+    /**
+     * One row per event, newest year first. Events without sales are included with zeros.
+     */
     public List<EventSales> getEvents() {
         return events;
     }

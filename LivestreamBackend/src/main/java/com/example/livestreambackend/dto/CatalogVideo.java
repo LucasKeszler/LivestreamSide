@@ -13,18 +13,18 @@ public class CatalogVideo {
     private final Long id;
     private final String title;
     private final String description;
-    private final List<String> speakerNames;
+    private final List<SpeakerRef> speakers;
     private final Integer durationMinutes;
     private final BigDecimal price;
     private final String thumbnailUrl;
     private final boolean available;
 
-    public CatalogVideo(Long id, String title, String description, List<String> speakerNames,
+    public CatalogVideo(Long id, String title, String description, List<SpeakerRef> speakers,
                         Integer durationMinutes, BigDecimal price, String thumbnailUrl, boolean available) {
         this.id = id;
         this.title = title;
         this.description = description;
-        this.speakerNames = speakerNames;
+        this.speakers = speakers;
         this.durationMinutes = durationMinutes;
         this.price = price;
         this.thumbnailUrl = thumbnailUrl;
@@ -43,8 +43,15 @@ public class CatalogVideo {
         return description;
     }
 
+    /**
+     * The speakers with id, so each name can link to the speaker's profile.
+     */
+    public List<SpeakerRef> getSpeakers() {
+        return speakers;
+    }
+
     public List<String> getSpeakerNames() {
-        return speakerNames;
+        return speakers.stream().map(SpeakerRef::getName).toList();
     }
 
     public Integer getDurationMinutes() {
@@ -59,7 +66,9 @@ public class CatalogVideo {
         return thumbnailUrl;
     }
 
-    /** False, hvis videoen er oprettet, men endnu ikke uploadet til videotjenesten. */
+    /**
+     * False, hvis videoen er oprettet, men endnu ikke uploadet til videotjenesten.
+     */
     public boolean isAvailable() {
         return available;
     }

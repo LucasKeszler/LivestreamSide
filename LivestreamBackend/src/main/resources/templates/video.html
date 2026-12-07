@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title th:text="${video.title} + ' – Folkemødet Videoer'">Video – Folkemødet Videoer</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="icon" type="image/svg+xml" th:href="@{/images/logo.svg}">
 </head>
 <body>
 <header th:replace="~{fragments/header :: header}"></header>
@@ -47,8 +48,11 @@
                 <h2>Talere</h2>
                 <p th:if="${video.speakers.isEmpty()}">Der er ikke tilknyttet talere til denne video.</p>
                 <ul class="speaker-list" th:unless="${video.speakers.isEmpty()}">
-                    <li th:each="speaker : ${video.speakers}" th:text="${speaker}">
-                        Anna Holm, Klimaforsker, Københavns Universitet
+                    <!-- The name opens the speaker's profile with all their videos -->
+                    <li th:each="speaker : ${video.speakers}">
+                        <a class="speaker-link" th:href="@{/speakers/{id}(id=${speaker.id})}" th:text="${speaker.name}">Anna
+                            Holm</a><span
+                            th:unless="${speaker.details.isEmpty()}" th:text="', ' + ${speaker.details}">, Klimaforsker, Københavns Universitet</span>
                     </li>
                 </ul>
             </section>
@@ -93,7 +97,8 @@
                 <p class="buy-option-text">Adgang til alle videoer fra året – også dem, der lægges op senere.</p>
                 <a sec:authorize="isAuthenticated()" class="button button-secondary button-block"
                    th:href="@{/checkout/year-pass/{eventId}(eventId=${video.eventId})}">Køb årspas</a>
-                <a sec:authorize="isAnonymous()" class="button button-secondary button-block" th:href="@{/login}">Log ind for at købe</a>
+                <a sec:authorize="isAnonymous()" class="button button-secondary button-block" th:href="@{/login}">Log
+                    ind for at købe</a>
             </div>
 
             <p class="side-box-footer">Priser inkl. moms. Har du årspas, er videoen allerede inkluderet.</p>

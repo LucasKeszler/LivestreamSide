@@ -16,17 +16,23 @@ public class CatalogPage {
         this.selected = selected;
     }
 
-    /** No events yet: no year buttons and nothing selected. */
+    /**
+     * No events yet: no year buttons and nothing selected.
+     */
     public static CatalogPage empty() {
         return new CatalogPage(List.of(), null);
     }
 
-    /** Every year that has an event, newest first. One button each. */
+    /**
+     * Every year that has an event, newest first. One button each.
+     */
     public List<Integer> getYears() {
         return years;
     }
 
-    /** The selected year with its videos, or null if there are no events. */
+    /**
+     * The selected year with its videos, or null if there are no events.
+     */
     public YearVideoGroup getSelected() {
         return selected;
     }
@@ -35,7 +41,9 @@ public class CatalogPage {
         return selected == null;
     }
 
-    /** True for the year whose button should be shown as selected. */
+    /**
+     * True for the year whose button should be shown as selected.
+     */
     public boolean isSelected(int year) {
         return selected != null && selected.getYear() == year;
     }

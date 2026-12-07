@@ -19,15 +19,15 @@ import java.util.function.Supplier;
 
 /**
  * "Bekræft køb" (wireframe 6, user story #12).
- *
+ * <p>
  * Kunden ser en ordreoversigt og skal markere, at fortrydelsesretten bortfalder,
  * før købet kan gennemføres. Uden markeringen bliver der ikke kaldt noget i PurchaseService.
- *
+ * <p>
  * This is the first step of the purchase flow:
  * checkout page (this) → PurchaseService creates a PENDING purchase → test payment page → PAID.
  * The purchase is only started when the checkbox is ticked, so the waiver is always accepted
  * before payment. With Stripe, the redirect goes to Stripe's checkout instead of /test-payment.
- *
+ * <p>
  * Requires login, because /checkout is not in the public pages in SecurityConfig.
  */
 @Controller

@@ -159,7 +159,9 @@ public class PurchaseServiceImpl implements PurchaseService {
         return purchase;
     }
 
-    /** The one access rule: admins see everything, others need a PAID purchase or year pass. */
+    /**
+     * The one access rule: admins see everything, others need a PAID purchase or year pass.
+     */
     private boolean hasAccess(Account account, Video video) {
         return account.getRole() == Role.ADMIN
                 || purchaseRepository.existsByAccountAndVideoAndStatus(account, video, PurchaseStatus.PAID)

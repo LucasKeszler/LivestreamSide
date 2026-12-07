@@ -53,7 +53,8 @@ public class Video {
     )
     private Set<Speaker> speakers = new HashSet<>();
 
-    protected Video() {}
+    protected Video() {
+    }
 
     public Video(String title, String description, Integer durationMinutes, BigDecimal price, String thumbnailUrl, Event event, String videoReference) {
         this.title = title;
@@ -83,18 +84,24 @@ public class Video {
         this.thumbnailUrl = thumbnailUrl;
     }
 
-    /** Replaces all speakers with the given ones. */
+    /**
+     * Replaces all speakers with the given ones.
+     */
     public void replaceSpeakers(Collection<Speaker> newSpeakers) {
         speakers.clear();
         speakers.addAll(newSpeakers);
     }
 
-    /** Removes the video from the catalogue and search. Customers with access can still watch it. */
+    /**
+     * Removes the video from the catalogue and search. Customers with access can still watch it.
+     */
     public void hide() {
         this.hidden = true;
     }
 
-    /** Shows a hidden video in the catalogue and search again. */
+    /**
+     * Shows a hidden video in the catalogue and search again.
+     */
     public void show() {
         this.hidden = false;
     }

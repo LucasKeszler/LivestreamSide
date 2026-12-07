@@ -14,7 +14,9 @@ import java.util.regex.Pattern;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** The whole flow on H2: request a link, read it in the test mailbox, set a new password. */
+/**
+ * The whole flow on H2: request a link, read it in the test mailbox, set a new password.
+ */
 @SpringBootTest
 class PasswordResetFlowTest {
 

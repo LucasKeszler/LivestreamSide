@@ -14,7 +14,9 @@ public interface PasswordResetService {
      */
     void requestReset(String email);
 
-    /** True if the link can still be used (exists, not used and not expired). */
+    /**
+     * True if the link can still be used (exists, not used and not expired).
+     */
     boolean isTokenValid(String token);
 
     /**

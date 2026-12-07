@@ -1,6 +1,7 @@
 package com.example.livestreambackend.controller;
 
 import com.example.livestreambackend.config.SecurityConfig;
+import com.example.livestreambackend.dto.SpeakerInfo;
 import com.example.livestreambackend.dto.VideoDetails;
 import com.example.livestreambackend.exception.NotFoundException;
 import com.example.livestreambackend.service.PurchaseService;
@@ -41,7 +42,7 @@ class VideoControllerTest {
 
     private VideoDetails details(boolean available) {
         return new VideoDetails(1L, "Klimadebat", "Debat om klima",
-                List.of("Mette Hansen, Journalist, DR"), 45, new BigDecimal("49.00"), available, "Folkemødet 2026",
+                List.of(new SpeakerInfo(5L, "Mette Hansen", "Journalist, DR")), 45, new BigDecimal("49.00"), available, "Folkemødet 2026",
                 7L, new BigDecimal("299.00"), false);
     }
 
@@ -54,7 +55,8 @@ class VideoControllerTest {
                 .andExpect(view().name("video"))
                 .andExpect(content().string(containsString("Klimadebat")))
                 .andExpect(content().string(containsString("Folkemødet 2026")))
-                .andExpect(content().string(containsString("Mette Hansen, Journalist, DR")))
+                .andExpect(content().string(containsString("class=\"speaker-link\" href=\"/speakers/5\">Mette Hansen</a>")))
+                .andExpect(content().string(containsString(", Journalist, DR")))
                 .andExpect(content().string(containsString("49,00 kr.")))
                 // A guest is asked to log in instead of getting a buy link
                 .andExpect(content().string(containsString("Log ind for at købe")))

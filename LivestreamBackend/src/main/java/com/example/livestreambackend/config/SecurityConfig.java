@@ -8,7 +8,7 @@ import org.springframework.security.web.SecurityFilterChain;
 
 /**
  * Adgangsregler, login og logout.
- *
+ * <p>
  * Alt, der ikke står i listen over offentlige sider, kræver login.
  * Køb er derfor automatisk kun for indloggede brugere.
  * Når katalog- og videosider bygges, skal deres URL'er tilføjes til permitAll,
@@ -23,7 +23,7 @@ public class SecurityConfig {
         http
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/", "/search", "/register", "/login", "/forgot-password", "/reset-password", "/error", "/terms", "/privacy",
-                                "/css/**", "/js/**", "/images/**","/videos/*").permitAll()
+                                "/css/**", "/js/**", "/images/**", "/videos/*", "/speakers", "/speakers/*").permitAll()
                         .anyRequest().authenticated())
                 // The player on /videos/{id}/watch shows the video in an iframe from our own site.
                 // Spring Security's default (DENY) would block it, so frames are allowed from the same site only.

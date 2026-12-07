@@ -19,6 +19,8 @@ public interface EventService {
      */
     Event createEvent(int year, String title, String location, BigDecimal yearPassPrice);
 
-    /** Alle events, nyeste år først. */
+    /**
+     * Alle events, nyeste år først.
+     */
     List<Event> findAllEvents();
 }

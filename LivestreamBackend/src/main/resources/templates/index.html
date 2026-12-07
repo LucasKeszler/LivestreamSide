@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Folkemødet Videoer</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="icon" type="image/svg+xml" th:href="@{/images/logo.svg}">
 </head>
 <body>
 <header th:replace="~{fragments/header :: header}"></header>
@@ -18,7 +19,8 @@
         <p class="info" th:if="${param.cancelled}">Betalingen blev annulleret. Du er ikke blevet trukket.</p>
 
         <h1>Taler og foredrag fra Folkemødet</h1>
-        <p class="hero-lead">Se debatter og foredrag fra Folkemødet på Bornholm. Køb en enkelt video eller et årspas til alle videoer fra ét år.</p>
+        <p class="hero-lead">Se debatter og foredrag fra Folkemødet på Bornholm. Køb en enkelt video eller et årspas til
+            alle videoer fra ét år.</p>
     </section>
 
     <!--
@@ -53,7 +55,8 @@
             <div class="year-pass">
                 <p>
                     Årspas <span th:text="${group.year}">2026</span>:
-                    <strong th:text="${#numbers.formatDecimal(group.yearPassPrice, 1, 'POINT', 2, 'COMMA')} + ' kr.'">299,00 kr.</strong>
+                    <strong th:text="${#numbers.formatDecimal(group.yearPassPrice, 1, 'POINT', 2, 'COMMA')} + ' kr.'">299,00
+                        kr.</strong>
                 </p>
                 <!-- Buying requires login. The link goes to "Bekræft køb", where the purchase is started.
                      No buy button if the user already has the year pass, or is an admin (watches for free). -->
@@ -62,7 +65,8 @@
                     <a th:unless="${access.admin or access.hasYearPass(group.eventId)}" class="button"
                        th:href="@{/checkout/year-pass/{eventId}(eventId=${group.eventId})}">Køb årspas</a>
                 </th:block>
-                <a sec:authorize="isAnonymous()" class="button button-secondary" th:href="@{/login}">Log ind for at købe</a>
+                <a sec:authorize="isAnonymous()" class="button button-secondary" th:href="@{/login}">Log ind for at
+                    købe</a>
             </div>
         </div>
 
@@ -87,7 +91,8 @@
                          class="thumbnail" width="320" height="180" loading="lazy">
                     <div th:unless="${video.thumbnailUrl}" class="thumbnail thumbnail-placeholder"
                          role="img" th:aria-label="'Intet billede til ' + ${video.title}"
-                         th:text="${owned} ? '▶' : ''">▶</div>
+                         th:text="${owned} ? '▶' : ''">▶
+                    </div>
                     <span th:unless="${owned}" class="lock-badge">
                         <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
                             <path fill="currentColor"
@@ -98,12 +103,14 @@
                 </a>
                 <h3 th:text="${video.title}">Videotitel</h3>
                 <p class="speakers" th:unless="${video.speakerNames.isEmpty()}">
-                    <span th:text="${#strings.listJoin(video.speakerNames, ', ')}">Navn, Navn</span>
+                    <!-- Each name opens the speaker's profile -->
+                    <span th:replace="~{fragments/speakers :: links(${video.speakers})}">Navn, Navn</span>
                 </p>
                 <p class="description" th:if="${video.description}" th:text="${video.description}">Beskrivelse</p>
                 <p class="status">
                     <!-- No price under videos the user can already watch (bought, year pass or admin) -->
-                    <span th:unless="${owned}" th:text="${#numbers.formatDecimal(video.price, 1, 'POINT', 2, 'COMMA')} + ' kr.'">49,00 kr.</span>
+                    <span th:unless="${owned}"
+                          th:text="${#numbers.formatDecimal(video.price, 1, 'POINT', 2, 'COMMA')} + ' kr.'">49,00 kr.</span>
                     <span th:if="${video.durationMinutes}"
                           th:text="${(owned ? '' : '· ') + video.durationMinutes + ' min.'}">· 45 min.</span>
                     <span th:unless="${video.available}">(kommer snart)</span>

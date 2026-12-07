@@ -11,10 +11,20 @@ public class PurchaseOverview {
 
     private final List<ActiveYearPass> activeYearPasses;
     private final List<PurchaseRow> purchases;
+    private final List<LibraryVideo> videos;
 
+    /**
+     * Without videos – for pages and tests that only need the year passes and the purchase list.
+     */
     public PurchaseOverview(List<ActiveYearPass> activeYearPasses, List<PurchaseRow> purchases) {
+        this(activeYearPasses, purchases, List.of());
+    }
+
+    public PurchaseOverview(List<ActiveYearPass> activeYearPasses, List<PurchaseRow> purchases,
+                            List<LibraryVideo> videos) {
         this.activeYearPasses = List.copyOf(activeYearPasses);
         this.purchases = List.copyOf(purchases);
+        this.videos = List.copyOf(videos);
     }
 
     public List<ActiveYearPass> getActiveYearPasses() {
@@ -25,7 +35,20 @@ public class PurchaseOverview {
         return purchases;
     }
 
-    /** Samlet beløb for alle køb. */
+    /**
+     * Every video the customer can watch: bought on its own or included in a year pass. Each video once.
+     */
+    public List<LibraryVideo> getVideos() {
+        return videos;
+    }
+
+    public boolean isEmpty() {
+        return purchases.isEmpty();
+    }
+
+    /**
+     * Samlet beløb for alle køb.
+     */
     public BigDecimal getTotalAmount() {
         return purchases.stream()
                 .map(PurchaseRow::getAmount)

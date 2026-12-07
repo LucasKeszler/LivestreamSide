@@ -19,18 +19,20 @@ public interface VideoService {
      * Creates a video in an event, so it is shown in the catalogue.
      * Only the reference to the video service is stored, never the file itself.
      * If no reference is given yet, the video shows as "kommer snart" until it is attached.
-     * Speakers are reused if a speaker with the same name (ignoring case) exists, otherwise created.
+     * The speakers are existing speaker profiles (created first under Admin – Talere).
      *
-     * @param speakerNames   speaker names; blanks are ignored and duplicates only added once; at least one is required
+     * @param speakerIds     ids of the chosen speaker profiles; duplicates are only added once; at least one is required
      * @param videoReference the video's id at the video service, or null/blank if not uploaded yet
      * @throws NotFoundException                   if the event does not exist
      * @throws VideoReferenceAlreadyInUseException if another video already has the reference
-     * @throws IllegalArgumentException            if no speaker name is given
+     * @throws IllegalArgumentException            if no speaker is chosen, or a chosen speaker does not exist
      */
     Video createVideo(Long eventId, String title, String description, Integer durationMinutes,
-                      BigDecimal price, String thumbnailUrl, List<String> speakerNames, String videoReference);
+                      BigDecimal price, String thumbnailUrl, List<Long> speakerIds, String videoReference);
 
-    /** All videos for the admin list, newest year first and then by title. Hidden videos are included. */
+    /**
+     * All videos for the admin list, newest year first and then by title. Hidden videos are included.
+     */
     List<AdminVideoRow> findAllForAdmin();
 
     /**
@@ -40,19 +42,21 @@ public interface VideoService {
      */
     VideoForm getEditForm(Long videoId);
 
-    /** The title and event of the video being edited, shown above the form. */
+    /**
+     * The title and event of the video being edited, shown above the form.
+     */
     AdminVideoRow getAdminRow(Long videoId);
 
     /**
      * Corrects a video (user story #18). The event cannot be changed; the event id in the form is ignored.
-     * Speakers are replaced by the given names (reused or created as in {@link #createVideo}).
+     * The speakers are replaced by the chosen speaker profiles.
      *
      * @throws NotFoundException                   if the video does not exist
      * @throws VideoReferenceAlreadyInUseException if another video already has the reference
-     * @throws IllegalArgumentException            if no speaker name is given
+     * @throws IllegalArgumentException            if no speaker is chosen, or a chosen speaker does not exist
      */
     void updateVideo(Long videoId, String title, String description, Integer durationMinutes,
-                     BigDecimal price, String thumbnailUrl, List<String> speakerNames, String videoReference);
+                     BigDecimal price, String thumbnailUrl, List<Long> speakerIds, String videoReference);
 
     /**
      * Hides or shows a video (user story #18). Hidden videos are not shown in the catalogue or search

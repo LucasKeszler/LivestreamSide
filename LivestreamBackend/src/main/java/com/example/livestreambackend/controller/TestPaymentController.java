@@ -29,7 +29,9 @@ public class TestPaymentController {
         this.purchaseService = purchaseService;
     }
 
-    /** Shows the order summary. Only the owner of the purchase can see it. */
+    /**
+     * Shows the order summary. Only the owner of the purchase can see it.
+     */
     @GetMapping("/{paymentReference}")
     public String showPaymentPage(@PathVariable String paymentReference, Principal principal, Model model) {
         model.addAttribute("purchase", purchaseService.getPendingPurchase(principal.getName(), paymentReference));
@@ -51,7 +53,9 @@ public class TestPaymentController {
         return "redirect:/my-purchases?paid";
     }
 
-    /** The customer regrets and cancels the payment. */
+    /**
+     * The customer regrets and cancels the payment.
+     */
     @PostMapping("/{paymentReference}/cancel")
     public String cancel(@PathVariable String paymentReference, Principal principal) {
         purchaseService.getPendingPurchase(principal.getName(), paymentReference);

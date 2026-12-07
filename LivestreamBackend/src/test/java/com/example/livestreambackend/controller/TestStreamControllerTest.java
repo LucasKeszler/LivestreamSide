@@ -13,7 +13,9 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-/** Uses the real signer, so the whole "signed and time-limited" check is tested through HTTP. */
+/**
+ * Uses the real signer, so the whole "signed and time-limited" check is tested through HTTP.
+ */
 @WebMvcTest(TestStreamController.class)
 @Import({SecurityConfig.class, PlaybackUrlSigner.class})
 class TestStreamControllerTest {

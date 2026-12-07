@@ -54,12 +54,16 @@ public class AdminVideoRow {
         return price;
     }
 
-    /** False until the video file is uploaded to the video service (videoReference is null). */
+    /**
+     * False until the video file is uploaded to the video service (videoReference is null).
+     */
     public boolean isAvailable() {
         return available;
     }
 
-    /** Hidden from the catalogue and search (user story #18). */
+    /**
+     * Hidden from the catalogue and search (user story #18).
+     */
     public boolean isHidden() {
         return hidden;
     }

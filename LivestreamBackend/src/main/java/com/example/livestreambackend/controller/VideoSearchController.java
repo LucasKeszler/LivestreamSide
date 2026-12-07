@@ -17,9 +17,9 @@ import java.util.List;
  * Uses GET with query parameters, e.g. /search?q=klima&year=2026,
  * so a search can be bookmarked or shared as a link.
  * <p>
- * While the user types, search.js asks for {@code /search?q=...&partial} and gets only the result list
- * back (the "results" fragment of search.html), so the results update without reloading the page.
- * Without JavaScript the normal form still works.
+ * The search field is in the header on every page. While the user types, header-search.js asks for
+ * {@code /search?suggest&q=...} and shows the suggestions under the field (fragments/search-suggestions.html).
+ * Enter opens this page with all results. Without JavaScript the header form still works.
  */
 @Controller
 public class VideoSearchController {
@@ -48,18 +48,22 @@ public class VideoSearchController {
         return "search";
     }
 
-    /** Only the result list, for live search while typing. Same search, same template, no page around it. */
-    @GetMapping(value = "/search", params = "partial")
-    public String searchResults(@RequestParam(name = "q", required = false) String query,
-                                @RequestParam(required = false) Integer year,
-                                Principal principal,
-                                Model model) {
-        model.addAttribute("results", videoSearchService.search(query, year));
+    /**
+     * Suggestions under the header search field while typing: matching speakers and videos, only the list.
+     */
+    @GetMapping(value = "/search", params = "suggest")
+    public String suggestions(@RequestParam(name = "q", required = false) String query,
+                              Principal principal,
+                              Model model) {
+        model.addAttribute("speakers", videoSearchService.searchSpeakers(query));
+        model.addAttribute("results", videoSearchService.search(query, null));
         model.addAttribute("access", accessFor(principal));
-        return "search :: results";
+        return "fragments/search-suggestions :: suggestions";
     }
 
-    /** Decides which results get a lock – same rule as the front page. principal is null for guests. */
+    /**
+     * Decides which results get a lock – same rule as the front page. principal is null for guests.
+     */
     private VideoAccess accessFor(Principal principal) {
         return purchaseService.getVideoAccess(principal == null ? null : principal.getName());
     }

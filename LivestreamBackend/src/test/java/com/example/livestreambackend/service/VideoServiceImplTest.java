@@ -13,6 +13,7 @@ import com.example.livestreambackend.repository.VideoRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -31,6 +32,8 @@ class VideoServiceImplTest {
     private VideoService videoService;
 
     private Event event2026;
+    private Speaker mette;
+    private Speaker lars;
 
     @BeforeEach
     void setUp() {
@@ -43,12 +46,29 @@ class VideoServiceImplTest {
         when(eventRepository.findById(1L)).thenReturn(Optional.of(event2026));
         // save returns the object it was given, like the real repository does
         when(videoRepository.saveAndFlush(any(Video.class))).thenAnswer(inv -> inv.getArgument(0));
-        when(speakerRepository.save(any(Speaker.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        // Two existing speaker profiles (created first under Admin – Talere)
+        mette = speaker(1L, "Mette Hansen");
+        lars = speaker(2L, "Lars Jensen");
+        when(speakerRepository.findAllById(any())).thenAnswer(inv -> {
+            List<Speaker> found = new java.util.ArrayList<>();
+            for (Object id : (Iterable<?>) inv.getArgument(0)) {
+                if (Long.valueOf(1L).equals(id)) found.add(mette);
+                if (Long.valueOf(2L).equals(id)) found.add(lars);
+            }
+            return found;
+        });
     }
 
-    private Video create(List<String> speakerNames, String videoReference) {
+    private static Speaker speaker(Long id, String name) {
+        Speaker speaker = new Speaker(name);
+        ReflectionTestUtils.setField(speaker, "id", id);
+        return speaker;
+    }
+
+    private Video create(List<Long> speakerIds, String videoReference) {
         return videoService.createVideo(1L, "  Klimadebat  ", "Debat om klima", 60,
-                new BigDecimal("49.00"), "", speakerNames, videoReference);
+                new BigDecimal("49.00"), "", speakerIds, videoReference);
     }
 
     private List<String> names(Video video) {
@@ -59,7 +79,7 @@ class VideoServiceImplTest {
 
     @Test
     void createVideo_savesVideoInEventWithTrimmedTitle() {
-        Video video = create(List.of("Mette Hansen"), null);
+        Video video = create(List.of(1L), null);
 
         assertThat(video.getTitle()).isEqualTo("Klimadebat");
         assertThat(video.getEvent()).isSameAs(event2026);
@@ -70,14 +90,14 @@ class VideoServiceImplTest {
 
     @Test
     void createVideo_blankThumbnailIsStoredAsNull() {
-        assertThat(create(List.of("Mette Hansen"), null).getThumbnailUrl()).isNull();
+        assertThat(create(List.of(1L), null).getThumbnailUrl()).isNull();
     }
 
     // --- Reference to the video service ---
 
     @Test
     void createVideo_storesTrimmedReference_andIsAvailable() {
-        Video video = create(List.of("Mette Hansen"), "  abc-123  ");
+        Video video = create(List.of(1L), "  abc-123  ");
 
         assertThat(video.getVideoReference()).isEqualTo("abc-123");
         assertThat(video.isAvailable()).isTrue();
@@ -85,7 +105,7 @@ class VideoServiceImplTest {
 
     @Test
     void createVideo_blankReference_isNotAvailableYet() {
-        Video video = create(List.of("Mette Hansen"), "   ");
+        Video video = create(List.of(1L), "   ");
 
         assertThat(video.getVideoReference()).isNull();
         assertThat(video.isAvailable()).isFalse();
@@ -95,7 +115,7 @@ class VideoServiceImplTest {
     void createVideo_referenceAlreadyUsed_throws_andSavesNothing() {
         when(videoRepository.existsByVideoReference("abc-123")).thenReturn(true);
 
-        assertThatThrownBy(() -> create(List.of("Mette Hansen"), "abc-123"))
+        assertThatThrownBy(() -> create(List.of(1L), "abc-123"))
                 .isInstanceOf(VideoReferenceAlreadyInUseException.class);
         verify(videoRepository, never()).saveAndFlush(any());
     }
@@ -105,42 +125,38 @@ class VideoServiceImplTest {
         when(videoRepository.saveAndFlush(any(Video.class)))
                 .thenThrow(new DataIntegrityViolationException("duplicate"));
 
-        assertThatThrownBy(() -> create(List.of("Mette Hansen"), "abc-123"))
+        assertThatThrownBy(() -> create(List.of(1L), "abc-123"))
                 .isInstanceOf(VideoReferenceAlreadyInUseException.class);
     }
 
     // --- Speakers ---
 
     @Test
-    void createVideo_createsNewSpeakers() {
-        Video video = create(List.of("Mette Hansen", "Lars Jensen"), null);
+    void createVideo_usesTheChosenSpeakerProfiles_andCreatesNoNewSpeakers() {
+        Video video = create(List.of(1L, 2L), null);
 
         assertThat(names(video)).containsExactly("Lars Jensen", "Mette Hansen");
-        verify(speakerRepository, times(2)).save(any(Speaker.class));
-    }
-
-    @Test
-    void createVideo_reusesExistingSpeakerIgnoringCase() {
-        Speaker existing = new Speaker("Mette Hansen");
-        when(speakerRepository.findFirstByNameIgnoreCase("mette hansen")).thenReturn(Optional.of(existing));
-
-        Video video = create(List.of("mette hansen"), null);
-
-        assertThat(video.getSpeakers()).containsExactly(existing);
         verify(speakerRepository, never()).save(any(Speaker.class));
     }
 
     @Test
-    void createVideo_trimsNamesAndIgnoresBlanksAndDuplicates() {
-        Video video = create(List.of(" Mette Hansen ", "", "   ", "METTE HANSEN", "Lars Jensen"), null);
+    void createVideo_sameSpeakerChosenTwice_isOnlyAddedOnce() {
+        Video video = create(List.of(1L, 1L), null);
 
-        assertThat(names(video)).containsExactly("Lars Jensen", "Mette Hansen");
-        verify(speakerRepository, times(2)).save(any(Speaker.class));
+        assertThat(video.getSpeakers()).containsExactly(mette);
+    }
+
+    @Test
+    void createVideo_unknownSpeaker_throws_andSavesNothing() {
+        assertThatThrownBy(() -> create(List.of(1L, 99L), null))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("findes ikke");
+        verify(videoRepository, never()).saveAndFlush(any());
     }
 
     @Test
     void createVideo_withoutSpeakers_throws_andSavesNothing() {
-        assertThatThrownBy(() -> create(List.of(" ", ""), null))
+        assertThatThrownBy(() -> create(List.of(), null))
                 .isInstanceOf(IllegalArgumentException.class);
         verify(videoRepository, never()).saveAndFlush(any());
     }
@@ -152,7 +168,7 @@ class VideoServiceImplTest {
         when(eventRepository.findById(99L)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> videoService.createVideo(99L, "Titel", null, null,
-                new BigDecimal("49.00"), null, List.of("Mette Hansen"), null))
+                new BigDecimal("49.00"), null, List.of(1L), null))
                 .isInstanceOf(NotFoundException.class);
         verify(videoRepository, never()).saveAndFlush(any());
     }
@@ -180,7 +196,7 @@ class VideoServiceImplTest {
 
     private Video existing() {
         Video video = new Video("Klimadebat", "Gammel", 45, new BigDecimal("49.00"), null, event2026, "ref-1");
-        video.addSpeaker(new Speaker("Mette Hansen"));
+        video.addSpeaker(mette);
         when(videoRepository.findWithEventAndSpeakersById(5L)).thenReturn(Optional.of(video));
         return video;
     }
@@ -192,7 +208,7 @@ class VideoServiceImplTest {
         VideoForm form = videoService.getEditForm(5L);
 
         assertThat(form.getTitle()).isEqualTo("Klimadebat");
-        assertThat(form.getSpeakerNames()).isEqualTo("Mette Hansen");
+        assertThat(form.getSpeakerIds()).containsExactly(1L);
         assertThat(form.getPrice()).isEqualByComparingTo("49.00");
         assertThat(form.getVideoReference()).isEqualTo("ref-1");
     }
@@ -200,10 +216,9 @@ class VideoServiceImplTest {
     @Test
     void updateVideo_changesDetailsSpeakersAndReference() {
         Video video = existing();
-        when(speakerRepository.findFirstByNameIgnoreCase(any())).thenReturn(Optional.empty());
 
         videoService.updateVideo(5L, " Klimadebat (rettet) ", "", 50, new BigDecimal("59.00"),
-                "https://img.example/1.jpg", List.of("Lars Jensen", " ", "lars jensen"), "ref-2");
+                "https://img.example/1.jpg", List.of(2L), "ref-2");
 
         assertThat(video.getTitle()).isEqualTo("Klimadebat (rettet)");
         assertThat(video.getDescription()).isNull();
@@ -219,9 +234,8 @@ class VideoServiceImplTest {
     @Test
     void updateVideo_blankReferenceMakesTheVideoComingSoon() {
         Video video = existing();
-        when(speakerRepository.findFirstByNameIgnoreCase(any())).thenReturn(Optional.empty());
 
-        videoService.updateVideo(5L, "Klimadebat", null, 45, new BigDecimal("49.00"), null, List.of("Mette Hansen"), " ");
+        videoService.updateVideo(5L, "Klimadebat", null, 45, new BigDecimal("49.00"), null, List.of(1L), " ");
 
         assertThat(video.isAvailable()).isFalse();
     }
@@ -232,7 +246,7 @@ class VideoServiceImplTest {
         when(videoRepository.existsByVideoReferenceAndIdNot("ref-2", 5L)).thenReturn(true);
 
         assertThatThrownBy(() -> videoService.updateVideo(5L, "Ny titel", null, 45, new BigDecimal("49.00"),
-                null, List.of("Mette Hansen"), "ref-2"))
+                null, List.of(1L), "ref-2"))
                 .isInstanceOf(VideoReferenceAlreadyInUseException.class);
         // All or nothing: nothing was changed
         assertThat(video.getTitle()).isEqualTo("Klimadebat");
@@ -243,7 +257,7 @@ class VideoServiceImplTest {
         existing();
 
         assertThatThrownBy(() -> videoService.updateVideo(5L, "Klimadebat", null, 45, new BigDecimal("49.00"),
-                null, List.of(" "), null))
+                null, List.of(), null))
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
@@ -251,7 +265,7 @@ class VideoServiceImplTest {
     void updateVideo_unknownVideoThrowsNotFound() {
         when(videoRepository.findWithEventAndSpeakersById(99L)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> videoService.updateVideo(99L, "x", null, 1, BigDecimal.ONE, null, List.of("a"), null))
+        assertThatThrownBy(() -> videoService.updateVideo(99L, "x", null, 1, BigDecimal.ONE, null, List.of(1L), null))
                 .isInstanceOf(NotFoundException.class);
     }
 

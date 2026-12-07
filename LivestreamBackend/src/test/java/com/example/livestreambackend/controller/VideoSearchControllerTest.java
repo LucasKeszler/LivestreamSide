@@ -1,6 +1,8 @@
 package com.example.livestreambackend.controller;
 
 import com.example.livestreambackend.config.SecurityConfig;
+import com.example.livestreambackend.dto.SpeakerRef;
+import com.example.livestreambackend.dto.SpeakerSuggestion;
 import com.example.livestreambackend.dto.VideoAccess;
 import com.example.livestreambackend.dto.VideoSearchResult;
 import com.example.livestreambackend.service.PurchaseService;
@@ -49,7 +51,7 @@ class VideoSearchControllerTest {
 
     private VideoSearchResult klimadebat() {
         return new VideoSearchResult(1L, 10L, "Klimadebat", 2026, "Folkemødet 2026",
-                List.of("Mette Hansen"), new BigDecimal("49.00"), true, "https://cdn.example/klima.jpg");
+                List.of(new SpeakerRef(5L, "Mette Hansen")), new BigDecimal("49.00"), true, "https://cdn.example/klima.jpg");
     }
 
     @Test
@@ -62,19 +64,43 @@ class VideoSearchControllerTest {
     }
 
     @Test
-    void partialSearch_returnsOnlyTheResultList_forLiveSearchWhileTyping() throws Exception {
+    void suggestions_returnOnlyTheList_forTheHeaderSearchWhileTyping() throws Exception {
         when(videoSearchService.search("afs", null)).thenReturn(List.of(
                 new VideoSearchResult(7L, 20L, "Afslutningsdebat 2025", 2025, "Folkemødet 2025",
                         List.of(), new BigDecimal("49.00"), true, null)));
 
-        mockMvc.perform(get("/search").param("partial", "").param("q", "afs"))
+        mockMvc.perform(get("/search").param("suggest", "").param("q", "afs"))
                 .andExpect(status().isOk())
-                .andExpect(view().name("search :: results"))
+                .andExpect(view().name("fragments/search-suggestions :: suggestions"))
                 .andExpect(content().string(containsString("Afslutningsdebat 2025")))
                 .andExpect(content().string(containsString("href=\"/videos/7\"")))
                 // Only the list, not the whole page with header, form and footer
                 .andExpect(content().string(not(containsString("<form"))))
                 .andExpect(content().string(not(containsString("<footer"))));
+    }
+
+    @Test
+    void suggestions_showAtMostEightVideos_andNoShowAllLink() throws Exception {
+        List<VideoSearchResult> many = java.util.stream.LongStream.rangeClosed(1, 10)
+                .mapToObj(id -> new VideoSearchResult(id, 20L, "Debat " + id, 2025, "Folkemødet 2025",
+                        List.of(), new BigDecimal("49.00"), true, null))
+                .toList();
+        when(videoSearchService.search("debat", null)).thenReturn(many);
+
+        String html = mockMvc.perform(get("/search").param("suggest", "").param("q", "debat"))
+                .andReturn().getResponse().getContentAsString();
+
+        assertEquals(8, html.split("class=\"search-suggestion\"", -1).length - 1);
+        // Enter opens all results, so there is no "show all" link
+        assertTrue(!html.contains("Se alle"));
+    }
+
+    @Test
+    void suggestionsIgnoreTheYear_andAreFoundAcrossAllYears() throws Exception {
+        mockMvc.perform(get("/search").param("suggest", "").param("q", "klima").param("year", "2025"))
+                .andExpect(status().isOk());
+
+        verify(videoSearchService).search("klima", null);
     }
 
     @Test
@@ -91,26 +117,44 @@ class VideoSearchControllerTest {
     }
 
     @Test
-    void wholeResultBox_isTheLink() throws Exception {
+    void resultTitle_linksToTheVideo_andSpeakersLinkToTheirProfiles() throws Exception {
         when(videoSearchService.search("klima", null)).thenReturn(List.of(klimadebat()));
 
         mockMvc.perform(get("/search").param("q", "klima"))
-                .andExpect(content().string(containsString("class=\"search-result\" href=\"/videos/1\"")));
+                .andExpect(content().string(containsString("class=\"search-result-link\" href=\"/videos/1\"")))
+                .andExpect(content().string(containsString("class=\"speaker-link\" href=\"/speakers/5\"")));
     }
 
     @Test
-    void partialSearch_isPublicForGuests_andShowsNoResultsMessage() throws Exception {
+    void suggestions_arePublicForGuests_andShowNoResultsMessage() throws Exception {
         when(videoSearchService.search("xyz", null)).thenReturn(List.of());
 
-        mockMvc.perform(get("/search").param("partial", "").param("q", "xyz"))
+        mockMvc.perform(get("/search").param("suggest", "").param("q", "xyz"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("Ingen videoer matcher")));
+                .andExpect(content().string(containsString("Ingen videoer eller talere matcher")));
     }
 
     @Test
-    void searchPage_loadsTheLiveSearchScript() throws Exception {
+    void header_hasTheSearchField_andLoadsItsScript() throws Exception {
         mockMvc.perform(get("/search"))
-                .andExpect(content().string(containsString("/js/search.js")));
+                .andExpect(content().string(containsString("class=\"header-search\"")))
+                .andExpect(content().string(containsString("/js/header-search.js")));
+    }
+
+    @Test
+    void page_usesTheLogoAsTheBrowserTabIcon() throws Exception {
+        mockMvc.perform(get("/search"))
+                .andExpect(content().string(containsString(
+                        "<link rel=\"icon\" type=\"image/svg+xml\" href=\"/images/logo.svg\">")));
+    }
+
+    @Test
+    void resultPage_keepsTheSearchTextInTheHeaderField_andShowsItInTheHeading() throws Exception {
+        when(videoSearchService.search("klima", null)).thenReturn(List.of(klimadebat()));
+
+        mockMvc.perform(get("/search").param("q", "klima"))
+                .andExpect(content().string(containsString("value=\"klima\"")))
+                .andExpect(content().string(containsString("Resultater for »klima«")));
     }
 
     @Test
@@ -176,7 +220,7 @@ class VideoSearchControllerTest {
         mockMvc.perform(get("/search").param("q", "klima"))
                 .andExpect(content().string(not(containsString("lock-badge"))))
                 .andExpect(content().string(not(containsString("49,00 kr."))))
-                .andExpect(content().string(containsString("class=\"search-result\" href=\"/videos/1/watch\"")));
+                .andExpect(content().string(containsString("class=\"search-result-link\" href=\"/videos/1/watch\"")));
     }
 
     @Test
@@ -198,10 +242,36 @@ class VideoSearchControllerTest {
 
     @Test
     @WithMockUser(username = "kunde@example.com")
-    void partialSearch_alsoShowsTheLocks() throws Exception {
+    void suggestions_alsoShowTheLocks() throws Exception {
         when(videoSearchService.search("klima", null)).thenReturn(List.of(klimadebat()));
 
-        mockMvc.perform(get("/search").param("partial", "").param("q", "klima"))
+        mockMvc.perform(get("/search").param("suggest", "").param("q", "klima"))
                 .andExpect(content().string(containsString("lock-badge")));
+    }
+
+    @Test
+    void suggestions_showMatchingSpeakers_withPicture_orDefaultPicture() throws Exception {
+        when(videoSearchService.searchSpeakers("an")).thenReturn(List.of(
+                new SpeakerSuggestion(1L, "Anna Holm", "https://cdn.example/anna.jpg", 1),
+                new SpeakerSuggestion(2L, "Jonas Berg", null, 3)));
+
+        mockMvc.perform(get("/search").param("suggest", "").param("q", "an"))
+                .andExpect(content().string(containsString("Talere")))
+                .andExpect(content().string(containsString("Anna Holm")))
+                .andExpect(content().string(containsString("src=\"https://cdn.example/anna.jpg\"")))
+                .andExpect(content().string(containsString("1 video")))
+                .andExpect(content().string(containsString("3 videoer")))
+                .andExpect(content().string(containsString("speaker-avatar-default")))
+                // A speaker opens their profile
+                .andExpect(content().string(containsString("href=\"/speakers/2\"")));
+    }
+
+    @Test
+    void suggestions_withoutSpeakers_haveNoSpeakerHeading() throws Exception {
+        when(videoSearchService.search("klima", null)).thenReturn(List.of(klimadebat()));
+
+        mockMvc.perform(get("/search").param("suggest", "").param("q", "klima"))
+                .andExpect(content().string(not(containsString(">Talere<"))))
+                .andExpect(content().string(containsString(">Videoer<")));
     }
 }

@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Opret konto</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="icon" type="image/svg+xml" th:href="@{/images/logo.svg}">
 </head>
 <body>
 <header th:replace="~{fragments/header :: header}"></header>
@@ -39,7 +40,8 @@
 
             <div class="form-field">
                 <label for="confirmPassword">Gentag adgangskode</label>
-                <input id="confirmPassword" type="password" th:field="*{confirmPassword}" autocomplete="new-password" required>
+                <input id="confirmPassword" type="password" th:field="*{confirmPassword}" autocomplete="new-password"
+                       required>
                 <p class="error" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></p>
             </div>
 

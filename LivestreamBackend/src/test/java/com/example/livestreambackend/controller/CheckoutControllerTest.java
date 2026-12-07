@@ -113,7 +113,9 @@ class CheckoutControllerTest {
         verify(purchaseService, never()).buyYearPass(any(), any());
     }
 
-    /** A started purchase, as PurchaseService returns it: only the payment reference is used here. */
+    /**
+     * A started purchase, as PurchaseService returns it: only the payment reference is used here.
+     */
     private static Purchase startedPurchase(String paymentReference) {
         Purchase purchase = mock(Purchase.class);
         when(purchase.getPaymentReference()).thenReturn(paymentReference);

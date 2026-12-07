@@ -16,25 +16,30 @@
 -- and restart the app (INSERT IGNORE does not update rows that already exist).
 
 -- ---------- Accounts (passwords are BCrypt hashes) ----------
-INSERT IGNORE INTO users (id, email, name, password_hash, role, created_at) VALUES
+INSERT
+IGNORE INTO users (id, email, name, password_hash, role, created_at) VALUES
 (1, 'admin@folkemoedet.dk', 'Admin', '$2a$10$uG5fk/xZSu.q1qkhPJwl8ePBvsBnnNBx3DRj6QFfAl/Yr./1t9BIa', 'ADMIN', NOW()),
 (2, 'kunde@folkemoedet.dk', 'Test Kunde', '$2a$10$TNpt/wdFFuV.aMTN/aEnXuxXnGOl6zugVOx4gc./ohKwmpFfeAD8W', 'USER', NOW());
 
 -- ---------- Events (one per year) ----------
-INSERT IGNORE INTO event (id, title, event_year, location, year_pass_price) VALUES
+INSERT
+IGNORE INTO event (id, title, event_year, location, year_pass_price) VALUES
 (1, 'Folkemødet 2025', 2025, 'Allinge', 299.00),
 (2, 'Folkemødet 2024', 2024, 'Allinge', 249.00);
 
 -- ---------- Speakers ----------
-INSERT IGNORE INTO speaker (id, name, title, organization, bio) VALUES
-(1, 'Anna Holm', 'Klimaforsker', 'Københavns Universitet', 'Forsker i klimatilpasning og grøn omstilling.'),
-(2, 'Jonas Berg', 'Direktør', 'Dansk Erhvervsforum', 'Arbejder med erhvervslivets rolle i den grønne omstilling.'),
-(3, 'Mette Lund', 'Journalist', 'Bornholms Avis', 'Dækker lokalpolitik og demokrati på Bornholm.'),
-(4, 'Peter Skov', 'Formand', 'Ungdomsrådet', 'Taler for unges stemme i dansk politik.'),
-(5, 'Sara Nielsen', 'Professor', 'Aarhus Universitet', 'Forsker i kunstig intelligens og samfund.');
+-- birth_date: the age on the profile is calculated from it
+INSERT
+IGNORE INTO speaker (id, name, birth_date, title, organization, bio) VALUES
+(1, 'Anna Holm', '1981-04-12', 'Klimaforsker', 'Københavns Universitet', 'Forsker i klimatilpasning og grøn omstilling.'),
+(2, 'Jonas Berg', '1974-09-30', 'Direktør', 'Dansk Erhvervsforum', 'Arbejder med erhvervslivets rolle i den grønne omstilling.'),
+(3, 'Mette Lund', '1988-01-22', 'Journalist', 'Bornholms Avis', 'Dækker lokalpolitik og demokrati på Bornholm.'),
+(4, 'Peter Skov', '2003-06-05', 'Formand', 'Ungdomsrådet', 'Taler for unges stemme i dansk politik.'),
+(5, 'Sara Nielsen', '1969-11-03', 'Professor', 'Aarhus Universitet', 'Forsker i kunstig intelligens og samfund.');
 
 -- ---------- Videos ----------
-INSERT IGNORE INTO video (id, title, description, duration_minutes, price, video_reference, thumbnail_url, event_id) VALUES
+INSERT
+IGNORE INTO video (id, title, description, duration_minutes, price, video_reference, thumbnail_url, event_id) VALUES
 (1, 'Klimadebat: Hvem betaler for den grønne omstilling?', 'Forskere og erhvervsliv diskuterer, hvordan regningen for klimaet skal fordeles.', 45, 49.00,
    'demo-video-1', NULL, 1),
 (2, 'Unge og demokrati', 'Hvordan får vi flere unge til at stemme og engagere sig?', 30, 39.00,
@@ -55,7 +60,8 @@ INSERT IGNORE INTO video (id, title, description, duration_minutes, price, video
    NULL, NULL, 1);
 
 -- ---------- Which speakers are in which video ----------
-INSERT IGNORE INTO video_speaker (video_id, speaker_id) VALUES
+INSERT
+IGNORE INTO video_speaker (video_id, speaker_id) VALUES
 (1, 1), (1, 2),
 (2, 4), (2, 3),
 (3, 5),

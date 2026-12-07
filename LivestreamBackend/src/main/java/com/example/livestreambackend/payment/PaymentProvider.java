@@ -20,7 +20,7 @@ public interface PaymentProvider {
      *
      * @param purchase the PENDING purchase to be paid; its amount is the price to charge
      * @return the provider's unique reference for this payment, used to find the purchase
-     *         when the provider reports that the payment was completed or cancelled
+     * when the provider reports that the payment was completed or cancelled
      */
     String startPayment(Purchase purchase);
 }

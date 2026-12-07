@@ -2,7 +2,9 @@ package com.example.livestreambackend.dto;
 
 import java.math.BigDecimal;
 
-/** Ordreoversigten på "Bekræft køb"-siden: hvad kunden køber, og hvad det koster. */
+/**
+ * Ordreoversigten på "Bekræft køb"-siden: hvad kunden køber, og hvad det koster.
+ */
 public class CheckoutSummary {
 
     private final String typeLabel;
@@ -17,7 +19,9 @@ public class CheckoutSummary {
         this.price = price;
     }
 
-    /** "Video" eller "Årspas". */
+    /**
+     * "Video" eller "Årspas".
+     */
     public String getTypeLabel() {
         return typeLabel;
     }
@@ -26,7 +30,9 @@ public class CheckoutSummary {
         return title;
     }
 
-    /** Fx "Folkemødet 2026" for en video eller "Adgang til alle videoer fra 2026" for et årspas. */
+    /**
+     * Fx "Folkemødet 2026" for en video eller "Adgang til alle videoer fra 2026" for et årspas.
+     */
     public String getDetails() {
         return details;
     }

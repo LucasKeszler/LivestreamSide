@@ -24,7 +24,9 @@ public record Receipt(Long receiptNumber,
                       BigDecimal amount,
                       CompanyInfo company) {
 
-    /** 25 % VAT on top of the price is 20 % of a price that already includes it. */
+    /**
+     * 25 % VAT on top of the price is 20 % of a price that already includes it.
+     */
     private static final BigDecimal VAT_SHARE_OF_GROSS = new BigDecimal("0.20");
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
 
@@ -43,21 +45,21 @@ public record Receipt(Long receiptNumber,
     public String body() {
         return """
                 Hej %s
-
+                
                 Tak for dit køb. Her er din kvittering.
-
+                
                 Kvittering nr.: %d
                 Dato: %s
                 Betalingsreference: %s
-
+                
                 %s: %s
-
+                
                 Pris ekskl. moms: %s
                 Moms (25 %%): %s
                 I alt inkl. moms: %s
-
+                
                 Du kan se alle dine køb under "Mine køb" på siden.
-
+                
                 Med venlig hilsen
                 %s
                 CVR: %s
@@ -78,7 +80,9 @@ public record Receipt(Long receiptNumber,
                 company.getEmail());
     }
 
-    /** Same format as the pages: 1.234,50 kr. */
+    /**
+     * Same format as the pages: 1.234,50 kr.
+     */
     static String formatKroner(BigDecimal value) {
         DecimalFormat format = new DecimalFormat("#,##0.00", DecimalFormatSymbols.getInstance(Locale.of("da", "DK")));
         return format.format(value) + " kr.";

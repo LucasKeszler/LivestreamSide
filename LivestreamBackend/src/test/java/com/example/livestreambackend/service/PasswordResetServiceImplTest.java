@@ -23,7 +23,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
-/** Unit tests for "Glemt adgangskode". Repositories, encoder and mail sender are mocks; the clock is fixed. */
+/**
+ * Unit tests for "Glemt adgangskode". Repositories, encoder and mail sender are mocks; the clock is fixed.
+ */
 class PasswordResetServiceImplTest {
 
     private static final String EMAIL = "mads@example.com";
@@ -53,7 +55,9 @@ class PasswordResetServiceImplTest {
                 "http://localhost:8080", Duration.ofMinutes(60), Clock.fixed(time, ZoneOffset.UTC));
     }
 
-    /** Requests a reset and returns the token from the link in the mail. */
+    /**
+     * Requests a reset and returns the token from the link in the mail.
+     */
     private String requestAndReadToken() {
         serviceAt(START).requestReset(" Mads@Example.com ");
         ArgumentCaptor<String> body = ArgumentCaptor.forClass(String.class);
@@ -63,7 +67,9 @@ class PasswordResetServiceImplTest {
         return matcher.group(1);
     }
 
-    /** Makes the repository find the token that was saved in requestReset. */
+    /**
+     * Makes the repository find the token that was saved in requestReset.
+     */
     private PasswordResetToken savedToken(String rawToken) {
         ArgumentCaptor<PasswordResetToken> saved = ArgumentCaptor.forClass(PasswordResetToken.class);
         verify(tokenRepository).save(saved.capture());

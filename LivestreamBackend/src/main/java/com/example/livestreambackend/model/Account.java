@@ -32,7 +32,8 @@ public class Account {
         return email.trim().toLowerCase();
     }
 
-    protected Account() {}
+    protected Account() {
+    }
 
     public Account(String email, String name, String passwordHash, Role role) {
         this.email = normalizeEmail(email);

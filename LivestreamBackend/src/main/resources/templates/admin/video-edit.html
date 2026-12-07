@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title th:text="'Rediger ' + ${video.title} + ' – Admin'">Rediger video – Admin</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="icon" type="image/svg+xml" th:href="@{/images/logo.svg}">
 </head>
 <body>
 <header th:replace="~{fragments/header :: header}"></header>
@@ -38,11 +39,8 @@
             <input id="title" type="text" th:field="*{title}" required>
             <p class="error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></p>
         </div>
-        <div class="form-field">
-            <label for="speakerNames">Talere (mindst én, adskilt med komma)</label>
-            <input id="speakerNames" type="text" th:field="*{speakerNames}" required>
-            <p class="error" th:if="${#fields.hasErrors('speakerNames')}" th:errors="*{speakerNames}"></p>
-        </div>
+        <!-- Choose existing speaker profiles in a search field (created first under Admin – Talere) -->
+        <div th:replace="~{admin/speaker-picker :: picker}"></div>
         <div class="form-field">
             <label for="description">Beskrivelse</label>
             <textarea id="description" th:field="*{description}" rows="4"></textarea>

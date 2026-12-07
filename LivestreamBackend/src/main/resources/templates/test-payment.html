@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Testbetaling</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="icon" type="image/svg+xml" th:href="@{/images/logo.svg}">
 </head>
 <body>
 <header th:replace="~{fragments/header :: header}"></header>
@@ -32,7 +33,9 @@
             </dd>
 
             <dt>Pris</dt>
-            <dd th:text="${#numbers.formatDecimal(purchase.amount, 1, 'POINT', 2, 'COMMA')} + ' kr. inkl. moms'">49,00 kr. inkl. moms</dd>
+            <dd th:text="${#numbers.formatDecimal(purchase.amount, 1, 'POINT', 2, 'COMMA')} + ' kr. inkl. moms'">49,00
+                kr. inkl. moms
+            </dd>
 
             <dt>Betalingsreference</dt>
             <dd><code th:text="${purchase.paymentReference}">fakePayment_…</code></dd>

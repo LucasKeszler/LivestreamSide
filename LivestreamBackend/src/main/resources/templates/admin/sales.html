@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Admin – Salg</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="icon" type="image/svg+xml" th:href="@{/images/logo.svg}">
 </head>
 <body>
 <header th:replace="~{fragments/header :: header}"></header>
@@ -16,6 +17,7 @@
     <h1>Admin</h1>
     <ul class="admin-tabs">
         <li><a th:href="@{/admin/videos}">Videoer</a></li>
+        <li><a th:href="@{/admin/speakers}">Talere</a></li>
         <li><a th:href="@{/admin/events}">Events</a></li>
         <li><a th:href="@{/admin/sales}" aria-current="page">Salg</a></li>
     </ul>
@@ -47,22 +49,38 @@
             <tr th:each="row : ${sales.events}">
                 <td th:text="${row.eventTitle}">Folkemødet 2026</td>
                 <td class="number" th:text="${row.singleVideoCount}">12</td>
-                <td class="number nowrap" th:text="${#numbers.formatDecimal(row.singleVideoRevenue, 1, 'POINT', 2, 'COMMA')} + ' kr.'">588,00 kr.</td>
+                <td class="number nowrap"
+                    th:text="${#numbers.formatDecimal(row.singleVideoRevenue, 1, 'POINT', 2, 'COMMA')} + ' kr.'">588,00
+                    kr.
+                </td>
                 <td class="number" th:text="${row.yearPassCount}">3</td>
-                <td class="number nowrap" th:text="${#numbers.formatDecimal(row.yearPassRevenue, 1, 'POINT', 2, 'COMMA')} + ' kr.'">897,00 kr.</td>
+                <td class="number nowrap"
+                    th:text="${#numbers.formatDecimal(row.yearPassRevenue, 1, 'POINT', 2, 'COMMA')} + ' kr.'">897,00 kr.
+                </td>
                 <td class="number" th:text="${row.totalCount}">15</td>
-                <td class="number nowrap" th:text="${#numbers.formatDecimal(row.totalRevenue, 1, 'POINT', 2, 'COMMA')} + ' kr.'">1.485,00 kr.</td>
+                <td class="number nowrap"
+                    th:text="${#numbers.formatDecimal(row.totalRevenue, 1, 'POINT', 2, 'COMMA')} + ' kr.'">1.485,00 kr.
+                </td>
             </tr>
             </tbody>
             <tfoot>
             <tr>
                 <th>I alt</th>
                 <th class="number" th:text="${sales.singleVideoCount}">12</th>
-                <th class="number nowrap" th:text="${#numbers.formatDecimal(sales.singleVideoRevenue, 1, 'POINT', 2, 'COMMA')} + ' kr.'">588,00 kr.</th>
+                <th class="number nowrap"
+                    th:text="${#numbers.formatDecimal(sales.singleVideoRevenue, 1, 'POINT', 2, 'COMMA')} + ' kr.'">
+                    588,00 kr.
+                </th>
                 <th class="number" th:text="${sales.yearPassCount}">3</th>
-                <th class="number nowrap" th:text="${#numbers.formatDecimal(sales.yearPassRevenue, 1, 'POINT', 2, 'COMMA')} + ' kr.'">897,00 kr.</th>
+                <th class="number nowrap"
+                    th:text="${#numbers.formatDecimal(sales.yearPassRevenue, 1, 'POINT', 2, 'COMMA')} + ' kr.'">897,00
+                    kr.
+                </th>
                 <th class="number" th:text="${sales.totalCount}">15</th>
-                <th class="number nowrap" th:text="${#numbers.formatDecimal(sales.totalRevenue, 1, 'POINT', 2, 'COMMA')} + ' kr.'">1.485,00 kr.</th>
+                <th class="number nowrap"
+                    th:text="${#numbers.formatDecimal(sales.totalRevenue, 1, 'POINT', 2, 'COMMA')} + ' kr.'">1.485,00
+                    kr.
+                </th>
             </tr>
             </tfoot>
         </table>

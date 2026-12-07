@@ -47,7 +47,9 @@ public class PasswordResetServiceImpl implements PasswordResetService {
                 Duration.ofMinutes(validityMinutes), Clock.systemDefaultZone());
     }
 
-    /** For tests, so the time can be controlled. */
+    /**
+     * For tests, so the time can be controlled.
+     */
     PasswordResetServiceImpl(AccountRepository accountRepository,
                              PasswordResetTokenRepository tokenRepository,
                              PasswordEncoder passwordEncoder,
@@ -111,18 +113,20 @@ public class PasswordResetServiceImpl implements PasswordResetService {
     private String mailBody(Account account, String token) {
         return """
                 Hej %s
-
+                
                 Vi har fået en anmodning om at nulstille adgangskoden til din konto.
                 Klik på linket herunder for at vælge en ny adgangskode:
-
+                
                 %s/reset-password?token=%s
-
+                
                 Linket virker i %d minutter og kan kun bruges én gang.
                 Har du ikke bedt om at nulstille din adgangskode, kan du bare se bort fra denne mail.
                 """.formatted(account.getName(), baseUrl, token, validity.toMinutes());
     }
 
-    /** 32 random bytes, URL-safe, so the token can be put directly in the link. */
+    /**
+     * 32 random bytes, URL-safe, so the token can be put directly in the link.
+     */
     private static String newToken() {
         byte[] bytes = new byte[32];
         RANDOM.nextBytes(bytes);

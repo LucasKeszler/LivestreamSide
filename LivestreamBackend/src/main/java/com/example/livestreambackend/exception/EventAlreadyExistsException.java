@@ -2,8 +2,10 @@ package com.example.livestreambackend.exception;
 
 public class EventAlreadyExistsException extends RuntimeException {
 
-    /** Hvilket felt der er i konflikt, så controlleren kan vise fejlen ved det rigtige felt. */
-    public enum Field { YEAR, TITLE }
+    /**
+     * Hvilket felt der er i konflikt, så controlleren kan vise fejlen ved det rigtige felt.
+     */
+    public enum Field {YEAR, TITLE}
 
     private final Field field;
 

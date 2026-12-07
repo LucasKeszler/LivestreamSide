@@ -43,7 +43,9 @@ public class SalesServiceImpl implements SalesService {
         return new SalesOverview(rows);
     }
 
-    /** A year pass belongs to its event, a single video to the video's event. */
+    /**
+     * A year pass belongs to its event, a single video to the video's event.
+     */
     private Event eventOf(Purchase purchase) {
         return purchase.getType() == PurchaseType.YEAR_PASS ? purchase.getEvent() : purchase.getVideo().getEvent();
     }
@@ -60,7 +62,9 @@ public class SalesServiceImpl implements SalesService {
         return purchases.stream().filter(purchase -> purchase.getType() == type).toList();
     }
 
-    /** The amount actually paid (copied at purchase time), not the current price. */
+    /**
+     * The amount actually paid (copied at purchase time), not the current price.
+     */
     private BigDecimal sum(List<Purchase> purchases) {
         return purchases.stream().map(Purchase::getAmount).reduce(BigDecimal.ZERO, BigDecimal::add);
     }

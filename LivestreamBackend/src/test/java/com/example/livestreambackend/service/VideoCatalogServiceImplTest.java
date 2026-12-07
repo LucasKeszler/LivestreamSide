@@ -1,9 +1,6 @@
 package com.example.livestreambackend.service;
 
-import com.example.livestreambackend.dto.CatalogPage;
-import com.example.livestreambackend.dto.CatalogVideo;
-import com.example.livestreambackend.dto.VideoDetails;
-import com.example.livestreambackend.dto.YearVideoGroup;
+import com.example.livestreambackend.dto.*;
 import com.example.livestreambackend.exception.NotFoundException;
 import com.example.livestreambackend.model.Event;
 import com.example.livestreambackend.model.Speaker;
@@ -180,7 +177,7 @@ class VideoCatalogServiceImplTest {
         VideoDetails details = catalogService.getVideoDetails(1L);
 
         // The bio is not part of the text, and null fields give no extra commas
-        assertThat(details.getSpeakers()).containsExactly(
+        assertThat(details.getSpeakers()).extracting(SpeakerInfo::getText).containsExactly(
                 "Anders Holm, Københavns Universitet",
                 "Bo Jensen",
                 "Mette Hansen, Journalist, DR");

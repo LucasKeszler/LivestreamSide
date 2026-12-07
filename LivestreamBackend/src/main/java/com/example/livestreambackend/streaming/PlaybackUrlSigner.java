@@ -40,19 +40,25 @@ public class PlaybackUrlSigner {
         this(key, Duration.ofMinutes(validityMinutes), Clock.systemUTC());
     }
 
-    /** Lets tests control the time. */
+    /**
+     * Lets tests control the time.
+     */
     PlaybackUrlSigner(String key, Duration validity, Clock clock) {
         this.key = key.getBytes(StandardCharsets.UTF_8);
         this.validity = validity;
         this.clock = clock;
     }
 
-    /** The expiry time for a link created now, in seconds since 1970 (Unix time). */
+    /**
+     * The expiry time for a link created now, in seconds since 1970 (Unix time).
+     */
     public long newExpiry() {
         return Instant.now(clock).plus(validity).getEpochSecond();
     }
 
-    /** The token for this video reference and expiry time. */
+    /**
+     * The token for this video reference and expiry time.
+     */
     public String sign(String videoReference, long expiresAt) {
         try {
             Mac mac = Mac.getInstance(ALGORITHM);
@@ -64,7 +70,9 @@ public class PlaybackUrlSigner {
         }
     }
 
-    /** True if the token belongs to this reference and expiry time, and the link has not expired. */
+    /**
+     * True if the token belongs to this reference and expiry time, and the link has not expired.
+     */
     public boolean isValid(String videoReference, long expiresAt, String token) {
         if (token == null || Instant.now(clock).getEpochSecond() > expiresAt) {
             return false;

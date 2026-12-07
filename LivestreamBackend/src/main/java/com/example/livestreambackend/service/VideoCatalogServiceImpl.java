@@ -2,6 +2,8 @@ package com.example.livestreambackend.service;
 
 import com.example.livestreambackend.dto.CatalogPage;
 import com.example.livestreambackend.dto.CatalogVideo;
+import com.example.livestreambackend.dto.SpeakerInfo;
+import com.example.livestreambackend.dto.SpeakerRef;
 import com.example.livestreambackend.dto.VideoDetails;
 import com.example.livestreambackend.dto.YearVideoGroup;
 import com.example.livestreambackend.exception.NotFoundException;
@@ -14,8 +16,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 
 @Service
@@ -41,9 +41,9 @@ public class VideoCatalogServiceImpl implements VideoCatalogService {
         Event selected = year == null
                 ? events.getFirst() // newest year
                 : events.stream()
-                        .filter(event -> event.getYear() == year)
-                        .findFirst()
-                        .orElseThrow(() -> new NotFoundException("Der er ingen videoer fra " + year));
+                .filter(event -> event.getYear() == year)
+                .findFirst()
+                .orElseThrow(() -> new NotFoundException("Der er ingen videoer fra " + year));
 
         // Hidden videos (user story #18) are not shown in the catalogue.
         List<Video> videos = videoRepository.findByEventAndHiddenFalse(selected);
@@ -68,16 +68,16 @@ public class VideoCatalogServiceImpl implements VideoCatalogService {
     }
 
     private CatalogVideo toCatalogVideo(Video video) {
-        List<String> speakerNames = video.getSpeakers().stream()
-                .map(Speaker::getName)
-                .sorted()
+        List<SpeakerRef> speakers = video.getSpeakers().stream()
+                .sorted(Comparator.comparing(Speaker::getName))
+                .map(speaker -> new SpeakerRef(speaker.getId(), speaker.getName()))
                 .toList();
 
         return new CatalogVideo(
                 video.getId(),
                 video.getTitle(),
                 video.getDescription(),
-                speakerNames,
+                speakers,
                 video.getDurationMinutes(),
                 video.getPrice(),
                 video.getThumbnailUrl(),
@@ -88,14 +88,14 @@ public class VideoCatalogServiceImpl implements VideoCatalogService {
     @Transactional(readOnly = true)
     public VideoDetails getVideoDetails(Long videoId) {
         Video video = videoRepository.findById(videoId)
-                .orElseThrow(() -> new NotFoundException("Video not found: "  + videoId));
+                .orElseThrow(() -> new NotFoundException("Video not found: " + videoId));
         return toVideoDetails(video);
     }
 
     private VideoDetails toVideoDetails(Video video) {
-        List<String> speakers = video.getSpeakers().stream()
+        List<SpeakerInfo> speakers = video.getSpeakers().stream()
                 .map(this::describeSpeaker)
-                .sorted()
+                .sorted(Comparator.comparing(SpeakerInfo::getText))
                 .toList();
 
         return new VideoDetails(
@@ -112,11 +112,11 @@ public class VideoCatalogServiceImpl implements VideoCatalogService {
                 video.isHidden());
     }
 
-    private String describeSpeaker(Speaker speaker) {
-        return Stream.of(speaker.getName(), speaker.getTitle(), speaker.getOrganization())
-                .filter(Objects::nonNull)
-                .filter(text -> !text.isBlank())
-                .collect(Collectors.joining(", "));
+    /**
+     * The name (a link to the profile), and title and organisation as text (the bio is not shown).
+     */
+    private SpeakerInfo describeSpeaker(Speaker speaker) {
+        return new SpeakerInfo(speaker.getId(), speaker.getName(), speaker.getRoleText());
     }
 
 

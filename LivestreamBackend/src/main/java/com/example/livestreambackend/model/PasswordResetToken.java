@@ -28,7 +28,9 @@ public class PasswordResetToken {
     @Column(nullable = false)
     private LocalDateTime expiresAt;
 
-    /** Null until the token is used (or replaced by a newer one). */
+    /**
+     * Null until the token is used (or replaced by a newer one).
+     */
     private LocalDateTime usedAt;
 
     protected PasswordResetToken() {
@@ -40,7 +42,9 @@ public class PasswordResetToken {
         this.expiresAt = expiresAt;
     }
 
-    /** True if the token has not been used and has not expired. */
+    /**
+     * True if the token has not been used and has not expired.
+     */
     public boolean isUsable(LocalDateTime now) {
         return usedAt == null && now.isBefore(expiresAt);
     }

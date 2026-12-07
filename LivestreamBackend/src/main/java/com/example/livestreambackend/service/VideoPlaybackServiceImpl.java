@@ -68,7 +68,9 @@ public class VideoPlaybackServiceImpl implements VideoPlaybackService {
                 accessType, video.isAvailable(), playbackUrl);
     }
 
-    /** Admin first; a year pass is shown before a single purchase, because it covers the whole year. */
+    /**
+     * Admin first; a year pass is shown before a single purchase, because it covers the whole year.
+     */
     private AccessType findAccessType(String email, Video video) {
         boolean admin = accountRepository.findByEmail(Account.normalizeEmail(email))
                 .map(account -> account.getRole() == Role.ADMIN)
