@@ -65,8 +65,9 @@
                     <a th:unless="${access.admin or access.hasYearPass(group.eventId)}" class="button"
                        th:href="@{/checkout/year-pass/{eventId}(eventId=${group.eventId})}">Køb årspas</a>
                 </th:block>
-                <a sec:authorize="isAnonymous()" class="button button-secondary" th:href="@{/login}">Log ind for at
-                    købe</a>
+                <!-- Goes to the checkout page, which needs login: after logging in, the guest lands on the payment for this year pass -->
+                <a sec:authorize="isAnonymous()" class="button button-secondary"
+                   th:href="@{/checkout/year-pass/{eventId}(eventId=${group.eventId})}">Log ind for at købe</a>
             </div>
         </div>
 
@@ -78,7 +79,8 @@
                 Owned and uploaded videos link straight to the player; all others link to the details page,
                 where the video and the year pass can be bought. Not owned videos get a lock on the picture.
             -->
-            <li th:each="video : ${group.videos}" class="video-card"
+            <!-- Videos the user can watch come first (YearVideoGroup.watchableFirst), then the locked ones -->
+            <li th:each="video : ${group.watchableFirst(access)}" class="video-card"
                 th:with="owned=${access.canWatch(video.id, group.eventId)},
                          link=${owned and video.available}
                              ? @{/videos/{videoId}/watch(videoId=${video.id})}

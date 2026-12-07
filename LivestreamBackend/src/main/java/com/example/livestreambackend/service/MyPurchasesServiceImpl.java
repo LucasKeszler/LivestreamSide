@@ -89,8 +89,19 @@ public class MyPurchasesServiceImpl implements MyPurchasesService {
     }
 
     private LibraryVideo toLibraryVideo(Video video, LocalDateTime purchasedAt) {
-        return new LibraryVideo(video.getId(), video.getTitle(), video.getThumbnailUrl(), video.isAvailable(),
+        return new LibraryVideo(video.getId(), video.getTitle(), speakerRefs(video), video.getDescription(),
+                video.getDurationMinutes(), video.getThumbnailUrl(), video.isAvailable(),
                 video.getEvent().getYear(), purchasedAt);
+    }
+
+    /**
+     * The video's speakers sorted by name, with id so the names can link to their profiles.
+     */
+    private List<SpeakerRef> speakerRefs(Video video) {
+        return video.getSpeakers().stream()
+                .sorted(Comparator.comparing(Speaker::getName))
+                .map(speaker -> new SpeakerRef(speaker.getId(), speaker.getName()))
+                .toList();
     }
 
     private ActiveYearPass toActiveYearPass(Purchase purchase) {
@@ -107,9 +118,6 @@ public class MyPurchasesServiceImpl implements MyPurchasesService {
         }
         return PurchaseRow.ofVideo(purchase.getPurchasedAt(), purchase.getVideo().getTitle(),
                 purchase.getAmount(), purchase.getVideo().getId(), purchase.getVideo().getThumbnailUrl(),
-                purchase.getVideo().getSpeakers().stream()
-                        .sorted(Comparator.comparing(Speaker::getName))
-                        .map(speaker -> new SpeakerRef(speaker.getId(), speaker.getName()))
-                        .toList());
+                speakerRefs(purchase.getVideo()));
     }
 }

@@ -72,6 +72,21 @@ class MyPurchasesServiceImplTest {
     }
 
     @Test
+    void libraryVideo_hasSpeakersSortedByName_descriptionAndLength_likeTheFrontPage() {
+        Video video = new Video("Klimadebat", "Hvem betaler?", 45, new BigDecimal("49.00"), null, event2025, "ref-1");
+        video.addSpeaker(new Speaker("Jonas Berg"));
+        video.addSpeaker(new Speaker("Anna Holm"));
+        Purchase purchase = paid(at(Purchase.ofVideo(account, video), LocalDateTime.of(2026, 1, 10, 12, 0)));
+        when(purchaseService.getPurchases("mads@example.com")).thenReturn(List.of(purchase));
+
+        LibraryVideo libraryVideo = service.getOverview("mads@example.com").getVideos().get(0);
+
+        assertThat(libraryVideo.getSpeakerNames()).containsExactly("Anna Holm", "Jonas Berg");
+        assertThat(libraryVideo.getDescription()).isEqualTo("Hvem betaler?");
+        assertThat(libraryVideo.getDurationMinutes()).isEqualTo(45);
+    }
+
+    @Test
     void overview_isEmptyWhenNothingBought() {
         when(purchaseService.getPurchases("mads@example.com")).thenReturn(List.of());
 

@@ -53,7 +53,7 @@
                     </thead>
                     <tbody>
                     <tr th:each="speaker : ${speakers}">
-                        <td><a th:href="@{/speakers/{id}(id=${speaker.id})}" th:text="${speaker.name}">Anna Holm</a>
+                        <td><a class="admin-speaker-link" th:href="@{/speakers/{id}(id=${speaker.id})}" th:text="${speaker.name}">Anna Holm</a>
                         </td>
                         <td th:text="${speaker.age} ?: '–'">21</td>
                         <td th:text="${speaker.role.isEmpty()} ? '–' : ${speaker.role}">Klimaforsker</td>

@@ -84,7 +84,9 @@
                 <th:block th:if="${video.available}">
                     <a sec:authorize="isAuthenticated()" class="button button-block"
                        th:href="@{/checkout/video/{videoId}(videoId=${video.id})}">Køb video</a>
-                    <a sec:authorize="isAnonymous()" class="button button-block" th:href="@{/login}">Log ind for at købe</a>
+                    <!-- The checkout page needs login: Spring Security shows the login page and then comes back here -->
+                    <a sec:authorize="isAnonymous()" class="button button-block"
+                       th:href="@{/checkout/video/{videoId}(videoId=${video.id})}">Log ind for at købe</a>
                 </th:block>
             </div>
 
@@ -97,8 +99,8 @@
                 <p class="buy-option-text">Adgang til alle videoer fra året – også dem, der lægges op senere.</p>
                 <a sec:authorize="isAuthenticated()" class="button button-secondary button-block"
                    th:href="@{/checkout/year-pass/{eventId}(eventId=${video.eventId})}">Køb årspas</a>
-                <a sec:authorize="isAnonymous()" class="button button-secondary button-block" th:href="@{/login}">Log
-                    ind for at købe</a>
+                <a sec:authorize="isAnonymous()" class="button button-secondary button-block"
+                   th:href="@{/checkout/year-pass/{eventId}(eventId=${video.eventId})}">Log ind for at købe</a>
             </div>
 
             <p class="side-box-footer">Priser inkl. moms. Har du årspas, er videoen allerede inkluderet.</p>

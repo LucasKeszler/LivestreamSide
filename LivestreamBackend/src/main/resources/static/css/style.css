@@ -21,6 +21,9 @@
     --color-placeholder: #dbdbdb;
     --color-placeholder-icon: #8c8c8c;
     --color-primary: #262626;
+    /* Clickable names (speakers), blue like a sports site, so people can see they are links */
+    --color-link: #2d6da3;
+    --color-link-hover: #1d4f7c;
     --color-success-bg: #eef7ee;
     --color-success: #1e6b2a;
     --color-error-bg: #fbeeee;
@@ -92,12 +95,16 @@ p {
     margin: 0 0 12px;
 }
 
+/* Text links are blue like on a sports site, so people can see they are clickable. No underline.
+   Buttons, the menu, tabs and cards set their own colours further down. */
 a {
-    color: var(--color-text-strong);
+    color: var(--color-link);
+    text-decoration: none;
 }
 
-a:hover {
-    color: #000;
+a:hover,
+a:focus-visible {
+    color: var(--color-link-hover);
 }
 
 img {
@@ -141,6 +148,11 @@ img {
     font-weight: 700;
     color: var(--color-text);
     text-decoration: none;
+}
+
+.logo:hover,
+.logo:focus-visible {
+    color: var(--color-text);
 }
 
 .logo-mark {
@@ -385,7 +397,11 @@ img {
 }
 
 .site-footer a {
-    color: var(--color-text-faint);
+    color: var(--color-link);
+}
+
+.site-footer a:hover {
+    color: var(--color-link-hover);
 }
 
 /* ---------- Buttons (Knap/Primær and Knap/Sekundær) ---------- */
@@ -429,6 +445,35 @@ button.button-secondary:hover {
     color: var(--color-text-strong);
 }
 
+/* Red button for "Skjul video" and green for "Vis video" on the admin edit page */
+.button-danger,
+button.button-danger {
+    background: var(--color-error);
+    border-color: var(--color-error);
+    color: #fff;
+}
+
+.button-danger:hover,
+button.button-danger:hover {
+    background: #7f1d17;
+    border-color: #7f1d17;
+    color: #fff;
+}
+
+.button-success,
+button.button-success {
+    background: var(--color-success);
+    border-color: var(--color-success);
+    color: #fff;
+}
+
+.button-success:hover,
+button.button-success:hover {
+    background: #154d1e;
+    border-color: #154d1e;
+    color: #fff;
+}
+
 .button-block {
     display: flex;
     width: 100%;
@@ -453,11 +498,11 @@ button.button-small {
 
 /* Admin tables: actions per row, and hidden videos shown dimmed with a "Skjult" badge */
 /* The buttons are stacked, so the column stays narrow and the table does not need to scroll sideways */
+/* The action cell stays a normal table cell (display: flex would break the row lines),
+   and its buttons are stacked as blocks instead. */
 .row-actions {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    align-items: stretch;
+    width: 1%;
+    white-space: nowrap;
 }
 
 .row-actions form {
@@ -466,7 +511,12 @@ button.button-small {
 
 .row-actions .button,
 .row-actions button {
+    display: flex;
     width: 100%;
+}
+
+.row-actions > * + * {
+    margin-top: 6px;
 }
 
 .row-hidden td {
@@ -773,14 +823,26 @@ textarea::placeholder {
 /* Speaker names are links to the search page with their videos (fragments/speakers.html).
    Same colour as the text around them, underlined on hover. */
 .speaker-link {
-    color: inherit;
+    color: var(--color-link);
     text-decoration: none;
 }
 
 .speaker-link:hover,
 .speaker-link:focus-visible {
-    color: var(--color-text);
-    text-decoration: underline;
+    color: var(--color-link-hover);
+    text-decoration: none;
+}
+
+/* Speaker names in the admin tables: same as the speaker links elsewhere (blue, darker on hover, never underlined) */
+.admin-speaker-link {
+    color: var(--color-link);
+    text-decoration: none;
+}
+
+.admin-speaker-link:hover,
+.admin-speaker-link:focus-visible {
+    color: var(--color-link-hover);
+    text-decoration: none;
 }
 
 .video-card .description {
@@ -819,6 +881,7 @@ textarea::placeholder {
     display: block;
     overflow: hidden; /* keeps the zoomed picture inside the rounded corners */
     border-radius: var(--radius-sm);
+    color: var(--color-placeholder-icon); /* the play icon on the placeholder, not link blue */
 }
 
 .thumbnail-link .thumbnail {
@@ -888,7 +951,11 @@ textarea::placeholder {
 }
 
 .breadcrumb a {
-    color: var(--color-text-muted);
+    color: var(--color-link);
+}
+
+.breadcrumb a:hover {
+    color: var(--color-link-hover);
 }
 
 /* ---------- Video page: content + side box ---------- */
@@ -1197,6 +1264,10 @@ tfoot th {
     border-radius: var(--radius-sm);
 }
 
+.search-result-link:hover {
+    color: inherit; /* the whole result box is the link, so the title stays black */
+}
+
 .search-result-link:focus-visible {
     outline: none;
 }
@@ -1264,6 +1335,11 @@ tfoot th {
     color: var(--color-text-muted);
     font-weight: 500;
     text-decoration: none;
+}
+
+.admin-tabs a:hover,
+.admin-tabs a:focus-visible {
+    color: var(--color-text);
 }
 
 .admin-tabs a[aria-current="page"] {
@@ -1549,9 +1625,10 @@ tfoot th {
     margin-top: 8px;
     padding: 32px;
     border-radius: 14px;
-    background: linear-gradient(135deg, #1a1a1a 0%, #3a3a3a 100%);
-    color: #fff;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border-light);
+    color: var(--color-text);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
 }
 
 /* Small "Taler" tag in the corner */
@@ -1561,7 +1638,7 @@ tfoot th {
     left: 14px;
     padding: 2px 8px;
     border-radius: 4px;
-    background: rgba(255, 255, 255, 0.15);
+    background: var(--color-surface-muted);
     font-size: 12px;
     font-weight: 600;
     letter-spacing: 0.04em;
@@ -1573,9 +1650,9 @@ tfoot th {
     width: 160px;
     height: 160px;
     overflow: hidden;
-    border: 3px solid rgba(255, 255, 255, 0.25);
+    border: 3px solid var(--color-border-light);
     border-radius: 50%;
-    background: #4a4a4a;
+    background: var(--color-placeholder);
 }
 
 .speaker-card-photo img {
@@ -1591,7 +1668,7 @@ tfoot th {
     justify-content: center;
     width: 100%;
     height: 100%;
-    color: #9a9a9a;
+    color: var(--color-placeholder-icon);
 }
 
 .speaker-card-info {
@@ -1601,14 +1678,14 @@ tfoot th {
 
 .speaker-card-info h1 {
     margin: 0 0 4px;
-    color: #fff;
+    color: var(--color-text);
     font-size: 40px;
     line-height: 1.1;
 }
 
 .speaker-card-role {
     margin: 0 0 20px;
-    color: #c8c8c8;
+    color: var(--color-text-muted);
     font-size: 16px;
 }
 
@@ -1623,11 +1700,11 @@ tfoot th {
 .speaker-card-facts div {
     padding: 10px 14px;
     border-radius: var(--radius-md);
-    background: rgba(255, 255, 255, 0.08);
+    background: var(--color-surface-alt);
 }
 
 .speaker-card-facts dt {
-    color: #b0b0b0;
+    color: var(--color-text-subtle);
     font-size: 12px;
     text-transform: uppercase;
     letter-spacing: 0.04em;
@@ -1665,6 +1742,7 @@ tfoot th {
 
 .speaker-year-badge:hover,
 .speaker-year-badge:focus-visible {
+    color: inherit; /* a box, so the text stays black instead of link blue */
     border-color: var(--color-primary);
     transform: translateY(-2px);
 }
@@ -1766,6 +1844,7 @@ tfoot th {
 
 .letter-filter a:hover,
 .letter-filter a:focus-visible {
+    color: var(--color-text);
     background: var(--color-surface-alt);
 }
 
@@ -1809,6 +1888,7 @@ tfoot th {
 
 .speaker-tile:hover,
 .speaker-tile:focus-visible {
+    color: inherit; /* a box, so the name stays black instead of link blue */
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
 }
 
@@ -1964,4 +2044,103 @@ tfoot th {
     padding: 8px 12px;
     color: var(--color-text-muted);
     font-size: 14px;
+}
+
+/* ---------- Hover card for speaker names (static/js/speaker-card.js, inspired by HLTV) ---------- */
+.speaker-hovercard {
+    position: absolute;
+    z-index: 1000;
+    width: 330px;
+    max-width: calc(100vw - 16px);
+    padding: 14px;
+    border-radius: 10px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border-light);
+    color: var(--color-text);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.15);
+    cursor: pointer;
+    animation: speaker-hovercard-in 0.12s ease-out;
+}
+
+@keyframes speaker-hovercard-in {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: none; }
+}
+
+.speaker-hovercard-inner {
+    display: grid;
+    grid-template-columns: 64px 1fr;
+    gap: 12px;
+    align-items: center;
+}
+
+.speaker-hovercard-photo img,
+.speaker-hovercard-default {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: var(--color-placeholder);
+    color: var(--color-placeholder-icon);
+    overflow: hidden;
+}
+
+.speaker-hovercard-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.speaker-hovercard-label {
+    align-self: flex-start;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: var(--color-surface-muted);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.speaker-hovercard-name {
+    font-size: 17px;
+    line-height: 1.25;
+}
+
+.speaker-hovercard-role {
+    color: var(--color-text-muted);
+    font-size: 13px;
+    line-height: 1.3;
+}
+
+.speaker-hovercard-facts {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin: 0;
+}
+
+.speaker-hovercard-facts div {
+    padding: 6px 4px;
+    border-radius: var(--radius-sm);
+    background: var(--color-surface-alt);
+    text-align: center;
+}
+
+.speaker-hovercard-facts dt {
+    color: var(--color-text-subtle);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+}
+
+.speaker-hovercard-facts dd {
+    margin: 2px 0 0;
+    font-size: 15px;
+    font-weight: 700;
 }

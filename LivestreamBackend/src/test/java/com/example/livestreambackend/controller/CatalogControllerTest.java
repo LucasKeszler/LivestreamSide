@@ -66,6 +66,17 @@ class CatalogControllerTest {
                         video(12L, "Sundhed", null, "49.00"))));
     }
 
+    @Test
+    @WithMockUser(username = "kunde@example.com")
+    void boughtVideo_isShownFirst() throws Exception {
+        when(videoCatalogService.getCatalogPage(null)).thenReturn(page2026());
+        when(purchaseService.getVideoAccess("kunde@example.com"))
+                .thenReturn(new VideoAccess(false, Set.of(12L), Set.of()));
+
+        mockMvc.perform(get("/"))
+                .andExpect(content().string(stringContainsInOrder(">Sundhed<", ">Klimadebat<")));
+    }
+
     // --- One year at a time ---
 
     @Test

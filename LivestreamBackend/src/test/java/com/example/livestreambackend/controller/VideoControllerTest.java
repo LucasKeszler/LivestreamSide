@@ -58,9 +58,10 @@ class VideoControllerTest {
                 .andExpect(content().string(containsString("class=\"speaker-link\" href=\"/speakers/5\">Mette Hansen</a>")))
                 .andExpect(content().string(containsString(", Journalist, DR")))
                 .andExpect(content().string(containsString("49,00 kr.")))
-                // A guest is asked to log in instead of getting a buy link
-                .andExpect(content().string(containsString("Log ind for at købe")))
-                .andExpect(content().string(not(containsString("/checkout/video/1"))));
+                // A guest is asked to log in; the button opens the checkout page, which asks for login first
+                // and then continues to the payment (LoginRedirectFlowTest)
+                .andExpect(content().string(containsString("href=\"/checkout/video/1\">Log ind for at købe</a>")))
+                .andExpect(content().string(not(containsString(">Køb video<"))));
     }
 
     @Test
@@ -85,12 +86,13 @@ class VideoControllerTest {
     }
 
     @Test
-    void guest_seesYearPassPrice_butNoYearPassCheckoutLink() throws Exception {
+    void guest_seesYearPassPrice_andLogInToBuy_leadsToTheYearPassCheckout() throws Exception {
         when(videoCatalogService.getVideoDetails(1L)).thenReturn(details(true));
 
         mockMvc.perform(get("/videos/1"))
                 .andExpect(content().string(containsString("299,00 kr.")))
-                .andExpect(content().string(not(containsString("/checkout/year-pass/7"))));
+                .andExpect(content().string(containsString("href=\"/checkout/year-pass/7\">Log ind for at købe</a>")))
+                .andExpect(content().string(not(containsString(">Køb årspas<"))));
     }
 
     @Test

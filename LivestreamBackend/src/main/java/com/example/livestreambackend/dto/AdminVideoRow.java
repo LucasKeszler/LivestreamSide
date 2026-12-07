@@ -13,18 +13,18 @@ public class AdminVideoRow {
     private final String title;
     private final int year;
     private final String eventTitle;
-    private final List<String> speakerNames;
+    private final List<SpeakerRef> speakers;
     private final BigDecimal price;
     private final boolean available;
     private final boolean hidden;
 
     public AdminVideoRow(Long id, String title, int year, String eventTitle,
-                         List<String> speakerNames, BigDecimal price, boolean available, boolean hidden) {
+                         List<SpeakerRef> speakers, BigDecimal price, boolean available, boolean hidden) {
         this.id = id;
         this.title = title;
         this.year = year;
         this.eventTitle = eventTitle;
-        this.speakerNames = speakerNames;
+        this.speakers = speakers;
         this.price = price;
         this.available = available;
         this.hidden = hidden;
@@ -46,8 +46,15 @@ public class AdminVideoRow {
         return eventTitle;
     }
 
+    /**
+     * The speakers with id, so the names can link to their profiles.
+     */
+    public List<SpeakerRef> getSpeakers() {
+        return speakers;
+    }
+
     public List<String> getSpeakerNames() {
-        return speakerNames;
+        return speakers.stream().map(SpeakerRef::getName).toList();
     }
 
     public BigDecimal getPrice() {

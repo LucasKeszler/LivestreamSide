@@ -1,6 +1,7 @@
 package com.example.livestreambackend.dto;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * A video the customer can watch, shown under "Dine videoer" on "Mine køb".
@@ -10,6 +11,18 @@ public class LibraryVideo {
 
     private final Long videoId;
     private final String title;
+    /**
+     * Shown under the title like on the front page; each name links to the speaker's profile.
+     */
+    private final List<SpeakerRef> speakers;
+    /**
+     * null = no description.
+     */
+    private final String description;
+    /**
+     * null = unknown length.
+     */
+    private final Integer durationMinutes;
     /**
      * null shows a placeholder.
      */
@@ -24,10 +37,14 @@ public class LibraryVideo {
      */
     private final LocalDateTime purchasedAt;
 
-    public LibraryVideo(Long videoId, String title, String thumbnailUrl, boolean available, int eventYear,
+    public LibraryVideo(Long videoId, String title, List<SpeakerRef> speakers, String description,
+                        Integer durationMinutes, String thumbnailUrl, boolean available, int eventYear,
                         LocalDateTime purchasedAt) {
         this.videoId = videoId;
         this.title = title;
+        this.speakers = speakers;
+        this.description = description;
+        this.durationMinutes = durationMinutes;
         this.thumbnailUrl = thumbnailUrl;
         this.available = available;
         this.eventYear = eventYear;
@@ -40,6 +57,22 @@ public class LibraryVideo {
 
     public String getTitle() {
         return title;
+    }
+
+    public List<SpeakerRef> getSpeakers() {
+        return speakers;
+    }
+
+    public List<String> getSpeakerNames() {
+        return speakers.stream().map(SpeakerRef::getName).toList();
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public Integer getDurationMinutes() {
+        return durationMinutes;
     }
 
     public String getThumbnailUrl() {
