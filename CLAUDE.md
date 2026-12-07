@@ -8,7 +8,7 @@ Denne fil beskriver projektets faste valg. Alle i gruppen (og deres AI-assistent
 
 ## Projektet
 
-En hjemmeside, hvor taler og foredrag fra Folkemødet på Bornholm lægges op som videoer, og hvor brugerne betaler for adgang.
+En hjemmeside, hvor taler og foredrag fra Folkemødet på Bornholm lægges op som videoer, og hvor brugerne betaler for adgang. **Sidens navn er "DemokratipiloterneTV"** (logo i headeren og sidetitler, fx "Talere – DemokratipiloterneTV").
 
 - **Event** = ét Folkemøde (ét år). Det er en "mappe" med alle videoer fra det år.
 - **Enkeltkøb** = adgang til én video.
