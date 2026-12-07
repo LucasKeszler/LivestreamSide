@@ -85,6 +85,12 @@ class AdminSpeakerControllerTest {
     }
 
     @Test
+    void list_speakerNameLinksToTheProfile() throws Exception {
+        mockMvc.perform(get("/admin/speakers").with(admin()))
+                .andExpect(content().string(containsString("class=\"admin-speaker-link\" href=\"/speakers/1\"")));
+    }
+
+    @Test
     void admin_createsSpeaker_andIsRedirected() throws Exception {
         mockMvc.perform(validPost().with(admin()))
                 .andExpect(status().is3xxRedirection())

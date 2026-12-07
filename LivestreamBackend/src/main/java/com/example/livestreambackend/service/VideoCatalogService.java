@@ -23,6 +23,14 @@ public interface VideoCatalogService {
     CatalogPage getCatalogPage(Integer year);
 
     /**
+     * The "Alle videoer" button: every year at once, newest year first, with the same year buttons.
+     * Within each year the videos are sorted by title like on {@link #getCatalogPage(Integer)}; hidden videos are left out.
+     *
+     * @return the page; {@link CatalogPage#empty()} if there are no events
+     */
+    CatalogPage getAllVideosPage();
+
+    /**
      * Everything the details page shows about one video: title, description, duration, price,
      * which event it is from, its speakers, and whether the video file has been uploaded yet.
      * Anyone can see this, also guests; whether the customer may watch the video is checked separately.

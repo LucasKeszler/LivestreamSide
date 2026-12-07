@@ -1,6 +1,7 @@
 package com.example.livestreambackend.service;
 
 import com.example.livestreambackend.dto.AdminVideoRow;
+import com.example.livestreambackend.dto.SpeakerRef;
 import com.example.livestreambackend.dto.VideoForm;
 import com.example.livestreambackend.exception.NotFoundException;
 import com.example.livestreambackend.exception.VideoReferenceAlreadyInUseException;
@@ -169,9 +170,9 @@ public class VideoServiceImpl implements VideoService {
     }
 
     private AdminVideoRow toRow(Video video) {
-        List<String> speakerNames = video.getSpeakers().stream()
-                .map(Speaker::getName)
-                .sorted()
+        List<SpeakerRef> speakers = video.getSpeakers().stream()
+                .sorted(Comparator.comparing(Speaker::getName))
+                .map(speaker -> new SpeakerRef(speaker.getId(), speaker.getName()))
                 .toList();
 
         return new AdminVideoRow(
@@ -179,7 +180,7 @@ public class VideoServiceImpl implements VideoService {
                 video.getTitle(),
                 video.getEvent().getYear(),
                 video.getEvent().getTitle(),
-                speakerNames,
+                speakers,
                 video.getPrice(),
                 video.isAvailable(),
                 video.isHidden());

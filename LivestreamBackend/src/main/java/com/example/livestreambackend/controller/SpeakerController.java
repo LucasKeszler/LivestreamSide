@@ -36,6 +36,16 @@ public class SpeakerController {
         return "speakers";
     }
 
+    /**
+     * The small card shown when the mouse is over a speaker name (static/js/speaker-card.js).
+     * Returns only the fragment, like the search suggestions (/search?suggest). Public, like the profile.
+     */
+    @GetMapping(value = "/speakers/{speakerId}", params = "card")
+    public String card(@PathVariable Long speakerId, Model model) {
+        model.addAttribute("speaker", videoSearchService.getSpeakerProfile(speakerId));
+        return "fragments/speaker-hovercard :: card";
+    }
+
     @GetMapping("/speakers/{speakerId}")
     public String profile(@PathVariable Long speakerId, Principal principal, Model model) {
         model.addAttribute("speaker", videoSearchService.getSpeakerProfile(speakerId));

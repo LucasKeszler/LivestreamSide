@@ -97,10 +97,11 @@ class MyPurchasesControllerTest {
                         PurchaseRow.ofVideo(time, "Klimadebat", new BigDecimal("49.00"), 7L,
                                 "https://cdn.example/klima.jpg", List.of(new SpeakerRef(1L, "Anna Holm"), new SpeakerRef(2L, "Jonas Berg"))),
                         PurchaseRow.ofVideo(time, "Sundhed", new BigDecimal("39.00"), 8L, null, List.of())),
-                List.of(new LibraryVideo(7L, "Klimadebat", "https://cdn.example/klima.jpg", true, 2026, time),
-                        new LibraryVideo(8L, "Sundhed", null, true, 2026, time),
-                        new LibraryVideo(9L, "Skole", null, true, 2026, null),
-                        new LibraryVideo(10L, "Afslutningsdebat", null, false, 2026, null)));
+                List.of(new LibraryVideo(7L, "Klimadebat", List.of(new SpeakerRef(1L, "Anna Holm"), new SpeakerRef(2L, "Jonas Berg")),
+                                "Hvem betaler for omstillingen?", 45, "https://cdn.example/klima.jpg", true, 2026, time),
+                        new LibraryVideo(8L, "Sundhed", List.of(), null, null, null, true, 2026, time),
+                        new LibraryVideo(9L, "Skole", List.of(), null, null, null, true, 2026, null),
+                        new LibraryVideo(10L, "Afslutningsdebat", List.of(), null, null, null, false, 2026, null)));
         when(myPurchasesService.getOverview("mads@example.com")).thenReturn(overview);
 
         mockMvc.perform(get("/my-purchases").with(user("mads@example.com")))
@@ -120,6 +121,10 @@ class MyPurchasesControllerTest {
                 // Not uploaded yet: opens the details page instead of the player
                 .andExpect(content().string(containsString("class=\"thumbnail-link\" href=\"/videos/10\"")))
                 .andExpect(content().string(containsString("kommer snart")))
+                // Like the front page: speakers link to their profiles, plus description and length
+                .andExpect(content().string(containsString("class=\"speaker-link\" href=\"/speakers/2\">Jonas Berg</a>")))
+                .andExpect(content().string(containsString("Hvem betaler for omstillingen?")))
+                .andExpect(content().string(containsString("class=\"duration-badge\"><span aria-hidden=\"true\">45:00</span>")))
                 // The purchase history is folded in
                 .andExpect(content().string(containsString("Købshistorik")))
                 .andExpect(content().string(containsString("(3 køb)")));

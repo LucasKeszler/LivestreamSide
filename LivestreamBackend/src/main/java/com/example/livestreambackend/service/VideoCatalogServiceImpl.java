@@ -52,6 +52,27 @@ public class VideoCatalogServiceImpl implements VideoCatalogService {
         return new CatalogPage(years, toGroup(selected, videos));
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public CatalogPage getAllVideosPage() {
+        // Two queries: all events and all visible videos, which are then split by year (unique per event).
+        List<Event> events = eventRepository.findAllByOrderByYearDesc();
+        if (events.isEmpty()) {
+            return CatalogPage.empty();
+        }
+
+        Map<Integer, List<Video>> videosByYear = new HashMap<>();
+        for (Video video : videoRepository.findAllByHiddenFalse()) {
+            videosByYear.computeIfAbsent(video.getEvent().getYear(), year -> new ArrayList<>()).add(video);
+        }
+
+        List<YearVideoGroup> groups = events.stream()
+                .map(event -> toGroup(event, videosByYear.getOrDefault(event.getYear(), List.of())))
+                .toList();
+        List<Integer> years = events.stream().map(Event::getYear).toList();
+        return CatalogPage.all(years, groups);
+    }
+
     private YearVideoGroup toGroup(Event event, List<Video> videos) {
         List<CatalogVideo> catalogVideos = videos.stream()
                 .sorted(Comparator.comparing(video -> video.getTitle().toLowerCase(Locale.ROOT)))

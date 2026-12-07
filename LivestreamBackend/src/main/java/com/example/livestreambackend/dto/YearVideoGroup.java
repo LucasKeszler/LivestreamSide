@@ -1,6 +1,7 @@
 package com.example.livestreambackend.dto;
 
 import java.math.BigDecimal;
+import java.util.Comparator;
 import java.util.List;
 
 /**
@@ -51,5 +52,15 @@ public class YearVideoGroup {
 
     public List<CatalogVideo> getVideos() {
         return videos;
+    }
+
+    /**
+     * The videos the user can watch (bought, year pass or admin) first, then the locked ones.
+     * The order inside each part is kept, so a bought video moves to the front without shuffling the rest.
+     */
+    public List<CatalogVideo> watchableFirst(VideoAccess access) {
+        return videos.stream()
+                .sorted(Comparator.comparing((CatalogVideo video) -> !access.canWatch(video.getId(), eventId)))
+                .toList();
     }
 }

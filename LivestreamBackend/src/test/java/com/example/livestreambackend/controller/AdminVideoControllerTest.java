@@ -5,6 +5,7 @@ import com.example.livestreambackend.config.MethodSecurityConfig;
 import com.example.livestreambackend.config.SecurityConfig;
 import com.example.livestreambackend.dto.AdminVideoRow;
 import com.example.livestreambackend.dto.SpeakerOption;
+import com.example.livestreambackend.dto.SpeakerRef;
 import com.example.livestreambackend.exception.NotFoundException;
 import com.example.livestreambackend.exception.VideoReferenceAlreadyInUseException;
 import com.example.livestreambackend.model.Event;
@@ -55,7 +56,7 @@ class AdminVideoControllerTest {
                 .thenReturn(List.of(new Event("Folkemødet 2026", new BigDecimal("299.00"), "Allinge", 2026)));
         when(videoService.findAllForAdmin())
                 .thenReturn(List.of(new AdminVideoRow(1L, "Klimadebat", 2026, "Folkemødet 2026",
-                        List.of("Mette Hansen"), new BigDecimal("49.00"), false, false)));
+                        List.of(new SpeakerRef(1L, "Mette Hansen")), new BigDecimal("49.00"), false, false)));
         // The speaker profiles that can be chosen in the search field
         when(speakerService.findAllOptions()).thenReturn(List.of(
                 new SpeakerOption(1L, "Mette Hansen", 45, "Journalist, DR"),
@@ -172,7 +173,7 @@ class AdminVideoControllerTest {
         form.setPrice(new BigDecimal("49.00"));
         when(videoService.getEditForm(1L)).thenReturn(form);
         when(videoService.getAdminRow(1L)).thenReturn(new AdminVideoRow(1L, "Klimadebat", 2026, "Folkemødet 2026",
-                List.of("Mette Hansen"), new BigDecimal("49.00"), true, false));
+                List.of(new SpeakerRef(1L, "Mette Hansen")), new BigDecimal("49.00"), true, false));
     }
 
     private static MockHttpServletRequestBuilder validEditPost() {
@@ -185,20 +186,53 @@ class AdminVideoControllerTest {
     }
 
     @Test
-    void list_hasEditAndHideButtons() throws Exception {
+    void list_titleLinksToTheVideoPage() throws Exception {
         mockMvc.perform(get("/admin/videos").with(admin()))
-                .andExpect(content().string(containsString("/admin/videos/1/edit")))
-                .andExpect(content().string(containsString("/admin/videos/1/hide")));
+                .andExpect(content().string(containsString("<a href=\"/videos/1\">&quot;Klimadebat&quot;</a>")));
     }
 
     @Test
-    void hiddenVideo_isMarkedAndCanBeShownAgain() throws Exception {
+    void list_speakerNamesLinkToTheirProfiles() throws Exception {
+        mockMvc.perform(get("/admin/videos").with(admin()))
+                .andExpect(content().string(containsString("class=\"speaker-link\" href=\"/speakers/1\">Mette Hansen</a>")));
+    }
+
+    @Test
+    void list_hasEditButton_andHideIsOnlyOnTheEditPage() throws Exception {
+        mockMvc.perform(get("/admin/videos").with(admin()))
+                .andExpect(content().string(containsString("/admin/videos/1/edit")))
+                .andExpect(content().string(org.hamcrest.Matchers.not(containsString("/admin/videos/1/hide"))));
+    }
+
+    @Test
+    void hiddenVideo_isMarkedInTheList() throws Exception {
         when(videoService.findAllForAdmin()).thenReturn(List.of(new AdminVideoRow(1L, "Klimadebat", 2026,
-                "Folkemødet 2026", List.of("Mette Hansen"), new BigDecimal("49.00"), true, true)));
+                "Folkemødet 2026", List.of(new SpeakerRef(1L, "Mette Hansen")), new BigDecimal("49.00"), true, true)));
 
         mockMvc.perform(get("/admin/videos").with(admin()))
-                .andExpect(content().string(containsString("Skjult")))
-                .andExpect(content().string(containsString("/admin/videos/1/show")));
+                .andExpect(content().string(containsString("Skjult")));
+    }
+
+    @Test
+    void editPage_hasRedHideButton_nextToSave() throws Exception {
+        editPageData();
+
+        mockMvc.perform(get("/admin/videos/1/edit").with(admin()))
+                .andExpect(content().string(org.hamcrest.Matchers.stringContainsInOrder(
+                        "Gem ændringer", "Annullér", "class=\"button-danger\"", "/admin/videos/1/hide", "Skjul video")))
+                .andExpect(content().string(org.hamcrest.Matchers.not(containsString("Vis video"))));
+    }
+
+    @Test
+    void editPage_ofHiddenVideo_hasGreenShowButton() throws Exception {
+        editPageData();
+        when(videoService.getAdminRow(1L)).thenReturn(new AdminVideoRow(1L, "Klimadebat", 2026, "Folkemødet 2026",
+                List.of(new SpeakerRef(1L, "Mette Hansen")), new BigDecimal("49.00"), true, true));
+
+        mockMvc.perform(get("/admin/videos/1/edit").with(admin()))
+                .andExpect(content().string(org.hamcrest.Matchers.stringContainsInOrder(
+                        "class=\"button-success\"", "/admin/videos/1/show", "Vis video")))
+                .andExpect(content().string(org.hamcrest.Matchers.not(containsString("Skjul video"))));
     }
 
     @Test

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="da" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!--
+    Small card shown when the mouse is over a speaker name (inspired by the player cards on HLTV).
+    Fetched by static/js/speaker-card.js from GET /speakers/{id}?card. Model: speaker (SpeakerProfile).
+-->
+<div th:fragment="card" class="speaker-hovercard-inner">
+    <div class="speaker-hovercard-photo">
+        <img th:if="${speaker.photoUrl}" th:src="${speaker.photoUrl}" alt="" width="64" height="64">
+        <span th:unless="${speaker.photoUrl}" class="speaker-hovercard-default">
+            <svg viewBox="0 2 24 22" width="44" height="40" aria-hidden="true" focusable="false">
+                <path fill="currentColor"
+                      d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm0 2c-4.4 0-8 2.2-8 5v1h16v-1c0-2.8-3.6-5-8-5z"/>
+            </svg>
+        </span>
+    </div>
+    <div class="speaker-hovercard-info">
+        <span class="speaker-hovercard-label">Taler</span>
+        <strong class="speaker-hovercard-name" th:text="${speaker.nameWithAge}">Anna Holm, 21</strong>
+        <span class="speaker-hovercard-role" th:unless="${speaker.role.isEmpty()}" th:text="${speaker.role}">
+            Klimaforsker, Københavns Universitet</span>
+    </div>
+    <dl class="speaker-hovercard-facts">
+        <div>
+            <dt>Videoer</dt>
+            <dd th:text="${speaker.videoCount}">2</dd>
+        </div>
+        <div>
+            <dt>Folkemøder</dt>
+            <dd th:text="${speaker.years.size()}">2</dd>
+        </div>
+        <div>
+            <dt>Første gang</dt>
+            <dd th:text="${speaker.firstYear} ?: '–'">2024</dd>
+        </div>
+        <div>
+            <dt>Senest</dt>
+            <dd th:text="${speaker.latestYear} ?: '–'">2025</dd>
+        </div>
+    </dl>
+</div>
+
+</body>
+</html>

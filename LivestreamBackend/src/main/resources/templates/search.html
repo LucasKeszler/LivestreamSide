@@ -63,18 +63,16 @@
                 -->
                 <div class="search-result">
                     <div class="search-result-text">
-                        <h2><a class="search-result-link" th:href="${link}" th:text="${video.title}">Videotitel</a></h2>
+                        <h2><a class="search-result-link" th:href="${link}" th:text="${video.title}">Videotitel</a> <span
+                                th:unless="${video.available}" class="coming-soon">(kommer snart)</span></h2>
                         <p th:text="${video.eventTitle}">Folkemødet 2026</p>
                         <p th:unless="${video.speakerNames.isEmpty()}">
                             Talere: <span
                                 th:replace="~{fragments/speakers :: links(${video.speakers})}">Navn, Navn</span>
                         </p>
-                        <p th:unless="${owned and video.available}">
-                            <th:block th:unless="${owned}">
-                                Pris: <span
-                                    th:text="${#numbers.formatDecimal(video.price, 1, 'POINT', 2, 'COMMA')} + ' kr.'">49,00 kr.</span>
-                            </th:block>
-                            <span th:unless="${video.available}">(kommer snart)</span>
+                        <p th:unless="${owned}">
+                            Pris: <span
+                                th:text="${#numbers.formatDecimal(video.price, 1, 'POINT', 2, 'COMMA')} + ' kr.'">49,00 kr.</span>
                         </p>
                     </div>
                     <!-- Same picture as on the front page: thumbnail, otherwise a placeholder, plus a lock if not owned -->

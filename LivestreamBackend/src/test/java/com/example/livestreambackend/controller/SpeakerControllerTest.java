@@ -110,7 +110,7 @@ class SpeakerControllerTest {
         when(videoSearchService.getSpeakerProfile(1L)).thenReturn(anna(null));
 
         mockMvc.perform(get("/speakers/1"))
-                .andExpect(content().string(containsString("class=\"lock-badge\"")))
+                .andExpect(content().string(containsString("class=\"lock-badge lock-badge-buyable\"")))
                 .andExpect(content().string(containsString("href=\"/videos/1\"")));
     }
 
@@ -228,5 +228,48 @@ class SpeakerControllerTest {
                 .andExpect(content().string(containsString("Lise Kjær, 21")))
                 .andExpect(content().string(containsString("Ingen videoer endnu")))
                 .andExpect(content().string(containsString("href=\"/speakers/6\"")));
+    }
+
+    @Test
+    void card_isPublic_andReturnsOnlyTheSmallHoverCard() throws Exception {
+        when(videoSearchService.getSpeakerProfile(1L)).thenReturn(anna(null));
+
+        mockMvc.perform(get("/speakers/1").param("card", ""))
+                .andExpect(status().isOk())
+                .andExpect(view().name("fragments/speaker-hovercard :: card"))
+                .andExpect(content().string(containsString("speaker-hovercard-inner")))
+                .andExpect(content().string(containsString("Anna Holm, 21")))
+                .andExpect(content().string(containsString("Klimaforsker, Københavns Universitet")))
+                .andExpect(content().string(containsString("speaker-hovercard-default")))
+                .andExpect(content().string(stringContainsInOrder("Videoer", "2", "Folkemøder", "2",
+                        "Første gang", "2024", "Senest", "2025")))
+                // Only the card – no header, footer or bio
+                .andExpect(content().string(not(containsString("<header"))))
+                .andExpect(content().string(not(containsString("Forsker i klimaøkonomi."))));
+    }
+
+    @Test
+    void card_showsThePhoto_whenThereIsOne() throws Exception {
+        when(videoSearchService.getSpeakerProfile(1L)).thenReturn(anna("https://cdn.example/anna.jpg"));
+
+        mockMvc.perform(get("/speakers/1").param("card", ""))
+                .andExpect(content().string(containsString("src=\"https://cdn.example/anna.jpg\"")))
+                .andExpect(content().string(not(containsString("speaker-hovercard-default"))));
+    }
+
+    @Test
+    void card_forUnknownSpeaker_gives404() throws Exception {
+        when(videoSearchService.getSpeakerProfile(99L)).thenThrow(new NotFoundException("Taleren findes ikke"));
+
+        mockMvc.perform(get("/speakers/99").param("card", ""))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void everyPage_loadsTheHoverCardScript() throws Exception {
+        when(videoSearchService.getSpeakerProfile(1L)).thenReturn(anna(null));
+
+        mockMvc.perform(get("/speakers/1"))
+                .andExpect(content().string(containsString("/js/speaker-card.js")));
     }
 }

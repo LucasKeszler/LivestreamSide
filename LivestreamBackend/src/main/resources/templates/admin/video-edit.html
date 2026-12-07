@@ -72,6 +72,12 @@
         <div class="button-row">
             <button type="submit">Gem ændringer</button>
             <a class="button button-secondary" th:href="@{/admin/videos}">Annullér</a>
+            <!-- Hide/show posts to its own URL (formaction), so the edit form's other fields are ignored.
+                 formnovalidate: hiding must work even if a field above is half filled in. -->
+            <button th:unless="${video.hidden}" type="submit" class="button-danger" formnovalidate
+                    th:formaction="@{/admin/videos/{id}/hide(id=${video.id})}">Skjul video</button>
+            <button th:if="${video.hidden}" type="submit" class="button-success" formnovalidate
+                    th:formaction="@{/admin/videos/{id}/show(id=${video.id})}">Vis video</button>
         </div>
     </form>
 </main>

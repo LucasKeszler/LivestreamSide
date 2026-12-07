@@ -102,8 +102,10 @@
                     <tbody>
                     <tr th:each="video : ${videos}" th:classappend="${video.hidden} ? 'row-hidden'">
                         <td th:text="${video.year}">2026</td>
-                        <td th:text="${video.title}">Klimadebat</td>
-                        <td th:text="${#strings.listJoin(video.speakerNames, ', ')}">Mette Hansen</td>
+                        <!-- Opens the video's page (admin can see every video, also hidden ones) -->
+                        <td><a th:href="@{/videos/{id}(id=${video.id})}" th:text="|&quot;${video.title}&quot;|">"Klimadebat"</a></td>
+                        <!-- Each name opens the speaker's public profile -->
+                        <td class="admin-speaker-names"><span th:replace="~{fragments/speakers :: links(${video.speakers})}">Mette Hansen</span></td>
                         <td class="nowrap"
                             th:text="${#numbers.formatDecimal(video.price, 1, 'POINT', 2, 'COMMA')} + ' kr.'">49,00 kr.
                         </td>
@@ -112,17 +114,9 @@
                             <span th:if="${video.hidden}" class="badge">Skjult</span>
                         </td>
                         <td class="row-actions">
+                            <!-- Hide/show is on the edit page, next to "Gem ændringer" -->
                             <a class="button button-secondary button-small"
                                th:href="@{/admin/videos/{id}/edit(id=${video.id})}">Rediger</a>
-                            <!-- POST forms (with CSRF token via th:action), because they change data -->
-                            <form th:unless="${video.hidden}" th:action="@{/admin/videos/{id}/hide(id=${video.id})}"
-                                  method="post">
-                                <button type="submit" class="button-secondary button-small">Skjul</button>
-                            </form>
-                            <form th:if="${video.hidden}" th:action="@{/admin/videos/{id}/show(id=${video.id})}"
-                                  method="post">
-                                <button type="submit" class="button-secondary button-small">Vis</button>
-                            </form>
                         </td>
                     </tr>
                     </tbody>
