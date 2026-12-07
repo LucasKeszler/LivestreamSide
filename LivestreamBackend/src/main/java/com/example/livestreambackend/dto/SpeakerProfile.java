@@ -11,10 +11,6 @@ public class SpeakerProfile {
     private final Long id;
     private final String name;
     /**
-     * null if the birth date is not known.
-     */
-    private final Integer age;
-    /**
      * Title and organisation, e.g. "Klimaforsker, Københavns Universitet"; "" if the speaker has neither.
      */
     private final String role;
@@ -28,11 +24,10 @@ public class SpeakerProfile {
     private final String photoUrl;
     private final List<SpeakerYear> years;
 
-    public SpeakerProfile(Long id, String name, Integer age, String role, String bio, String photoUrl,
+    public SpeakerProfile(Long id, String name, String role, String bio, String photoUrl,
                           List<SpeakerYear> years) {
         this.id = id;
         this.name = name;
-        this.age = age;
         this.role = role == null ? "" : role;
         this.bio = bio;
         this.photoUrl = photoUrl;
@@ -45,17 +40,6 @@ public class SpeakerProfile {
 
     public String getName() {
         return name;
-    }
-
-    public Integer getAge() {
-        return age;
-    }
-
-    /**
-     * Name and age, e.g. "Anna Holm, 21"; only the name if the age is not known.
-     */
-    public String getNameWithAge() {
-        return age == null ? name : name + ", " + age;
     }
 
     public String getRole() {

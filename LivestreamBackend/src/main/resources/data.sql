@@ -28,14 +28,13 @@ IGNORE INTO event (id, title, event_year, location, year_pass_price) VALUES
 (2, 'Folkemødet 2024', 2024, 'Allinge', 249.00);
 
 -- ---------- Speakers ----------
--- birth_date: the age on the profile is calculated from it
 INSERT
-IGNORE INTO speaker (id, name, birth_date, title, organization, bio) VALUES
-(1, 'Anna Holm', '1981-04-12', 'Klimaforsker', 'Københavns Universitet', 'Forsker i klimatilpasning og grøn omstilling.'),
-(2, 'Jonas Berg', '1974-09-30', 'Direktør', 'Dansk Erhvervsforum', 'Arbejder med erhvervslivets rolle i den grønne omstilling.'),
-(3, 'Mette Lund', '1988-01-22', 'Journalist', 'Bornholms Avis', 'Dækker lokalpolitik og demokrati på Bornholm.'),
-(4, 'Peter Skov', '2003-06-05', 'Formand', 'Ungdomsrådet', 'Taler for unges stemme i dansk politik.'),
-(5, 'Sara Nielsen', '1969-11-03', 'Professor', 'Aarhus Universitet', 'Forsker i kunstig intelligens og samfund.');
+IGNORE INTO speaker (id, name, title, organization, bio) VALUES
+(1, 'Anna Holm', 'Klimaforsker', 'Københavns Universitet', 'Forsker i klimatilpasning og grøn omstilling.'),
+(2, 'Jonas Berg', 'Direktør', 'Dansk Erhvervsforum', 'Arbejder med erhvervslivets rolle i den grønne omstilling.'),
+(3, 'Mette Lund', 'Journalist', 'Bornholms Avis', 'Dækker lokalpolitik og demokrati på Bornholm.'),
+(4, 'Peter Skov', 'Formand', 'Ungdomsrådet', 'Taler for unges stemme i dansk politik.'),
+(5, 'Sara Nielsen', 'Professor', 'Aarhus Universitet', 'Forsker i kunstig intelligens og samfund.');
 
 -- ---------- Videos ----------
 INSERT
@@ -58,6 +57,18 @@ IGNORE INTO video (id, title, description, duration_minutes, price, video_refere
    'demo-video-8', NULL, 2),
 (9, 'Afslutningsdebat 2025', 'Partiledernes afslutningsdebat. Videoen lægges op snarest.', 90, 59.00,
    NULL, NULL, 1);
+
+-- Upload time and views ("Talere: … • 1,2 t. visninger • for 1 år siden" on the cards).
+-- UPDATE instead of columns in the INSERT above, so databases filled before these columns existed get them too.
+-- Only rows without an upload time are changed, so views counted locally are kept.
+UPDATE video SET published_at = '2025-06-14 18:00:00', view_count = 1243 WHERE id = 1 AND published_at IS NULL;
+UPDATE video SET published_at = '2025-06-15 12:00:00', view_count = 587  WHERE id = 2 AND published_at IS NULL;
+UPDATE video SET published_at = '2025-06-20 09:00:00', view_count = 2310 WHERE id = 3 AND published_at IS NULL;
+UPDATE video SET published_at = '2026-04-20 10:00:00', view_count = 96   WHERE id = 4 AND published_at IS NULL;
+UPDATE video SET published_at = '2024-06-15 16:00:00', view_count = 3480 WHERE id = 5 AND published_at IS NULL;
+UPDATE video SET published_at = '2024-06-16 11:00:00', view_count = 1874 WHERE id = 6 AND published_at IS NULL;
+UPDATE video SET published_at = '2024-06-16 15:00:00', view_count = 942  WHERE id = 7 AND published_at IS NULL;
+UPDATE video SET published_at = '2024-06-17 13:00:00', view_count = 12   WHERE id = 8 AND published_at IS NULL;
 
 -- ---------- Which speakers are in which video ----------
 INSERT

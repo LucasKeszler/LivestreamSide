@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import org.hibernate.annotations.ColumnDefault;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashSet;
@@ -41,6 +42,20 @@ public class Video {
     @ColumnDefault("false")
     private boolean hidden;
 
+    /**
+     * When the video file was put online (the reference was attached), shown as e.g. "for 3 uger siden".
+     * null while the video is "kommer snart".
+     */
+    private LocalDateTime publishedAt;
+
+    /**
+     * How many times the player has been opened by someone with access.
+     * The column default makes Hibernate's ddl-auto=update fill existing rows with 0.
+     */
+    @Column(nullable = false)
+    @ColumnDefault("0")
+    private long viewCount;
+
     @ManyToOne(optional = false)
     @JoinColumn(name = "event_id")
     private Event event;
@@ -64,10 +79,27 @@ public class Video {
         this.thumbnailUrl = thumbnailUrl;
         this.event = event;
         this.videoReference = videoReference;
+        if (videoReference != null) {
+            this.publishedAt = LocalDateTime.now();
+        }
     }
 
+    /**
+     * Attaches the file at the video service. The first time, the video counts as put online now;
+     * replacing the file later does not change the upload time.
+     */
     public void attachVideo(String videoReference) {
         this.videoReference = videoReference;
+        if (videoReference != null && publishedAt == null) {
+            this.publishedAt = LocalDateTime.now();
+        }
+    }
+
+    /**
+     * Counts one view; called when someone with access opens the player.
+     */
+    public void registerView() {
+        viewCount++;
     }
 
     /**
@@ -156,5 +188,13 @@ public class Video {
 
     public String getVideoReference() {
         return videoReference;
+    }
+
+    public LocalDateTime getPublishedAt() {
+        return publishedAt;
+    }
+
+    public long getViewCount() {
+        return viewCount;
     }
 }

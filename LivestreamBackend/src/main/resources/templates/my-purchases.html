@@ -10,7 +10,7 @@
 <body>
 <header th:replace="~{fragments/header :: header}"></header>
 
-<main>
+<main class="main-wide">
     <!-- Wireframe 7: Min konto – mine køb. Model: "overview" (PurchaseOverview) – set by MyPurchasesController. -->
     <h1>Mine køb</h1>
     <!-- ?paid: the customer comes straight from paying for a year pass -->
@@ -73,7 +73,7 @@
              A click starts the player; a video that is not uploaded yet opens its details page. -->
         <section class="section" th:unless="${overview.videos.isEmpty()}">
             <h2>Dine videoer</h2>
-            <ul class="videos">
+            <ul class="videos videos-compact">
                 <li th:each="video : ${overview.videos}" class="video-card"
                     th:with="link=${video.available}
                                  ? @{/videos/{id}/watch(id=${video.videoId})}

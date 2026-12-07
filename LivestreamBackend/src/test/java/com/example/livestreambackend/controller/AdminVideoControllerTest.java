@@ -59,8 +59,8 @@ class AdminVideoControllerTest {
                         List.of(new SpeakerRef(1L, "Mette Hansen")), new BigDecimal("49.00"), false, false)));
         // The speaker profiles that can be chosen in the search field
         when(speakerService.findAllOptions()).thenReturn(List.of(
-                new SpeakerOption(1L, "Mette Hansen", 45, "Journalist, DR"),
-                new SpeakerOption(2L, "Lars Jensen", null, "")));
+                new SpeakerOption(1L, "Mette Hansen", "Journalist, DR"),
+                new SpeakerOption(2L, "Lars Jensen", "")));
     }
 
     // --- Access ---
@@ -317,7 +317,7 @@ class AdminVideoControllerTest {
         mockMvc.perform(get("/admin/videos").with(admin()))
                 .andExpect(model().attributeExists("speakerOptions"))
                 .andExpect(content().string(containsString("id=\"speaker-search\"")))
-                .andExpect(content().string(containsString("data-label=\"Mette Hansen, 45\"")))
+                .andExpect(content().string(containsString("data-label=\"Mette Hansen\"")))
                 .andExpect(content().string(containsString("data-label=\"Lars Jensen\"")))
                 .andExpect(content().string(containsString("/js/speaker-picker.js")))
                 .andExpect(content().string(org.hamcrest.Matchers.not(containsString("name=\"speakerNames\""))));

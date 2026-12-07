@@ -185,15 +185,14 @@ class VideoSearchServiceImplTest {
 
     @Test
     void speakerProfile_showsTitleAndOrganisation_withoutExtraCommas() {
-        Speaker anna = new Speaker("Anna Holm", java.time.LocalDate.now().minusYears(21).minusDays(1),
-                "Klimaforsker", null, "Forsker i klimaøkonomi.", null);
+        Speaker anna = new Speaker("Anna Holm", "Klimaforsker", null, "Forsker i klimaøkonomi.", null);
         ReflectionTestUtils.setField(anna, "id", 8L);
         when(speakerRepository.findById(8L)).thenReturn(java.util.Optional.of(anna));
 
         SpeakerProfile profile = searchService.getSpeakerProfile(8L);
 
         assertThat(profile.getRole()).isEqualTo("Klimaforsker");
-        assertThat(profile.getNameWithAge()).isEqualTo("Anna Holm, 21");
+        assertThat(profile.getName()).isEqualTo("Anna Holm");
         assertThat(profile.getBio()).isEqualTo("Forsker i klimaøkonomi.");
         // Not in any visible video yet: the profile is still shown, just without videos
         assertThat(profile.getYears()).isEmpty();
@@ -253,8 +252,7 @@ class VideoSearchServiceImplTest {
 
     @Test
     void speakerDirectory_includesANewProfileWithoutVideos() {
-        Speaker lise = new Speaker("Lise Kjær", java.time.LocalDate.now().minusYears(21).minusDays(1),
-                "Studerende", null, null, null);
+        Speaker lise = new Speaker("Lise Kjær", "Studerende", null, null, null);
         ReflectionTestUtils.setField(lise, "id", 6L);
         ReflectionTestUtils.setField(mette, "id", 7L);
         when(speakerRepository.findAll()).thenReturn(List.of(mette, lise));
@@ -265,7 +263,6 @@ class VideoSearchServiceImplTest {
         assertThat(directory.getSpeakers()).extracting(SpeakerListItem::getName)
                 .containsExactly("Ali Khan", "Lars Jensen", "Lise Kjær", "Mette Hansen");
         assertThat(directory.getSpeakers().get(2).getVideoCount()).isZero();
-        assertThat(directory.getSpeakers().get(2).getNameWithAge()).isEqualTo("Lise Kjær, 21");
         assertThat(directory.getSpeakers().get(3).getVideoCount()).isEqualTo(2);
     }
 }

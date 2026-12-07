@@ -32,6 +32,7 @@
     --radius-sm: 6px;
     --radius-md: 8px;
     --page-width: 1280px;
+    --page-width-wide: 1800px;
     --page-gutter: 40px;
     --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
 }
@@ -130,7 +131,7 @@ img {
 }
 
 .site-header-inner {
-    max-width: var(--page-width);
+    max-width: var(--page-width-wide);
     margin: 0 auto;
     padding: 16px var(--page-gutter);
     display: flex;
@@ -415,7 +416,7 @@ img {
 }
 
 .site-footer p {
-    max-width: var(--page-width);
+    max-width: var(--page-width-wide);
     margin: 0 auto;
     padding: 24px var(--page-gutter);
     color: var(--color-text-faint);
@@ -829,6 +830,22 @@ textarea::placeholder {
     list-style: none;
 }
 
+/* Front page: wider page and bigger thumbnails that reach further out to the sides, like on YouTube */
+main.main-wide {
+    max-width: var(--page-width-wide);
+}
+
+.main-wide .videos {
+    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+    gap: 40px 16px;
+}
+
+/* "Mine køb": the wide page, but smaller video cards */
+.main-wide .videos.videos-compact {
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 28px 16px;
+}
+
 /* Videokort */
 .video-card {
     display: flex;
@@ -844,6 +861,16 @@ textarea::placeholder {
 .video-card .speakers {
     color: var(--color-text-muted);
     font-size: 13px;
+}
+
+/* "Talere: … • visninger • for … siden" under the title, like on YouTube (fragments/video-stats.html) */
+.video-stats {
+    color: var(--color-text-muted);
+    font-size: 13px;
+}
+
+.video-stats-dot {
+    margin: 0 2px;
 }
 
 /* Speaker names are links to the search page with their videos (fragments/speakers.html).

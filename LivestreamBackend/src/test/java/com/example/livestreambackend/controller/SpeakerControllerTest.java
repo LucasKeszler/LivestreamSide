@@ -58,7 +58,7 @@ class SpeakerControllerTest {
     }
 
     private static SpeakerProfile anna(String photoUrl) {
-        return new SpeakerProfile(1L, "Anna Holm", 21, "Klimaforsker, Københavns Universitet", "Forsker i klimaøkonomi.",
+        return new SpeakerProfile(1L, "Anna Holm", "Klimaforsker, Københavns Universitet", "Forsker i klimaøkonomi.",
                 photoUrl, List.of(
                 new SpeakerYear(2025, "Folkemødet 2025", List.of(video(1L, 10L, "Klimadebat", 2025))),
                 new SpeakerYear(2024, "Folkemødet 2024", List.of(video(5L, 20L, "Bornholm som grøn ø", 2024)))));
@@ -72,8 +72,9 @@ class SpeakerControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(view().name("speaker"))
                 .andExpect(content().string(containsString("Anna Holm")))
-                // Name and age, e.g. "Anna Holm, 21"
-                .andExpect(content().string(containsString(">Anna Holm, 21</h1>")))
+                // Only the name: the age is not shown
+                .andExpect(content().string(containsString(">Anna Holm</h1>")))
+                .andExpect(content().string(not(containsString("Anna Holm, 21"))))
                 .andExpect(content().string(containsString("Klimaforsker, Københavns Universitet")))
                 .andExpect(content().string(containsString("Forsker i klimaøkonomi.")))
                 .andExpect(content().string(stringContainsInOrder("Videoer", "2", "Folkemøder", "2",
@@ -129,7 +130,7 @@ class SpeakerControllerTest {
     @Test
     void speakerWithoutVideos_showsAMessage() throws Exception {
         when(videoSearchService.getSpeakerProfile(3L)).thenReturn(
-                new SpeakerProfile(3L, "Peter Skov", null, "", null, null, List.of()));
+                new SpeakerProfile(3L, "Peter Skov", "", null, null, List.of()));
 
         mockMvc.perform(get("/speakers/3"))
                 .andExpect(status().isOk())
@@ -153,13 +154,13 @@ class SpeakerControllerTest {
     @Test
     void speakerList_isPublic_andEachSpeakerLinksToTheProfile() throws Exception {
         when(videoSearchService.getSpeakerDirectory(null)).thenReturn(directory(null,
-                new SpeakerListItem(1L, "Anna Holm", 21, "Klimaforsker", null, 2),
-                new SpeakerListItem(2L, "Jonas Berg", null, "", "https://cdn.example/jonas.jpg", 1)));
+                new SpeakerListItem(1L, "Anna Holm", "Klimaforsker", null, 2),
+                new SpeakerListItem(2L, "Jonas Berg", "", "https://cdn.example/jonas.jpg", 1)));
 
         mockMvc.perform(get("/speakers"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("speakers"))
-                .andExpect(content().string(stringContainsInOrder("Anna Holm, 21", "Klimaforsker", "2 videoer",
+                .andExpect(content().string(stringContainsInOrder("Anna Holm", "Klimaforsker", "2 videoer",
                         ">Jonas Berg<", "1 video")))
                 .andExpect(content().string(containsString("href=\"/speakers/1\"")))
                 .andExpect(content().string(containsString("src=\"https://cdn.example/jonas.jpg\"")))
@@ -169,7 +170,7 @@ class SpeakerControllerTest {
     @Test
     void letterFilter_linksLettersWithSpeakers_andGreysOutTheOthers() throws Exception {
         when(videoSearchService.getSpeakerDirectory(null)).thenReturn(directory(null,
-                new SpeakerListItem(1L, "Anna Holm", 21, "", null, 1)));
+                new SpeakerListItem(1L, "Anna Holm", "", null, 1)));
 
         mockMvc.perform(get("/speakers"))
                 .andExpect(content().string(containsString("href=\"/speakers?letter=J\"")))
@@ -183,7 +184,7 @@ class SpeakerControllerTest {
     @Test
     void letter_isPassedToTheService_andShownAsChosen() throws Exception {
         when(videoSearchService.getSpeakerDirectory("J")).thenReturn(directory("J",
-                new SpeakerListItem(2L, "Jonas Berg", null, "", null, 1)));
+                new SpeakerListItem(2L, "Jonas Berg", "", null, 1)));
 
         mockMvc.perform(get("/speakers").param("letter", "J"))
                 .andExpect(content().string(containsString("Talere – J")))
@@ -222,10 +223,10 @@ class SpeakerControllerTest {
     @Test
     void speakerWithoutVideos_isListed_withIngenVideoerEndnu() throws Exception {
         when(videoSearchService.getSpeakerDirectory(null)).thenReturn(directory(null,
-                new SpeakerListItem(6L, "Lise Kjær", 21, "Studerende", null, 0)));
+                new SpeakerListItem(6L, "Lise Kjær", "Studerende", null, 0)));
 
         mockMvc.perform(get("/speakers"))
-                .andExpect(content().string(containsString("Lise Kjær, 21")))
+                .andExpect(content().string(containsString("Lise Kjær")))
                 .andExpect(content().string(containsString("Ingen videoer endnu")))
                 .andExpect(content().string(containsString("href=\"/speakers/6\"")));
     }
@@ -238,7 +239,7 @@ class SpeakerControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(view().name("fragments/speaker-hovercard :: card"))
                 .andExpect(content().string(containsString("speaker-hovercard-inner")))
-                .andExpect(content().string(containsString("Anna Holm, 21")))
+                .andExpect(content().string(containsString("Anna Holm")))
                 .andExpect(content().string(containsString("Klimaforsker, Københavns Universitet")))
                 .andExpect(content().string(containsString("speaker-hovercard-default")))
                 .andExpect(content().string(stringContainsInOrder("Videoer", "2", "Folkemøder", "2",

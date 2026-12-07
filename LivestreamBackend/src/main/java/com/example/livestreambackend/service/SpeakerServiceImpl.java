@@ -13,7 +13,6 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -39,7 +38,7 @@ public class SpeakerServiceImpl implements SpeakerService {
             throw new SpeakerAlreadyExistsException(NAME_IN_USE);
         }
 
-        Speaker speaker = new Speaker(name, form.getBirthDate(), blankToNull(form.getTitle()),
+        Speaker speaker = new Speaker(name, blankToNull(form.getTitle()),
                 blankToNull(form.getOrganization()), blankToNull(form.getBio()), blankToNull(form.getPhotoUrl()));
         try {
             return speakerRepository.saveAndFlush(speaker);
@@ -60,9 +59,8 @@ public class SpeakerServiceImpl implements SpeakerService {
             }
         }
 
-        LocalDate today = LocalDate.now();
         return speakerRepository.findAllByOrderByNameAsc().stream()
-                .map(speaker -> new AdminSpeakerRow(speaker.getId(), speaker.getName(), speaker.getAge(today),
+                .map(speaker -> new AdminSpeakerRow(speaker.getId(), speaker.getName(),
                         speaker.getRoleText(), videoCounts.getOrDefault(speaker.getId(), 0)))
                 .toList();
     }
@@ -70,9 +68,8 @@ public class SpeakerServiceImpl implements SpeakerService {
     @Override
     @Transactional(readOnly = true)
     public List<SpeakerOption> findAllOptions() {
-        LocalDate today = LocalDate.now();
         return speakerRepository.findAllByOrderByNameAsc().stream()
-                .map(speaker -> new SpeakerOption(speaker.getId(), speaker.getName(), speaker.getAge(today),
+                .map(speaker -> new SpeakerOption(speaker.getId(), speaker.getName(),
                         speaker.getRoleText()))
                 .toList();
     }
@@ -83,7 +80,6 @@ public class SpeakerServiceImpl implements SpeakerService {
         Speaker speaker = findSpeaker(speakerId);
         SpeakerForm form = new SpeakerForm();
         form.setName(speaker.getName());
-        form.setBirthDate(speaker.getBirthDate());
         form.setTitle(speaker.getTitle());
         form.setOrganization(speaker.getOrganization());
         form.setBio(speaker.getBio());
@@ -100,7 +96,7 @@ public class SpeakerServiceImpl implements SpeakerService {
             throw new SpeakerAlreadyExistsException(NAME_IN_USE);
         }
 
-        speaker.editDetails(name, form.getBirthDate(), blankToNull(form.getTitle()),
+        speaker.editDetails(name, blankToNull(form.getTitle()),
                 blankToNull(form.getOrganization()), blankToNull(form.getBio()), blankToNull(form.getPhotoUrl()));
         try {
             // Flush now, so a UNIQUE violation from a simultaneous save is caught here and not after the method.

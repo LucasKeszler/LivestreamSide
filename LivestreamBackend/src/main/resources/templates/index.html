@@ -11,7 +11,7 @@
 <body>
 <header th:replace="~{fragments/header :: header}"></header>
 
-<main>
+<main class="main-wide">
     <!-- Wireframe 1: Forside / katalog -->
     <section class="hero">
         <!-- Messages after a purchase (see TestPaymentController) -->
@@ -116,10 +116,8 @@
                     </span>
                 </a>
                 <h3><span th:text="${video.title}">Videotitel</span> <span th:unless="${video.available}" class="coming-soon">(kommer snart)</span></h3>
-                <p class="speakers" th:unless="${video.speakerNames.isEmpty()}">
-                    <!-- Each name opens the speaker's profile -->
-                    <span th:replace="~{fragments/speakers :: links(${video.speakers})}">Navn, Navn</span>
-                </p>
+                <!-- "Talere: … • visninger • for … siden" like on YouTube; each name opens the speaker's profile -->
+                <p th:replace="~{fragments/video-stats :: stats(${video})}">Talere: Navn • 12 visninger • for 1 år siden</p>
                 <!-- No description on the front page: it is shown on the details page (/videos/{id}) -->
                 <!-- No price on the cards: it is shown on the details page (/videos/{id}), where the video can be bought -->
             </li>

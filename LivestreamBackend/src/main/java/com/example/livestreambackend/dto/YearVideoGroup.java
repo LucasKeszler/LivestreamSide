@@ -55,12 +55,21 @@ public class YearVideoGroup {
     }
 
     /**
-     * The videos the user can watch (bought, year pass or admin) first, then the locked ones.
-     * The order inside each part is kept, so a bought video moves to the front without shuffling the rest.
+     * The order on the front page: first the videos the user can watch (bought, year pass or admin),
+     * then the locked ones, and last the videos that are "kommer snart" (nothing to watch yet).
+     * The order inside each part is kept (newest upload first), so a bought video moves to the front
+     * without shuffling the rest.
      */
     public List<CatalogVideo> watchableFirst(VideoAccess access) {
         return videos.stream()
-                .sorted(Comparator.comparing((CatalogVideo video) -> !access.canWatch(video.getId(), eventId)))
+                .sorted(Comparator.comparingInt((CatalogVideo video) -> displayRank(video, access)))
                 .toList();
+    }
+
+    private int displayRank(CatalogVideo video, VideoAccess access) {
+        if (!video.isAvailable()) {
+            return 2;
+        }
+        return access.canWatch(video.getId(), eventId) ? 0 : 1;
     }
 }

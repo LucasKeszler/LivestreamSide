@@ -14,12 +14,6 @@
         <p class="error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></p>
     </div>
     <div class="form-field">
-        <label for="birthDate">Fødselsdato</label>
-        <input id="birthDate" type="date" th:field="*{birthDate}" required>
-        <p class="hint">Alderen på profilen regnes ud fra fødselsdatoen, så den altid passer.</p>
-        <p class="error" th:if="${#fields.hasErrors('birthDate')}" th:errors="*{birthDate}"></p>
-    </div>
-    <div class="form-field">
         <label for="title">Titel</label>
         <input id="title" type="text" th:field="*{title}" placeholder="Klimaforsker">
         <p class="error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></p>

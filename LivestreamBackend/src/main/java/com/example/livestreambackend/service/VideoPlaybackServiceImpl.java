@@ -43,7 +43,7 @@ public class VideoPlaybackServiceImpl implements VideoPlaybackService {
     }
 
     @Override
-    @Transactional(readOnly = true)
+    @Transactional
     public VideoPlayback getPlayback(String email, Long videoId) {
         Video video = videoRepository.findById(videoId)
                 .orElseThrow(() -> new NotFoundException("Video not found: " + videoId));
@@ -62,6 +62,11 @@ public class VideoPlaybackServiceImpl implements VideoPlaybackService {
         String playbackUrl = accessType != AccessType.NONE && video.isAvailable()
                 ? videoProvider.createPlaybackUrl(video.getVideoReference())
                 : null;
+
+        // Only a real playback counts as a view (saved by dirty checking at the end of the transaction)
+        if (playbackUrl != null) {
+            video.registerView();
+        }
 
         return new VideoPlayback(video.getId(), video.getTitle(), video.getEvent().getId(),
                 video.getEvent().getYear(), video.getEvent().getTitle(),

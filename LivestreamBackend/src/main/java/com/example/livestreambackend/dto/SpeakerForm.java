@@ -1,12 +1,7 @@
 package com.example.livestreambackend.dto;
 
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Past;
 import jakarta.validation.constraints.Size;
-import org.springframework.format.annotation.DateTimeFormat;
-
-import java.time.LocalDate;
 
 /**
  * Data from the "Opret taler" and "Rediger taler" forms in admin.
@@ -16,14 +11,6 @@ public class SpeakerForm {
     @NotBlank(message = "Navn skal udfyldes")
     @Size(max = 255, message = "Navnet må højst være 255 tegn")
     private String name;
-
-    /**
-     * The age shown on the profile is calculated from this.
-     */
-    @NotNull(message = "Fødselsdato skal udfyldes")
-    @Past(message = "Fødselsdatoen skal ligge før i dag")
-    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
-    private LocalDate birthDate;
 
     @Size(max = 255, message = "Titlen må højst være 255 tegn")
     private String title;
@@ -43,14 +30,6 @@ public class SpeakerForm {
 
     public void setName(String name) {
         this.name = name;
-    }
-
-    public LocalDate getBirthDate() {
-        return birthDate;
-    }
-
-    public void setBirthDate(LocalDate birthDate) {
-        this.birthDate = birthDate;
     }
 
     public String getTitle() {

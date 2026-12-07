@@ -125,6 +125,25 @@ class VideoPlaybackServiceImplTest {
     }
 
     @Test
+    void playback_countsOneView() {
+        when(purchaseService.hasAccessToVideo(EMAIL, 1L)).thenReturn(true);
+        when(purchaseService.getPurchases(EMAIL)).thenReturn(List.of(paid(Purchase.ofVideo(account, video))));
+
+        service.getPlayback(EMAIL, 1L);
+
+        assertThat(video.getViewCount()).isEqualTo(1);
+    }
+
+    @Test
+    void lockedPlayer_doesNotCountAView() {
+        when(purchaseService.hasAccessToVideo(EMAIL, 1L)).thenReturn(false);
+
+        service.getPlayback(EMAIL, 1L);
+
+        assertThat(video.getViewCount()).isZero();
+    }
+
+    @Test
     void access_butVideoNotUploaded_givesNoLink() {
         Video notUploaded = new Video("Kommer snart", null, 30, new BigDecimal("49.00"), null, event2026, null);
         ReflectionTestUtils.setField(notUploaded, "id", 2L);

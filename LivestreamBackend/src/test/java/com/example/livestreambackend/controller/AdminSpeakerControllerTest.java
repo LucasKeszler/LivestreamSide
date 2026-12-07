@@ -17,10 +17,10 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
-import java.time.LocalDate;
 import java.util.List;
 
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
@@ -44,8 +44,8 @@ class AdminSpeakerControllerTest {
     @BeforeEach
     void setUp() {
         when(speakerService.findAllForAdmin()).thenReturn(List.of(
-                new AdminSpeakerRow(1L, "Anna Holm", 21, "Klimaforsker", 2),
-                new AdminSpeakerRow(2L, "Jonas Berg", null, "", 0)));
+                new AdminSpeakerRow(1L, "Anna Holm", "Klimaforsker", 2),
+                new AdminSpeakerRow(2L, "Jonas Berg", "", 0)));
     }
 
     private static RequestPostProcessor admin() {
@@ -55,7 +55,6 @@ class AdminSpeakerControllerTest {
     private static MockHttpServletRequestBuilder validPost() {
         return post("/admin/speakers").with(csrf())
                 .param("name", "Anna Holm")
-                .param("birthDate", "2005-06-15")
                 .param("title", "Klimaforsker");
     }
 
@@ -73,14 +72,16 @@ class AdminSpeakerControllerTest {
     }
 
     @Test
-    void admin_seesTheFormAndTheSpeakers_withAge() throws Exception {
+    void admin_seesTheFormAndTheSpeakers_withoutAge() throws Exception {
         mockMvc.perform(get("/admin/speakers").with(admin()))
                 .andExpect(status().isOk())
                 .andExpect(view().name("admin/speakers"))
                 .andExpect(content().string(containsString("Opret taler")))
-                .andExpect(content().string(containsString("type=\"date\"")))
                 .andExpect(content().string(containsString("Anna Holm")))
-                .andExpect(content().string(containsString("<td>21</td>")))
+                // No birth date to fill in and no age column
+                .andExpect(content().string(not(containsString("Fødselsdato"))))
+                .andExpect(content().string(not(containsString("type=\"date\""))))
+                .andExpect(content().string(not(containsString("<th>Alder</th>"))))
                 .andExpect(content().string(containsString("/admin/speakers/1/edit")));
     }
 
@@ -96,27 +97,18 @@ class AdminSpeakerControllerTest {
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/admin/speakers?created"));
 
-        verify(speakerService).createSpeaker(argThat(form -> form.getName().equals("Anna Holm")
-                && form.getBirthDate().equals(LocalDate.of(2005, 6, 15))));
+        verify(speakerService).createSpeaker(argThat(form -> form.getName().equals("Anna Holm")));
     }
 
     @Test
     void invalidForm_showsErrors_andCreatesNothing() throws Exception {
         mockMvc.perform(post("/admin/speakers").with(admin()).with(csrf())
-                        .param("name", " ").param("birthDate", ""))
+                        .param("name", " "))
                 .andExpect(status().isOk())
-                .andExpect(model().attributeHasFieldErrors("form", "name", "birthDate"))
-                .andExpect(content().string(containsString("Navn skal udfyldes")))
-                .andExpect(content().string(containsString("Fødselsdato skal udfyldes")));
+                .andExpect(model().attributeHasFieldErrors("form", "name"))
+                .andExpect(content().string(containsString("Navn skal udfyldes")));
 
         verify(speakerService, never()).createSpeaker(any());
-    }
-
-    @Test
-    void birthDateInTheFuture_isRejected() throws Exception {
-        mockMvc.perform(post("/admin/speakers").with(admin()).with(csrf())
-                        .param("name", "Anna Holm").param("birthDate", LocalDate.now().plusDays(1).toString()))
-                .andExpect(model().attributeHasFieldErrors("form", "birthDate"));
     }
 
     @Test
@@ -134,17 +126,15 @@ class AdminSpeakerControllerTest {
     void editPage_showsTheCurrentValues_andSaves() throws Exception {
         SpeakerForm form = new SpeakerForm();
         form.setName("Anna Holm");
-        form.setBirthDate(LocalDate.of(2005, 6, 15));
         when(speakerService.getEditForm(1L)).thenReturn(form);
 
         mockMvc.perform(get("/admin/speakers/1/edit").with(admin()))
                 .andExpect(status().isOk())
                 .andExpect(view().name("admin/speaker-edit"))
-                .andExpect(content().string(containsString("value=\"Anna Holm\"")))
-                .andExpect(content().string(containsString("value=\"2005-06-15\"")));
+                .andExpect(content().string(containsString("value=\"Anna Holm\"")));
 
         mockMvc.perform(post("/admin/speakers/1/edit").with(admin()).with(csrf())
-                        .param("name", "Anna Holm Jensen").param("birthDate", "2005-06-15"))
+                        .param("name", "Anna Holm Jensen"))
                 .andExpect(redirectedUrl("/admin/speakers?updated"));
         verify(speakerService).updateSpeaker(eq(1L), argThat(f -> f.getName().equals("Anna Holm Jensen")));
     }
@@ -155,7 +145,7 @@ class AdminSpeakerControllerTest {
                 .when(speakerService).updateSpeaker(eq(1L), any());
 
         mockMvc.perform(post("/admin/speakers/1/edit").with(admin()).with(csrf())
-                        .param("name", "Jonas Berg").param("birthDate", "2005-06-15"))
+                        .param("name", "Jonas Berg"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("admin/speaker-edit"))
                 .andExpect(content().string(containsString("Der findes allerede en taler med det navn")));
