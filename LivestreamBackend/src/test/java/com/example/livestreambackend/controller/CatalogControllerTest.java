@@ -269,6 +269,45 @@ class CatalogControllerTest {
                 .andExpect(content().string(containsString("/my-purchases")));
     }
 
+    // --- Profile menu in the top right corner ---
+
+    @Test
+    @WithMockUser(username = "kunde@example.com")
+    void customer_hasProfileIconWithInitial_andMenuWithOwnPagesAndLogout() throws Exception {
+        when(videoCatalogService.getCatalogPage(null)).thenReturn(page2026());
+
+        mockMvc.perform(get("/"))
+                .andExpect(content().string(containsString("class=\"profile-menu\"")))
+                .andExpect(content().string(containsString("aria-label=\"Profilmenu\"")))
+                // First letter of the name; a mock user has no name, so the e-mail is used
+                .andExpect(content().string(containsString("class=\"profile-avatar\" aria-hidden=\"true\">K</span>")))
+                .andExpect(content().string(stringContainsInOrder(
+                        "class=\"profile-dropdown\"", "kunde@example.com", ">Mine køb</a>", "/test-mailbox", ">Log ud</button>")))
+                .andExpect(content().string(not(containsString("/admin/sales"))));
+    }
+
+    @Test
+    @WithMockUser(username = "admin@example.com", roles = "ADMIN")
+    void admin_profileMenuHasTheAdminPages_butNoMyPurchases() throws Exception {
+        when(videoCatalogService.getCatalogPage(null)).thenReturn(page2026());
+        when(purchaseService.getVideoAccess(any())).thenReturn(VideoAccess.admin());
+
+        mockMvc.perform(get("/"))
+                .andExpect(content().string(stringContainsInOrder(
+                        "class=\"profile-dropdown\"", "/admin/videos", "/admin/events", "/admin/speakers", "/admin/sales", ">Log ud</button>")))
+                .andExpect(content().string(not(containsString("/my-purchases"))));
+    }
+
+    @Test
+    void guest_hasNoProfileIcon_butLoginAndRegister() throws Exception {
+        when(videoCatalogService.getCatalogPage(null)).thenReturn(page2026());
+
+        mockMvc.perform(get("/"))
+                .andExpect(content().string(not(containsString("class=\"profile-menu\""))))
+                .andExpect(content().string(containsString(">Log ind</a>")))
+                .andExpect(content().string(containsString(">Opret konto</a>")));
+    }
+
     // --- Video cards ---
 
     @Test

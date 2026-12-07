@@ -326,7 +326,7 @@ Gæst/kunde              VideoController            VideoCatalogService
 - **Tekstlinks er blå** (`--color-link`, mørkere blå `--color-link-hover`, når musen er over) og har aldrig en streg under. Det står på `a` i `style.css`, så nye links automatisk bliver blå. Knapper, menuen, admin-fanerne og kort (videokort, talerkort, årspas) sætter deres egen farve.
 - Links skrives med `@{/...}`. Priser formateres med `#numbers.formatDecimal(pris, 1, 'POINT', 2, 'COMMA')` + `' kr.'`.
 - Synlighed efter login/rolle styres med `sec:authorize`.
-- Headeren viser brugerens **navn** (model-attribut `currentUserName` fra `CurrentUserAdvice`), ikke e-mailen. Navnet ligger i `AccountUserDetails`, som `AccountUserDetailsService` laver ved login, så der er intet databaseopslag pr. side. Admin ser ikke "Mine køb" (admin køber aldrig noget).
+- **Profilmenu øverst til højre:** når man er logget ind, erstattes "Mine køb", navnet og "Log ud" af et rundt profilikon (`fragments/auth.html`, `.profile-menu`) med forbogstavet i navnet (`currentUserName` fra `CurrentUserAdvice`; navnet ligger i `AccountUserDetails`, så der er intet databaseopslag pr. side). Et klik åbner en lille menu med navn og e-mail, "Mine køb" (ikke admin), "Mine e-mails (test)" (`/test-mailbox`), admin-siderne (kun admin) og "Log ud" (POST-formular med CSRF). Menuen er et `<details>`-element, så den virker uden JavaScript; `static/js/profile-menu.js` lukker den ved klik udenfor eller Escape. Admin ser ikke "Mine køb" (admin køber aldrig noget). Gæster ser stadig "Log ind" og "Opret konto".
 
 ### Kode
 - Klasser, metoder, variabler og kommentarer i koden skrives på **engelsk**. Tekst, brugeren ser, på **dansk**.
