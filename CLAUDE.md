@@ -176,8 +176,10 @@ Kunde (video.html)            CheckoutController            PurchaseService     
 | Metode | URL | Controller → service | Resultat |
 |---|---|---|---|
 | GET | `/` eller `/?year=2025` | `CatalogController` → `VideoCatalogService.getCatalogPage(year)` | View `index` med `catalog` (`CatalogPage`) og `access` (`VideoAccess`) |
+| GET | `/?all=true` | `CatalogController` → `VideoCatalogService.getAllVideosPage()` | Samme view med alle år under hinanden, nyeste først |
 
 - Forsiden viser **kun ét år ad gangen**, fordi der med tiden kommer mange videoer. Uden `year` vises det nyeste år.
+- **"Alle videoer"** står til venstre for årsknapperne og viser alle år på én gang (`CatalogPage.all(...)`, `isShowingAll()`), hvert år med sin egen overskrift og sit årspas. Knappen er mørk, når den er valgt, og ingen årsknap er valgt imens. Skabelonen løber `catalog.groups` igennem, så den samme kode viser ét år eller alle. To forespørgsler: alle events og `findAllByHiddenFalse`, som deles op efter år.
 - `CatalogPage` indeholder alle år (til årsknapperne) og den valgte `YearVideoGroup`. Den valgte knap er mørk og har `aria-current="page"`.
 - **Videoer, man kan se, står først** (`YearVideoGroup.watchableFirst(access)`), derefter de låste. Rækkefølgen inden for hver del er uændret. Med årspas eller som admin kan man se alle, så rækkefølgen er den samme som før.
 - Kun det valgte års videoer hentes (`VideoRepository.findByEventAndHiddenFalse(event)`). Søgningen bruger stadig `findAllByHiddenFalse`.

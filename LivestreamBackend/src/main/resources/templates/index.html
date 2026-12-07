@@ -26,10 +26,16 @@
     <!--
         One button per year. The page shows one year at a time (?year=2024), so the dark button
         is always the year you are looking at. Without ?year the newest year is shown.
+        "Alle videoer" (?all=true) to the left of the years shows every year at once, newest first.
         Placed directly in <main> (not in the hero), so it can stay at the top while scrolling (position: sticky).
     -->
     <nav class="year-nav" aria-label="Vælg år" th:unless="${catalog.empty}">
         <ul>
+            <li>
+                <a th:class="${catalog.showingAll} ? 'button' : 'button button-secondary'"
+                   th:href="@{/(all=true)}"
+                   th:attr="aria-current=${catalog.showingAll} ? 'page' : null">Alle videoer</a>
+            </li>
             <li th:each="year : ${catalog.years}">
                 <a th:class="${catalog.isSelected(year)} ? 'button' : 'button button-secondary'"
                    th:href="@{/(year=${year})}" th:text="${year}"
@@ -42,7 +48,7 @@
         Der er ingen videoer endnu. Kom snart igen.
     </p>
 
-    <section th:unless="${catalog.empty}" th:with="group=${catalog.selected}" class="year-group">
+    <section th:each="group : ${catalog.groups}" class="year-group">
         <div class="year-group-header">
             <div>
                 <h2 th:text="${group.eventTitle}">Folkemødet 2026</h2>

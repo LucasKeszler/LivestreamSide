@@ -315,4 +315,30 @@ class CatalogControllerTest {
                 .andExpect(content().string(containsString("Der er ingen videoer endnu.")))
                 .andExpect(content().string(not(containsString("Vælg år"))));
     }
+
+    // --- "Alle videoer" ---
+
+    @Test
+    void allVideosButton_standsLeftOfTheYears_andLinksToAll() throws Exception {
+        when(videoCatalogService.getCatalogPage(null)).thenReturn(page2026());
+
+        mockMvc.perform(get("/"))
+                .andExpect(content().string(stringContainsInOrder(">Alle videoer<", "href=\"/?year=2026\"", "href=\"/?year=2025\"")))
+                .andExpect(content().string(matchesPattern("(?s).*class=\"button button-secondary\"\\s+href=\"/\\?all=true\">.*")));
+    }
+
+    @Test
+    void allParameter_showsEveryYear_andSelectsTheAllButton() throws Exception {
+        when(videoCatalogService.getAllVideosPage()).thenReturn(CatalogPage.all(List.of(2026, 2025), List.of(
+                new YearVideoGroup(1L, 2026, "Folkemødet 2026", "Allinge", new BigDecimal("299.00"),
+                        List.of(video(11L, "Klimadebat", "Mette Hansen", "49.00"))),
+                new YearVideoGroup(2L, 2025, "Folkemødet 2025", "Allinge", new BigDecimal("249.00"),
+                        List.of(video(21L, "Skole", "Ali Khan", "39.00"))))));
+
+        mockMvc.perform(get("/").param("all", "true"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(stringContainsInOrder("Folkemødet 2026", "Klimadebat", "Folkemødet 2025", "Skole")))
+                .andExpect(content().string(matchesPattern("(?s).*class=\"button\"\\s+href=\"/\\?all=true\" aria-current=\"page\".*")))
+                .andExpect(content().string(matchesPattern("(?s).*class=\"button button-secondary\"\\s+href=\"/\\?year=2026\">.*")));
+    }
 }

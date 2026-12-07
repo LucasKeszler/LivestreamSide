@@ -27,11 +27,14 @@ public class CatalogController {
 
     /**
      * Shows one year at a time: the newest by default, another with ?year=2024 (the year buttons).
+     * ?all=true (the "Alle videoer" button) shows every year at once.
      * An unknown year gives 404 via NotFoundException. principal is null for guests, who have access to nothing.
      */
     @GetMapping("/")
-    public String showCatalog(@RequestParam(required = false) Integer year, Principal principal, Model model) {
-        model.addAttribute("catalog", videoCatalogService.getCatalogPage(year));
+    public String showCatalog(@RequestParam(required = false) Integer year,
+                              @RequestParam(defaultValue = "false") boolean all,
+                              Principal principal, Model model) {
+        model.addAttribute("catalog", all ? videoCatalogService.getAllVideosPage() : videoCatalogService.getCatalogPage(year));
         // Decides which cards get a lock and link to the player
         model.addAttribute("access", purchaseService.getVideoAccess(principal == null ? null : principal.getName()));
         return "index";

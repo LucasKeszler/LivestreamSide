@@ -198,4 +198,34 @@ class VideoCatalogServiceImplTest {
         assertThatThrownBy(() -> catalogService.getVideoDetails(99L))
                 .isInstanceOf(NotFoundException.class);
     }
+
+    // --- "Alle videoer" ---
+
+    @Test
+    void allVideos_showsEveryYear_newestFirst_withEachYearsOwnVideos() {
+        when(videoRepository.findAllByHiddenFalse()).thenReturn(List.of(
+                video("Sundhed for alle", event2025, "vid-1"),
+                video("Klimadebat", event2026, "vid-2"),
+                video("Fremtidens skole", event2026, "vid-3")));
+
+        CatalogPage page = catalogService.getAllVideosPage();
+
+        assertThat(page.isShowingAll()).isTrue();
+        assertThat(page.getYears()).containsExactly(2026, 2025, 2024);
+        assertThat(page.getGroups()).extracting(YearVideoGroup::getYear).containsExactly(2026, 2025, 2024);
+        assertThat(titles(page.getGroups().get(0))).containsExactly("Fremtidens skole", "Klimadebat");
+        assertThat(titles(page.getGroups().get(1))).containsExactly("Sundhed for alle");
+        // A year without videos is still shown, with an empty list
+        assertThat(page.getGroups().get(2).getVideos()).isEmpty();
+        // No year button is selected while every year is shown
+        assertThat(page.getSelected()).isNull();
+        assertThat(page.isSelected(2026)).isFalse();
+    }
+
+    @Test
+    void allVideos_withoutEvents_isEmpty() {
+        when(eventRepository.findAllByOrderByYearDesc()).thenReturn(List.of());
+
+        assertThat(catalogService.getAllVideosPage().isEmpty()).isTrue();
+    }
 }
