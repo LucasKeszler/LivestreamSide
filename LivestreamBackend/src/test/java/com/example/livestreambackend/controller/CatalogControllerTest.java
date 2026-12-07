@@ -147,7 +147,7 @@ class CatalogControllerTest {
      */
     private int locksOn(String url) throws Exception {
         String html = mockMvc.perform(get(url)).andReturn().getResponse().getContentAsString();
-        return html.split("class=\"lock-badge\"", -1).length - 1;
+        return html.split("class=\"lock-badge lock-badge-buyable\"", -1).length - 1;
     }
 
     @Test
@@ -175,7 +175,8 @@ class CatalogControllerTest {
                 .andExpect(content().string(not(containsString("href=\"/videos/11\""))))
                 .andExpect(content().string(containsString("href=\"/videos/12\"")))
                 .andExpect(content().string(not(containsString("Se video"))))
-                .andExpect(content().string(not(containsString("Køb video"))))
+                // No buy button on the card (only the "Køb video" label in the lock, shown on hover)
+                .andExpect(content().string(not(containsString("class=\"button\">Køb video"))))
                 .andExpect(content().string(containsString("/checkout/year-pass/1")));
         assertEquals(1, locksOn("/"));
     }
@@ -200,7 +201,7 @@ class CatalogControllerTest {
 
     @Test
     @WithMockUser(username = "kunde@example.com")
-    void boughtVideo_showsNoPrice_otherVideosStillShowTheirPrice() throws Exception {
+    void videoCards_showNoPrice_neitherBoughtNorLocked_itIsOnTheDetailsPage() throws Exception {
         when(videoCatalogService.getCatalogPage(null)).thenReturn(new CatalogPage(List.of(2026),
                 new YearVideoGroup(1L, 2026, "Folkemødet 2026", "Allinge", new BigDecimal("299.00"), List.of(
                         video(11L, "Klimadebat", null, "41.00"),
@@ -210,7 +211,8 @@ class CatalogControllerTest {
 
         mockMvc.perform(get("/"))
                 .andExpect(content().string(not(containsString("41,00 kr."))))
-                .andExpect(content().string(containsString("42,00 kr.")));
+                // The locked video's price is only shown after clicking it (on the details page)
+                .andExpect(content().string(not(containsString("42,00 kr."))));
     }
 
     @Test
@@ -269,7 +271,7 @@ class CatalogControllerTest {
     // --- Video cards ---
 
     @Test
-    void videoCard_showsTitleSpeakersThumbnailAndPrice() throws Exception {
+    void videoCard_showsTitleSpeakersAndThumbnail_butNoPrice() throws Exception {
         CatalogVideo klimadebat = new CatalogVideo(1L, "Klimadebat", "Beskrivelse",
                 List.of(new SpeakerRef(3L, "Ali Khan"), new SpeakerRef(4L, "Mette Hansen")), 55, new BigDecimal("39.50"),
                 "https://cdn.example.com/klima.jpg", true);
@@ -284,7 +286,7 @@ class CatalogControllerTest {
                 .andExpect(content().string(containsString("class=\"speaker-link\" href=\"/speakers/3\">Ali Khan</a>, <a")))
                 .andExpect(content().string(containsString("class=\"speaker-link\" href=\"/speakers/4\">Mette Hansen</a>")))
                 .andExpect(content().string(containsString("src=\"https://cdn.example.com/klima.jpg\"")))
-                .andExpect(content().string(containsString("39,50 kr.")));
+                .andExpect(content().string(not(containsString("39,50 kr."))));
     }
 
     @Test
@@ -340,5 +342,47 @@ class CatalogControllerTest {
                 .andExpect(content().string(stringContainsInOrder("Folkemødet 2026", "Klimadebat", "Folkemødet 2025", "Skole")))
                 .andExpect(content().string(matchesPattern("(?s).*class=\"button\"\\s+href=\"/\\?all=true\" aria-current=\"page\".*")))
                 .andExpect(content().string(matchesPattern("(?s).*class=\"button button-secondary\"\\s+href=\"/\\?year=2026\">.*")));
+    }
+
+    @Test
+    void videoCards_haveNoDescription_itIsOnlyOnTheDetailsPage() throws Exception {
+        when(videoCatalogService.getCatalogPage(null)).thenReturn(page2026());
+
+        mockMvc.perform(get("/"))
+                .andExpect(content().string(containsString("Klimadebat")))
+                .andExpect(content().string(not(containsString(">Beskrivelse<"))))
+                .andExpect(content().string(not(containsString("class=\"description\""))));
+    }
+
+    @Test
+    void videoCards_showTheLengthInTheCornerOfThePicture_likeYouTube() throws Exception {
+        when(videoCatalogService.getCatalogPage(null)).thenReturn(page2026());
+
+        mockMvc.perform(get("/"))
+                // Inside the picture link, after the picture: "45:00" for 45 minutes
+                .andExpect(content().string(matchesPattern("(?s).*class=\"thumbnail-link\".*class=\"duration-badge\"><span aria-hidden=\"true\">45:00</span>.*</a>\\s*<h3><span>Klimadebat</span>.*")))
+                // No longer under the video
+                .andExpect(content().string(not(containsString("· 45 min."))));
+    }
+
+    @Test
+    void lockedVideo_showsKoebVideoOnHover_insteadOfTheLock() throws Exception {
+        when(videoCatalogService.getCatalogPage(null)).thenReturn(page2026());
+
+        // One "Køb video" label inside each lock (shown with CSS while the mouse is over the picture)
+        String html = mockMvc.perform(get("/")).andReturn().getResponse().getContentAsString();
+        assertEquals(2, html.split("<span class=\"lock-badge-buy\" aria-hidden=\"true\">Køb video</span>", -1).length - 1);
+    }
+
+    @Test
+    void comingSoon_standsToTheRightOfTheTitle() throws Exception {
+        CatalogVideo comingSoon = new CatalogVideo(11L, "Klimadebat", "Beskrivelse", List.of(), 45,
+                new BigDecimal("49.00"), null, false);
+        when(videoCatalogService.getCatalogPage(null)).thenReturn(new CatalogPage(List.of(2026),
+                new YearVideoGroup(1L, 2026, "Folkemødet 2026", "Allinge", new BigDecimal("299.00"), List.of(comingSoon))));
+
+        mockMvc.perform(get("/"))
+                .andExpect(content().string(containsString(
+                        "<h3><span>Klimadebat</span> <span class=\"coming-soon\">(kommer snart)</span></h3>")));
     }
 }

@@ -83,9 +83,13 @@
                              class="thumbnail" width="320" height="180" loading="lazy">
                         <span th:unless="${video.thumbnailUrl}" class="thumbnail thumbnail-placeholder"
                               aria-hidden="true">▶</span>
+                        <!-- Length in the bottom right corner of the picture, like on YouTube -->
+                        <span th:if="${video.durationLabel}" class="duration-badge"><span aria-hidden="true"
+                                th:text="${video.durationLabel}">45:00</span><span class="visually-hidden"
+                                th:text="${video.durationMinutes} + ' min.'">45 min.</span></span>
                     </a>
-                    <h3 th:text="${video.title}">Klimadebat</h3>
-                    <!-- Same as the front page: speakers (links to their profiles), description and length -->
+                    <h3><span th:text="${video.title}">Klimadebat</span> <span th:unless="${video.available}" class="coming-soon">(kommer snart)</span></h3>
+                    <!-- Speakers (links to their profiles) and description; the length is in the corner of the picture -->
                     <p class="speakers" th:unless="${video.speakerNames.isEmpty()}">
                         <span th:replace="~{fragments/speakers :: links(${video.speakers})}">Navn, Navn</span>
                     </p>
@@ -95,8 +99,6 @@
                               th:text="'Via årspas ' + ${video.eventYear}">Via årspas 2025</span>
                         <span th:unless="${video.viaYearPass}">Købt <span
                                 th:text="${#temporals.format(video.purchasedAt, 'dd-MM-yyyy')}">01-07-2026</span></span>
-                        <span th:if="${video.durationMinutes}" th:text="'· ' + ${video.durationMinutes} + ' min.'">· 45 min.</span>
-                        <span th:unless="${video.available}">(kommer snart)</span>
                     </p>
                 </li>
             </ul>

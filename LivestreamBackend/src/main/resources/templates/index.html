@@ -101,28 +101,27 @@
                          role="img" th:aria-label="'Intet billede til ' + ${video.title}"
                          th:text="${owned} ? '▶' : ''">▶
                     </div>
-                    <span th:unless="${owned}" class="lock-badge">
+                    <!-- Length in the bottom right corner of the picture, like on YouTube -->
+                    <span th:if="${video.durationLabel}" class="duration-badge"><span aria-hidden="true"
+                            th:text="${video.durationLabel}">45:00</span><span class="visually-hidden"
+                            th:text="${video.durationMinutes} + ' min.'">45 min.</span></span>
+                    <span th:unless="${owned}" class="lock-badge lock-badge-buyable">
                         <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
                             <path fill="currentColor"
                                   d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3H9z"/>
                         </svg>
+                            <!-- Shown instead of the lock while the mouse is over the picture; the click opens the details page with the price -->
+                            <span class="lock-badge-buy" aria-hidden="true">Køb video</span>
                         <span class="visually-hidden">Låst – køb videoen eller årspasset for at se den</span>
                     </span>
                 </a>
-                <h3 th:text="${video.title}">Videotitel</h3>
+                <h3><span th:text="${video.title}">Videotitel</span> <span th:unless="${video.available}" class="coming-soon">(kommer snart)</span></h3>
                 <p class="speakers" th:unless="${video.speakerNames.isEmpty()}">
                     <!-- Each name opens the speaker's profile -->
                     <span th:replace="~{fragments/speakers :: links(${video.speakers})}">Navn, Navn</span>
                 </p>
-                <p class="description" th:if="${video.description}" th:text="${video.description}">Beskrivelse</p>
-                <p class="status">
-                    <!-- No price under videos the user can already watch (bought, year pass or admin) -->
-                    <span th:unless="${owned}"
-                          th:text="${#numbers.formatDecimal(video.price, 1, 'POINT', 2, 'COMMA')} + ' kr.'">49,00 kr.</span>
-                    <span th:if="${video.durationMinutes}"
-                          th:text="${(owned ? '' : '· ') + video.durationMinutes + ' min.'}">· 45 min.</span>
-                    <span th:unless="${video.available}">(kommer snart)</span>
-                </p>
+                <!-- No description on the front page: it is shown on the details page (/videos/{id}) -->
+                <!-- No price on the cards: it is shown on the details page (/videos/{id}), where the video can be bought -->
             </li>
         </ul>
     </section>

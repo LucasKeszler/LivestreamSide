@@ -124,7 +124,7 @@ class MyPurchasesControllerTest {
                 // Like the front page: speakers link to their profiles, plus description and length
                 .andExpect(content().string(containsString("class=\"speaker-link\" href=\"/speakers/2\">Jonas Berg</a>")))
                 .andExpect(content().string(containsString("Hvem betaler for omstillingen?")))
-                .andExpect(content().string(containsString("· 45 min.")))
+                .andExpect(content().string(containsString("class=\"duration-badge\"><span aria-hidden=\"true\">45:00</span>")))
                 // The purchase history is folded in
                 .andExpect(content().string(containsString("Købshistorik")))
                 .andExpect(content().string(containsString("(3 køb)")));

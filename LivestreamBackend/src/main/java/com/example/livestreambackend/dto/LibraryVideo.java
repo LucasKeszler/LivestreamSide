@@ -75,6 +75,13 @@ public class LibraryVideo {
         return durationMinutes;
     }
 
+    /**
+     * The length shown in the corner of the thumbnail, like on YouTube, e.g. "45:00" or "1:30:00".
+     */
+    public String getDurationLabel() {
+        return VideoDuration.label(durationMinutes);
+    }
+
     public String getThumbnailUrl() {
         return thumbnailUrl;
     }

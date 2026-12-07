@@ -110,7 +110,7 @@ class SpeakerControllerTest {
         when(videoSearchService.getSpeakerProfile(1L)).thenReturn(anna(null));
 
         mockMvc.perform(get("/speakers/1"))
-                .andExpect(content().string(containsString("class=\"lock-badge\"")))
+                .andExpect(content().string(containsString("class=\"lock-badge lock-badge-buyable\"")))
                 .andExpect(content().string(containsString("href=\"/videos/1\"")));
     }
 

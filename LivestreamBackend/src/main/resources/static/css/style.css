@@ -310,6 +310,32 @@ img {
     width: 80px;
 }
 
+/* Locked video cards: while the mouse is over the picture, the lock becomes a "Køb video" label */
+.lock-badge-buy {
+    display: none;
+}
+
+.thumbnail-link:hover .lock-badge-buyable,
+.thumbnail-link:focus-visible .lock-badge-buyable {
+    width: auto;
+    height: auto;
+    padding: 10px 18px;
+    border-radius: 999px;
+}
+
+.thumbnail-link:hover .lock-badge-buyable svg,
+.thumbnail-link:focus-visible .lock-badge-buyable svg {
+    display: none;
+}
+
+.thumbnail-link:hover .lock-badge-buy,
+.thumbnail-link:focus-visible .lock-badge-buy {
+    display: inline;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
 .search-suggestion-picture .thumbnail-placeholder {
     font-size: 14px;
 }
@@ -854,6 +880,15 @@ textarea::placeholder {
     overflow: hidden;
 }
 
+/* "(kommer snart)" to the right of the title on video cards and search results */
+.coming-soon {
+    margin-left: 2px;
+    color: var(--color-text-muted);
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
 .video-card .status {
     color: var(--color-text-strong);
     font-size: 13px;
@@ -899,6 +934,21 @@ textarea::placeholder {
 .thumbnail-link:hover .lock-badge,
 .thumbnail-link:focus-visible .lock-badge {
     background: rgba(0, 0, 0, 0.8);
+}
+
+/* Video length in the bottom right corner of the picture, like on YouTube */
+.duration-badge {
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: rgba(0, 0, 0, 0.8);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: 0.02em;
 }
 
 @media (prefers-reduced-motion: reduce) {
