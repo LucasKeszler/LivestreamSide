@@ -14,7 +14,9 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.*;
 
-/** The sales overview (user story #19). The repositories are mocks, so no database is needed. */
+/**
+ * The sales overview (user story #19). The repositories are mocks, so no database is needed.
+ */
 class SalesServiceImplTest {
 
     private final PurchaseRepository purchaseRepository = mock(PurchaseRepository.class);

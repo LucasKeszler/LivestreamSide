@@ -9,9 +9,13 @@ import com.example.livestreambackend.exception.NotFoundException;
  */
 public interface CheckoutService {
 
-    /** @throws NotFoundException hvis videoen ikke findes */
+    /**
+     * @throws NotFoundException hvis videoen ikke findes
+     */
     CheckoutSummary getVideoSummary(Long videoId);
 
-    /** @throws NotFoundException hvis eventet ikke findes */
+    /**
+     * @throws NotFoundException hvis eventet ikke findes
+     */
     CheckoutSummary getYearPassSummary(Long eventId);
 }

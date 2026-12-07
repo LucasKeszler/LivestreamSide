@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="da" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Talere – Folkemødet Videoer</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="icon" type="image/svg+xml" th:href="@{/images/logo.svg}">
+</head>
+<body>
+<header th:replace="~{fragments/header :: header}"></header>
+
+<main>
+    <!--
+        All speakers (SpeakerController, model "directory" = SpeakerDirectory).
+        Like the player archive on a sports site: the whole alphabet as a filter at the top (?letter=A),
+        and a grid of cards with name and title on the left and the picture (or a silhouette) on the right.
+    -->
+    <!-- The filter: "Alle" plus every letter. Letters without speakers are greyed out and not links. -->
+    <nav class="letter-filter" aria-label="Filtrér talere på forbogstav">
+        <a th:href="@{/speakers}" th:classappend="${directory.all} ? 'is-selected'"
+           th:attr="aria-current=${directory.all} ? 'page' : null">Alle</a>
+        <th:block th:each="letter : ${directory.alphabet}">
+            <a th:if="${directory.hasLetter(letter)}" th:href="@{/speakers(letter=${letter})}" th:text="${letter}"
+               th:classappend="${letter == directory.selectedLetter} ? 'is-selected'"
+               th:attr="aria-current=${letter == directory.selectedLetter} ? 'page' : null">A</a>
+            <span th:unless="${directory.hasLetter(letter)}" class="is-empty" th:text="${letter}"
+                  th:title="'Ingen talere på ' + ${letter}">B</span>
+        </th:block>
+    </nav>
+
+    <h1 th:text="${directory.all} ? 'Talere' : 'Talere – ' + ${directory.selectedLetter}">Talere</h1>
+
+    <p class="empty-state" th:if="${directory.speakers.isEmpty()}"
+       th:text="${directory.all} ? 'Der er ingen talere endnu.' : 'Ingen talere på ' + ${directory.selectedLetter} + '.'">
+        Der er ingen talere endnu.</p>
+
+    <ul class="speaker-grid" th:unless="${directory.speakers.isEmpty()}">
+        <li th:each="speaker : ${directory.speakers}">
+            <a class="speaker-tile" th:href="@{/speakers/{id}(id=${speaker.id})}">
+                <span class="speaker-tile-text">
+                    <span class="speaker-tile-name" th:text="${speaker.nameWithAge}">Anna Holm, 21</span>
+                    <span class="speaker-tile-role" th:unless="${speaker.role.isEmpty()}"
+                          th:text="${speaker.role}">Klimaforsker, Københavns Universitet</span>
+                    <span class="speaker-tile-count"
+                          th:text="${speaker.videoCount == 0} ? 'Ingen videoer endnu' : (${speaker.videoCount == 1} ? '1 video' : ${speaker.videoCount} + ' videoer')">2 videoer</span>
+                </span>
+                <img th:if="${speaker.photoUrl}" th:src="${speaker.photoUrl}" alt=""
+                     class="speaker-tile-photo" width="72" height="80" loading="lazy">
+                <!-- Silhouette when the speaker has no picture (same figure as in the search suggestions) -->
+                <span th:unless="${speaker.photoUrl}" class="speaker-tile-photo speaker-tile-default"
+                      aria-hidden="true">
+                    <svg viewBox="2 2 20 22" width="72" height="80" focusable="false">
+                        <path fill="currentColor"
+                              d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm0 2c-4.4 0-8 2.2-8 5v5h16v-5c0-2.8-3.6-5-8-5z"/>
+                    </svg>
+                </span>
+            </a>
+        </li>
+    </ul>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>

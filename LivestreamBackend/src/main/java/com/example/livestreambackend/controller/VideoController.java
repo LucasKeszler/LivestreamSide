@@ -27,7 +27,9 @@ public class VideoController {
         this.purchaseService = purchaseService;
     }
 
-    /** principal is null for guests, who never have access. */
+    /**
+     * principal is null for guests, who never have access.
+     */
     @GetMapping("/videos/{videoId}")
     public String videoDetails(@PathVariable Long videoId, Principal principal, Model model) {
         VideoDetails video = videoCatalogService.getVideoDetails(videoId);

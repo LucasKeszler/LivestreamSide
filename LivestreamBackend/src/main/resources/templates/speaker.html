@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="da" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${speaker.nameWithAge} + ' – Folkemødet Videoer'">Anna Holm – Folkemødet Videoer</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="icon" type="image/svg+xml" th:href="@{/images/logo.svg}">
+</head>
+<body>
+<header th:replace="~{fragments/header :: header}"></header>
+
+<main>
+    <!--
+        A speaker's profile (SpeakerController, model "speaker" = SpeakerProfile, "access" = VideoAccess).
+        Inspired by a player profile on a sports site: a dark card with picture, name and key numbers,
+        a row with every Folkemøde the speaker was at, and then the videos grouped by year.
+    -->
+    <section class="speaker-card" aria-labelledby="speaker-name">
+        <span class="speaker-card-label">Taler</span>
+        <div class="speaker-card-photo">
+            <img th:if="${speaker.photoUrl}" th:src="${speaker.photoUrl}" th:alt="'Billede af ' + ${speaker.name}"
+                 width="160" height="160">
+            <!-- Default picture when the speaker has none (same figure as in the search suggestions) -->
+            <span th:unless="${speaker.photoUrl}" class="speaker-card-default" role="img"
+                  th:aria-label="'Intet billede af ' + ${speaker.name}">
+                <svg viewBox="0 2 24 22" width="120" height="110" aria-hidden="true" focusable="false">
+                    <path fill="currentColor"
+                          d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm0 2c-4.4 0-8 2.2-8 5v1h16v-1c0-2.8-3.6-5-8-5z"/>
+                </svg>
+            </span>
+        </div>
+        <div class="speaker-card-info">
+            <!-- Name and age, e.g. "Anna Holm, 21" -->
+            <h1 id="speaker-name" th:text="${speaker.nameWithAge}">Anna Holm, 21</h1>
+            <p class="speaker-card-role" th:unless="${speaker.role.isEmpty()}" th:text="${speaker.role}">
+                Klimaforsker, Københavns Universitet</p>
+            <dl class="speaker-card-facts">
+                <div>
+                    <dt>Videoer</dt>
+                    <dd th:text="${speaker.videoCount}">4</dd>
+                </div>
+                <div>
+                    <dt>Folkemøder</dt>
+                    <dd th:text="${speaker.years.size()}">2</dd>
+                </div>
+                <div th:if="${speaker.firstYear}">
+                    <dt>Første gang</dt>
+                    <dd th:text="${speaker.firstYear}">2024</dd>
+                </div>
+                <div th:if="${speaker.latestYear}">
+                    <dt>Senest</dt>
+                    <dd th:text="${speaker.latestYear}">2025</dd>
+                </div>
+            </dl>
+        </div>
+    </section>
+
+    <!-- One "trophy" per Folkemøde, like the event row on a player profile. Each jumps to that year below. -->
+    <nav class="speaker-years" th:unless="${speaker.years.isEmpty()}" aria-label="Folkemøder">
+        <a th:each="year : ${speaker.years}" class="speaker-year-badge" th:href="'#year-' + ${year.year}">
+            <span class="speaker-year-badge-year" th:text="${year.year}">2025</span>
+            <span class="speaker-year-badge-count"
+                  th:text="${year.videos.size() == 1} ? '1 video' : ${year.videos.size()} + ' videoer'">2 videoer</span>
+        </a>
+    </nav>
+
+    <section class="speaker-bio" th:if="${speaker.bio}" aria-labelledby="speaker-bio-heading">
+        <h2 id="speaker-bio-heading">Om <span th:text="${speaker.name}">Anna Holm</span></h2>
+        <p th:text="${speaker.bio}">Forsker i klimaøkonomi.</p>
+    </section>
+
+    <p class="empty-state" th:if="${speaker.years.isEmpty()}">Der er ingen videoer med denne taler endnu.</p>
+
+    <!-- The videos, grouped by year. Same rule as the front page: a lock on videos the user cannot watch. -->
+    <section th:each="year : ${speaker.years}" class="speaker-year" th:id="'year-' + ${year.year}"
+             th:aria-labelledby="'year-heading-' + ${year.year}">
+        <h2 th:id="'year-heading-' + ${year.year}" th:text="${year.eventTitle}">Folkemødet 2025</h2>
+        <ul class="videos">
+            <li th:each="video : ${year.videos}" class="video-card"
+                th:with="owned=${access.canWatch(video.id, video.eventId)},
+                         link=${owned and video.available}
+                             ? @{/videos/{videoId}/watch(videoId=${video.id})}
+                             : @{/videos/{videoId}(videoId=${video.id})}">
+                <a th:href="${link}" class="thumbnail-link"
+                   th:aria-label="${owned} ? ${video.title} : ${video.title} + ' (låst)'">
+                    <img th:if="${video.thumbnailUrl}" th:src="${video.thumbnailUrl}" th:alt="${video.title}"
+                         class="thumbnail" width="320" height="180" loading="lazy">
+                    <div th:unless="${video.thumbnailUrl}" class="thumbnail thumbnail-placeholder"
+                         role="img" th:aria-label="'Intet billede til ' + ${video.title}"
+                         th:text="${owned} ? '▶' : ''">▶
+                    </div>
+                    <span th:unless="${owned}" class="lock-badge">
+                        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+                            <path fill="currentColor"
+                                  d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3H9z"/>
+                        </svg>
+                        <span class="visually-hidden">Låst – køb videoen eller årspasset for at se den</span>
+                    </span>
+                </a>
+                <h3 th:text="${video.title}">Videotitel</h3>
+                <!-- All the video's speakers; each name opens that speaker's profile -->
+                <p class="speakers" th:unless="${video.speakers.isEmpty()}">
+                    <span th:replace="~{fragments/speakers :: links(${video.speakers})}">Anna Holm, Jonas Berg</span>
+                </p>
+                <p class="status">
+                    <span th:unless="${owned}"
+                          th:text="${#numbers.formatDecimal(video.price, 1, 'POINT', 2, 'COMMA')} + ' kr.'">49,00 kr.</span>
+                    <span th:unless="${video.available}">(kommer snart)</span>
+                </p>
+            </li>
+        </ul>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>

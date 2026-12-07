@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="da" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!--
+    Speaker names as links, separated by commas. Each name opens the speaker's profile (/speakers/{id}).
+    Use it with a list of SpeakerRef:
+        <span th:replace="~{fragments/speakers :: links(${video.speakers})}"></span>
+    Written on one line, so there is no space before the commas.
+-->
+<span th:fragment="links(speakers)" class="speaker-links"><th:block th:each="speaker, iter : ${speakers}"><a
+        class="speaker-link" th:href="@{/speakers/{id}(id=${speaker.id})}" th:text="${speaker.name}">Anna Holm</a><th:block
+        th:unless="${iter.last}">, </th:block></th:block></span>
+
+</body>
+</html>

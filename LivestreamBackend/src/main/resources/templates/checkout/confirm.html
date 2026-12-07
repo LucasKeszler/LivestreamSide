@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Bekræft køb</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="icon" type="image/svg+xml" th:href="@{/images/logo.svg}">
 </head>
 <body>
 <header th:replace="~{fragments/header :: header}"></header>
@@ -28,7 +29,8 @@
 
         <div class="order-total">
             <span>I alt (inkl. moms)</span>
-            <strong th:text="${#numbers.formatDecimal(summary.price, 1, 'POINT', 2, 'COMMA')} + ' kr.'">49,00 kr.</strong>
+            <strong th:text="${#numbers.formatDecimal(summary.price, 1, 'POINT', 2, 'COMMA')} + ' kr.'">49,00
+                kr.</strong>
         </div>
 
         <!-- Kunden har allerede adgang: ingen formular, så man ikke kan betale to gange -->

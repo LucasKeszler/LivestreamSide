@@ -3,10 +3,12 @@ package com.example.livestreambackend.dto;
 import jakarta.validation.constraints.*;
 
 import java.math.BigDecimal;
-import java.util.Arrays;
+import java.util.ArrayList;
 import java.util.List;
 
-/** Data from the "Tilføj video" form in admin (user story #17). */
+/**
+ * Data from the "Tilføj video" form in admin (user story #17).
+ */
 public class VideoForm {
 
     @NotNull(message = "Vælg et event")
@@ -31,26 +33,18 @@ public class VideoForm {
     @Size(max = 255, message = "Thumbnail-linket må højst være 255 tegn")
     private String thumbnailUrl;
 
-    /** Speaker names separated by commas, e.g. "Mette Hansen, Lars Jensen". At least one is required. */
-    @NotBlank(message = "Angiv mindst én taler")
-    @Pattern(regexp = ".*\\p{L}.*", message = "Angiv mindst én taler")
-    @Size(max = 1000, message = "Talerfeltet må højst være 1000 tegn")
-    private String speakerNames;
-
-    /** The video's id at the video service (e.g. Bunny Stream or Mux). Optional until the file is uploaded. */
-    @Size(max = 255, message = "Video-referencen må højst være 255 tegn")
-    private String videoReference;
+    /**
+     * The chosen speaker profiles (ids), picked in the search field in the form.
+     * The profiles are created first under Admin – Talere. At least one is required.
+     */
+    @NotEmpty(message = "Vælg mindst én taler")
+    private List<Long> speakerIds = new ArrayList<>();
 
     /**
-     * The speaker names from the text field as a list.
-     * Only splits on commas; the service trims, removes blanks and duplicates.
+     * The video's id at the video service (e.g. Bunny Stream or Mux). Optional until the file is uploaded.
      */
-    public List<String> toSpeakerNameList() {
-        if (speakerNames == null) {
-            return List.of();
-        }
-        return Arrays.asList(speakerNames.split(","));
-    }
+    @Size(max = 255, message = "Video-referencen må højst være 255 tegn")
+    private String videoReference;
 
     public Long getEventId() {
         return eventId;
@@ -100,12 +94,12 @@ public class VideoForm {
         this.thumbnailUrl = thumbnailUrl;
     }
 
-    public String getSpeakerNames() {
-        return speakerNames;
+    public List<Long> getSpeakerIds() {
+        return speakerIds;
     }
 
-    public void setSpeakerNames(String speakerNames) {
-        this.speakerNames = speakerNames;
+    public void setSpeakerIds(List<Long> speakerIds) {
+        this.speakerIds = speakerIds == null ? new ArrayList<>() : speakerIds;
     }
 
     public String getVideoReference() {

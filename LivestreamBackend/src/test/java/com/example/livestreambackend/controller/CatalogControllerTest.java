@@ -1,6 +1,7 @@
 package com.example.livestreambackend.controller;
 
 import com.example.livestreambackend.config.SecurityConfig;
+import com.example.livestreambackend.dto.SpeakerRef;
 import com.example.livestreambackend.dto.CatalogPage;
 import com.example.livestreambackend.dto.CatalogVideo;
 import com.example.livestreambackend.dto.VideoAccess;
@@ -51,11 +52,13 @@ class CatalogControllerTest {
     }
 
     private static CatalogVideo video(Long id, String title, String speaker, String price) {
-        return new CatalogVideo(id, title, "Beskrivelse", speaker == null ? List.of() : List.of(speaker), 45,
+        return new CatalogVideo(id, title, "Beskrivelse", speaker == null ? List.of() : List.of(new SpeakerRef(id + 100, speaker)), 45,
                 new BigDecimal(price), null, true);
     }
 
-    /** 2026 (event 1) is selected and has two videos; 2025 only has a button. */
+    /**
+     * 2026 (event 1) is selected and has two videos; 2025 only has a button.
+     */
     private static CatalogPage page2026() {
         return new CatalogPage(List.of(2026, 2025),
                 new YearVideoGroup(1L, 2026, "Folkemødet 2026", "Allinge", new BigDecimal("299.00"), List.of(
@@ -128,7 +131,9 @@ class CatalogControllerTest {
 
     // --- Lock on not owned videos, and the year pass ---
 
-    /** Number of lock icons on the page (one per video the user cannot watch). */
+    /**
+     * Number of lock icons on the page (one per video the user cannot watch).
+     */
     private int locksOn(String url) throws Exception {
         String html = mockMvc.perform(get(url)).andReturn().getResponse().getContentAsString();
         return html.split("class=\"lock-badge\"", -1).length - 1;
@@ -255,7 +260,7 @@ class CatalogControllerTest {
     @Test
     void videoCard_showsTitleSpeakersThumbnailAndPrice() throws Exception {
         CatalogVideo klimadebat = new CatalogVideo(1L, "Klimadebat", "Beskrivelse",
-                List.of("Ali Khan", "Mette Hansen"), 55, new BigDecimal("39.50"),
+                List.of(new SpeakerRef(3L, "Ali Khan"), new SpeakerRef(4L, "Mette Hansen")), 55, new BigDecimal("39.50"),
                 "https://cdn.example.com/klima.jpg", true);
         when(videoCatalogService.getCatalogPage(null)).thenReturn(new CatalogPage(List.of(2026),
                 new YearVideoGroup(1L, 2026, "Folkemødet 2026", "Allinge", new BigDecimal("299.00"),
@@ -264,7 +269,9 @@ class CatalogControllerTest {
         mockMvc.perform(get("/"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Klimadebat")))
-                .andExpect(content().string(containsString("Ali Khan, Mette Hansen")))
+                // Each speaker name opens the speaker's profile
+                .andExpect(content().string(containsString("class=\"speaker-link\" href=\"/speakers/3\">Ali Khan</a>, <a")))
+                .andExpect(content().string(containsString("class=\"speaker-link\" href=\"/speakers/4\">Mette Hansen</a>")))
                 .andExpect(content().string(containsString("src=\"https://cdn.example.com/klima.jpg\"")))
                 .andExpect(content().string(containsString("39,50 kr.")));
     }

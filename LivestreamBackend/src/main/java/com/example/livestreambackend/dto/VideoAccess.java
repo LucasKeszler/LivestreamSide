@@ -25,12 +25,16 @@ public class VideoAccess {
         this.yearPassEventIds = Set.copyOf(yearPassEventIds);
     }
 
-    /** For guests and users who have bought nothing. */
+    /**
+     * For guests and users who have bought nothing.
+     */
     public static VideoAccess none() {
         return NONE;
     }
 
-    /** Admins watch every video for free. */
+    /**
+     * Admins watch every video for free.
+     */
     public static VideoAccess admin() {
         return ADMIN;
     }
@@ -39,12 +43,16 @@ public class VideoAccess {
         return admin;
     }
 
-    /** True if the user may watch the video, which belongs to the given event. */
+    /**
+     * True if the user may watch the video, which belongs to the given event.
+     */
     public boolean canWatch(Long videoId, Long eventId) {
         return admin || purchasedVideoIds.contains(videoId) || yearPassEventIds.contains(eventId);
     }
 
-    /** True if the user has bought a year pass for the event (admins have none, they need none). */
+    /**
+     * True if the user has bought a year pass for the event (admins have none, they need none).
+     */
     public boolean hasYearPass(Long eventId) {
         return yearPassEventIds.contains(eventId);
     }

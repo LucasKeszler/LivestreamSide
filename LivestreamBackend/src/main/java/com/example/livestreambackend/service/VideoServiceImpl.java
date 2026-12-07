@@ -35,16 +35,12 @@ public class VideoServiceImpl implements VideoService {
     @Override
     @Transactional
     public Video createVideo(Long eventId, String title, String description, Integer durationMinutes,
-                             BigDecimal price, String thumbnailUrl, List<String> speakerNames,
+                             BigDecimal price, String thumbnailUrl, List<Long> speakerIds,
                              String videoReference) {
         Event event = eventRepository.findById(eventId)
                 .orElseThrow(() -> new NotFoundException("Eventet findes ikke"));
 
-        List<String> names = cleanNames(speakerNames);
-        if (names.isEmpty()) {
-            // The form already checks this; this guard protects the rule if the service is called from elsewhere.
-            throw new IllegalArgumentException("Angiv mindst én taler");
-        }
+        List<Speaker> speakers = findSpeakers(speakerIds);
 
         String reference = blankToNull(videoReference);
         if (reference != null && videoRepository.existsByVideoReference(reference)) {
@@ -55,8 +51,8 @@ public class VideoServiceImpl implements VideoService {
         Video video = new Video(title.trim(), blankToNull(description), durationMinutes, price,
                 blankToNull(thumbnailUrl), event, reference);
 
-        for (String name : names) {
-            video.addSpeaker(findOrCreateSpeaker(name));
+        for (Speaker speaker : speakers) {
+            video.addSpeaker(speaker);
         }
 
         try {
@@ -89,7 +85,10 @@ public class VideoServiceImpl implements VideoService {
         form.setDurationMinutes(video.getDurationMinutes());
         form.setPrice(video.getPrice());
         form.setThumbnailUrl(video.getThumbnailUrl());
-        form.setSpeakerNames(String.join(", ", video.getSpeakers().stream().map(Speaker::getName).sorted().toList()));
+        form.setSpeakerIds(new ArrayList<>(video.getSpeakers().stream()
+                .sorted(Comparator.comparing(Speaker::getName))
+                .map(Speaker::getId)
+                .toList()));
         form.setVideoReference(video.getVideoReference());
         return form;
     }
@@ -103,14 +102,10 @@ public class VideoServiceImpl implements VideoService {
     @Override
     @Transactional
     public void updateVideo(Long videoId, String title, String description, Integer durationMinutes,
-                            BigDecimal price, String thumbnailUrl, List<String> speakerNames,
+                            BigDecimal price, String thumbnailUrl, List<Long> speakerIds,
                             String videoReference) {
         Video video = findVideoWithSpeakers(videoId);
-
-        List<String> names = cleanNames(speakerNames);
-        if (names.isEmpty()) {
-            throw new IllegalArgumentException("Angiv mindst én taler");
-        }
+        List<Speaker> speakers = findSpeakers(speakerIds);
 
         String reference = blankToNull(videoReference);
         if (reference != null && videoRepository.existsByVideoReferenceAndIdNot(reference, videoId)) {
@@ -118,7 +113,7 @@ public class VideoServiceImpl implements VideoService {
         }
 
         video.editDetails(title.trim(), blankToNull(description), durationMinutes, price, blankToNull(thumbnailUrl));
-        video.replaceSpeakers(names.stream().map(this::findOrCreateSpeaker).toList());
+        video.replaceSpeakers(speakers);
         video.attachVideo(reference);
 
         try {
@@ -147,22 +142,26 @@ public class VideoServiceImpl implements VideoService {
                 .orElseThrow(() -> new NotFoundException("Videoen findes ikke"));
     }
 
-    /** Trims the names, drops empty ones and keeps each name once (ignoring case), in the order typed. */
-    private List<String> cleanNames(List<String> speakerNames) {
-        Map<String, String> byLowerCase = new LinkedHashMap<>();
-        for (String name : speakerNames) {
-            String trimmed = name == null ? "" : name.trim();
-            if (!trimmed.isEmpty()) {
-                byLowerCase.putIfAbsent(trimmed.toLowerCase(Locale.ROOT), trimmed);
-            }
+    /**
+     * The chosen speaker profiles. Each id is used once, in the order chosen.
+     * The form already requires at least one; this guard protects the rule if the service is called from elsewhere.
+     */
+    private List<Speaker> findSpeakers(List<Long> speakerIds) {
+        List<Long> ids = speakerIds == null ? List.of()
+                : speakerIds.stream().filter(Objects::nonNull).distinct().toList();
+        if (ids.isEmpty()) {
+            throw new IllegalArgumentException("Vælg mindst én taler");
         }
-        return new ArrayList<>(byLowerCase.values());
-    }
 
-    /** Reuses an existing speaker with the same name, so one person is not stored twice. */
-    private Speaker findOrCreateSpeaker(String name) {
-        return speakerRepository.findFirstByNameIgnoreCase(name)
-                .orElseGet(() -> speakerRepository.save(new Speaker(name)));
+        Map<Long, Speaker> byId = new HashMap<>();
+        for (Speaker speaker : speakerRepository.findAllById(ids)) {
+            byId.put(speaker.getId(), speaker);
+        }
+        if (byId.size() != ids.size()) {
+            // A profile was deleted (or the id changed by hand) after the page was loaded
+            throw new IllegalArgumentException("En af de valgte talere findes ikke længere");
+        }
+        return ids.stream().map(byId::get).toList();
     }
 
     private String blankToNull(String value) {

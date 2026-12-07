@@ -20,7 +20,9 @@ public class FakeEmailSender implements EmailSender {
 
     private static final Logger log = LoggerFactory.getLogger(FakeEmailSender.class);
 
-    /** Only the newest mails are kept, so the memory use stays small. */
+    /**
+     * Only the newest mails are kept, so the memory use stays small.
+     */
     static final int MAX_STORED_EMAILS = 100;
 
     private final Deque<SentEmail> sentEmails = new ConcurrentLinkedDeque<>();
@@ -34,7 +36,9 @@ public class FakeEmailSender implements EmailSender {
         log.info("Test mail to {}: {}\n{}", to, subject, body);
     }
 
-    /** The mails sent to one address, newest first. */
+    /**
+     * The mails sent to one address, newest first.
+     */
     public List<SentEmail> findSentTo(String email) {
         return sentEmails.stream()
                 .filter(mail -> mail.to().equalsIgnoreCase(email))

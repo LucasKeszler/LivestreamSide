@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title th:text="${playback.title}">Afspil video</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="icon" type="image/svg+xml" th:href="@{/images/logo.svg}">
 </head>
 <body>
 <header th:replace="~{fragments/header :: header}"></header>
@@ -12,7 +13,8 @@
 <main>
     <!-- Wireframe 3 (ingen adgang) and 4 (har adgang) -->
     <!-- ?paid: the customer comes straight from the payment page -->
-    <p class="success" th:if="${param.paid}">Tak for dit køb! Du har nu adgang, og kvitteringen er sendt til din e-mail.</p>
+    <p class="success" th:if="${param.paid}">Tak for dit køb! Du har nu adgang, og kvitteringen er sendt til din
+        e-mail.</p>
     <p class="breadcrumb">
         <a th:href="@{/}">Videoer</a> /
         <span th:text="${playback.eventTitle}">Folkemødet 2026</span> /
@@ -66,8 +68,10 @@
                 <div class="buy-option-header">
                     <span>Årspas <span th:text="${playback.year}">2026</span></span>
                 </div>
-                <p class="buy-option-text">Alle videoer fra <span th:text="${playback.eventTitle}">Folkemødet 2026</span></p>
-                <a class="button button-secondary button-block" th:href="@{/checkout/year-pass/{id}(id=${playback.eventId})}">
+                <p class="buy-option-text">Alle videoer fra <span
+                        th:text="${playback.eventTitle}">Folkemødet 2026</span></p>
+                <a class="button button-secondary button-block"
+                   th:href="@{/checkout/year-pass/{id}(id=${playback.eventId})}">
                     Køb årspas <span th:text="${playback.year}">2026</span>
                 </a>
             </div>

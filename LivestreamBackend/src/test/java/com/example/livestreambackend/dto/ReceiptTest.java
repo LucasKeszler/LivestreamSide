@@ -7,7 +7,9 @@ import java.time.LocalDateTime;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** The receipt must show the amount incl. VAT, the VAT part and the seller's CVR (issue #15). */
+/**
+ * The receipt must show the amount incl. VAT, the VAT part and the seller's CVR (issue #15).
+ */
 class ReceiptTest {
 
     private static final CompanyInfo COMPANY =

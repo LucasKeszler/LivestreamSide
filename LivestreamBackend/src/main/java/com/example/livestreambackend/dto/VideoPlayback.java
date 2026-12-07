@@ -6,12 +6,16 @@ package com.example.livestreambackend.dto;
  */
 public class VideoPlayback {
 
-    /** How the customer has access to the video. */
+    /**
+     * How the customer has access to the video.
+     */
     public enum AccessType {
         NONE,
         SINGLE_VIDEO,
         YEAR_PASS,
-        /** Admins watch all videos for free. */
+        /**
+         * Admins watch all videos for free.
+         */
         ADMIN
     }
 
@@ -64,12 +68,16 @@ public class VideoPlayback {
         return accessType != AccessType.NONE;
     }
 
-    /** False if the video file has not been uploaded to the hosting service yet. */
+    /**
+     * False if the video file has not been uploaded to the hosting service yet.
+     */
     public boolean isAvailable() {
         return available;
     }
 
-    /** Signed, time-limited link for the player, or null when the player must not be shown. */
+    /**
+     * Signed, time-limited link for the player, or null when the player must not be shown.
+     */
     public String getPlaybackUrl() {
         return playbackUrl;
     }

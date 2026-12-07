@@ -83,7 +83,7 @@ LivestreamSide/
 |---|---|---|
 | `Account` | `users` | `email` unik og normaliseret med `Account.normalizeEmail()`. Rollen sættes altid i servicen, aldrig fra en formular. |
 | `Event` | `event` | `year` (kolonne `event_year`) og `title` er unikke. `yearPassPrice` er prisen på årspasset. |
-| `Speaker` | `speaker` | Kun `name` er påkrævet. |
+| `Speaker` | `speaker` | `name` er påkrævet og unik. `birthDate` (alderen regnes ud med `getAge(dato)`, så den altid passer; påkrævet i admin-formularen, men kan mangle på ældre profiler). `photoUrl` (valgfri); uden billede vises en standardfigur. Rettes via `editDetails(...)`. |
 | `Video` | `video` | `@ManyToOne` til `Event`, `@ManyToMany` til `Speaker` via `video_speaker`. `videoReference` er ID'et hos videotjenesten og må være null, indtil filen er uploadet (`isAvailable()`). `hidden` (#18) skjuler videoen fra katalog, søgning og køb via `hide()`/`show()`. Rettelser sker via `editDetails(...)` og `replaceSpeakers(...)`. |
 | `Purchase` | `purchase` | Enten `video` eller `event` er sat, afhængigt af `type`. Prisen kopieres til `amount` ved køb. Har `status` (`PurchaseStatus`) og `paymentReference` (unik). Oprettes kun via `Purchase.ofVideo(...)` og `Purchase.ofYearPass(...)` og starter altid som `PENDING`. |
 
@@ -160,7 +160,7 @@ Kunde (video.html)            CheckoutController            PurchaseService     
 - Alle routes kræver login (de står ikke i `permitAll()`).
 - `video-playback.html` og `my-purchases.html` viser `?paid`-beskeden, `index.html` viser `?cancelled`. Købsknapperne er links til `/checkout/...` (videoen købes fra detaljesiden, årspasset fra forsiden eller detaljesiden).
 - Detaljesiden (`video.html`) tilbyder både videoen og årspasset til videoens event (`VideoDetails.eventId`/`yearPassPrice`).
-- På forsiden skjules prisen under videoer, man allerede kan se. På "Mine køb" linker hver række til det købte (video → afspilleren, årspas → året på forsiden, `/?year=2026`).
+- På forsiden skjules prisen under videoer, man allerede kan se. På "Mine køb" linker hver række til det købte (video → afspilleren, årspas → året på forsiden, `/?year=2026`). Siden viser tre tal øverst (videoer du kan se, aktive årspas, brugt i alt), årspas som mørke "billetter", **"Dine videoer"** som billeder og købshistorikken som en tabel, der kan foldes ud. "Dine videoer" (`PurchaseOverview.videos`, `LibraryVideo`) er alle videoer, kunden kan se: enkeltkøb **plus alle synlige videoer i hvert betalt årspas** (også dem, der lægges op senere). En video, der både er købt og med i et årspas, vises én gang som "Købt".
 - **Forsidens videokort har ingen knapper** (lidt som YouTube). Kan kunden ikke se videoen, er der en lås midt på billedet, og kortet linker til detaljesiden, hvor man kan købe. Kan kunden se den (køb, årspas eller admin), er der ingen lås, og kortet linker direkte til afspilleren (eller detaljesiden, hvis videoen "kommer snart"). Kun billedet er et link (titlen er almindelig tekst), og billedet zoomer lidt ved hover. **Søgesiden (`/search`) følger samme regel:** lås på billedet, ingen pris og link til afspilleren for videoer, man kan se (`VideoSearchResult.eventId` bruges til at tjekke årspas). Årspasset vises som "✓ Du har årspas" i stedet for "Køb årspas". Forsiden bruger `PurchaseService.getVideoAccess(email)` (ét opslag for alle videoer, `VideoAccess`), videosiden bruger `hasAccessToVideo`. Begge følger samme regel, og købet afvises stadig i backenden.
 - Servicemetoderne er `@Transactional`. Ændringer på en hentet entity (fx `markAsPaid()`) gemmes automatisk ved transaktionens slutning (dirty checking), så der skal ikke kaldes `save` igen.
 
@@ -181,6 +181,31 @@ Kunde (video.html)            CheckoutController            PurchaseService     
 - Kun det valgte års videoer hentes (`VideoRepository.findByEventAndHiddenFalse(event)`). Søgningen bruger stadig `findAllByHiddenFalse`.
 - Et år uden event giver `NotFoundException` (404). `year=abc` giver 400.
 - Årsknapperne er almindelige links (`@{/(year=${year})}`), så siden virker uden JavaScript, og man kan dele et link til et bestemt år.
+
+### Søgning (søgefelt i headeren)
+
+| Metode | URL | Controller → service | Resultat |
+|---|---|---|---|
+| GET | `/search?suggest&q=klima` | `VideoSearchController.suggestions` → `searchSpeakers(q)` + `search(q, null)` | Kun fragmentet `fragments/search-suggestions :: suggestions` (forslag under søgefeltet) |
+| GET | `/search?q=klima&year=2025` | `VideoSearchController.search` → `search(q, year)` | View `search` med alle resultater og årsfilter |
+
+- **Søgefeltet ligger midt i headeren på alle sider** (`fragments/header.html`), et langt, afrundet felt med en søgeknap til højre. Der er ikke længere et "Søg"-link i menuen.
+- Mens man skriver, viser `static/js/header-search.js` forslag i en liste under feltet, delt i grupper: **Talere** (op til 5, `VideoSearchService.searchSpeakers`: rundt billede eller standardfigur, navn og antal videoer; klik åbner `/search?q=<navn>`) og **Videoer** (op til 8, lille billede med samme låseregel som forsiden). Der er intet "Se alle"-link – Enter åbner alle resultater. Pil op/ned vælger, Enter åbner det valgte, Escape lukker listen (og beholder teksten).
+- Enter uden valgt forslag (eller søgeknappen) åbner `/search?q=...` med alle resultater. Siden har ikke sit eget søgefelt, men et årsfilter, som sendes, når året skiftes. Uden JavaScript virker formularerne stadig.
+- Både forslag og resultatside bruger `VideoAccess` til låsen (`VideoSearchResult.eventId` bruges til årspas).
+- **Talernavne er links til talerens profil (`/speakers/{id}`)** overalt (forsidens kort, søgeresultater, detaljesiden, "Talere"-kolonnen på "Mine køb" og talerforslagene i søgefeltet) via fragmentet `fragments/speakers :: links(speakers)`. Listerne bruger `SpeakerRef` (id + navn) i `CatalogVideo`, `VideoSearchResult` og `PurchaseRow`; `getSpeakerNames()` findes stadig til ren tekst. På søgesiden er hele boksen klikbar, fordi titel-linket strækkes over boksen med CSS (`::after`), så talerlinks ikke ligger inde i et andet link.
+
+### Talerprofil
+
+| Metode | URL | Controller → service | Resultat |
+|---|---|---|---|
+| GET | `/speakers` eller `/speakers?letter=A` | `SpeakerController` → `VideoSearchService.getSpeakerDirectory(letter)` | View `speakers` med `directory` (`SpeakerDirectory` med `SpeakerListItem`) |
+| GET | `/speakers/{id}` | `SpeakerController` → `VideoSearchService.getSpeakerProfile(id)` | View `speaker` med `speaker` (`SpeakerProfile`) og `access` (`VideoAccess`) |
+
+- **Offentlig** (`/speakers` og `/speakers/*` i `permitAll`). Ukendt taler giver `NotFoundException` (404).
+- **"Talere" i headeren** (mellem "Videoer" og "Mine køb") åbner `/speakers`, lavet som et spillerarkiv på en sportsside: øverst et filter med "Alle" og hele alfabetet (A–Z, Æ, Ø, Å, #) som almindelige links (`?letter=A`), hvor bogstaver uden talere er grå. Derunder et gitter af hvide kort på grå baggrund med navn, titel og antal videoer til venstre og billedet (eller en sort silhuet) nederst til højre. Sorteret i dansk rækkefølge. Alle talerprofiler vises, også nye uden videoer endnu ("Ingen videoer endnu").
+- Inspireret af en spillerprofil på en sportsside: mørkt kort med billede (eller standardfigur), navn, titel/organisation (`Speaker.getRoleText()`) og nøgletal (videoer, folkemøder, første gang, senest), en række "trofæer" pr. Folkemøde (hopper ned til året), bio og videoerne grupperet pr. år (`SpeakerYear`), nyeste først.
+- Kun synlige videoer (`findAllByHiddenFalse`). Videokortene følger samme låseregel som forsiden.
 
 ### Se og afspille videoer
 
@@ -230,6 +255,17 @@ Gæst/kunde              VideoController            VideoCatalogService
 - **Skjult video:** vises ikke i kataloget eller søgningen (`findAllByHiddenFalse`), kan ikke købes (`buyVideo` og checkout-siden giver `NotFoundException`), og detalje-/afspillersiden giver 404 for alle **uden** adgang (`VideoDetails.isVisibleTo`). Kunder med adgang (køb, årspas eller admin) kan stadig se den, fx via "Mine køb".
 - Kolonnen har `@ColumnDefault("false")`, så `ddl-auto=update` og `data.sql` virker uden ændringer på eksisterende databaser.
 
+### Admin: talerprofiler
+
+| Metode | URL | Controller → service | Resultat |
+|---|---|---|---|
+| GET/POST | `/admin/speakers` | `AdminSpeakerController` → `SpeakerService.findAllForAdmin` / `createSpeaker(form)` | View `admin/speakers` (formular + liste); efter oprettelse `redirect:/admin/speakers?created` |
+| GET/POST | `/admin/speakers/{id}/edit` | → `getEditForm` / `updateSpeaker(id, form)` | View `admin/speaker-edit`; efter gem `redirect:/admin/speakers?updated` |
+
+- **En taler oprettes først som profil** (navn, fødselsdato, titel, organisation, bio, billedlink – `SpeakerForm`). Navnet er unikt (tjek med `existsByNameIgnoreCase` + `UNIQUE`-constraint), og fejlen vises ved feltet.
+- **Når admin tilføjer eller retter en video, vælges talerne i et søgefelt** (`admin/speaker-picker :: picker` + `static/js/speaker-picker.js`) i stedet for at skrive navne. Valgte profiler vises som mørke "chips" med et ×, og hver har et skjult felt `speakerIds`. Uden JavaScript vises en almindelig flervalgsliste. `VideoForm.speakerIds` kræver mindst én (`@NotEmpty`), og `VideoService` opretter **aldrig** nye talere – et ukendt id giver `IllegalArgumentException`, som vises ved talerfeltet.
+- Alderen vises som "Anna Holm, 21" på profilen, i talerlisten og i søgefeltet i videoformularen.
+
 ### Admin: salgsoversigt (#19)
 
 | Metode | URL | Controller → service | Resultat |
@@ -274,7 +310,8 @@ Gæst/kunde              VideoController            VideoCatalogService
 - Logout er en POST-formular (CSRF). Formularer bruger `th:action`, som tilføjer CSRF-token automatisk.
 
 ### Thymeleaf og layout
-- **Alle sider bruger de fælles fragmenter:** header (logo, menu, `fragments/auth :: authLinks`) øverst og `fragments/footer :: footer` nederst. Footeren viser firmanavn, CVR og links til betingelser og privatlivspolitik.
+- **Alle sider bruger de fælles fragmenter:** header (logo, søgefelt, menu (Videoer, Talere, Admin), `fragments/auth :: authLinks`) øverst og `fragments/footer :: footer` nederst. Footeren viser firmanavn, CVR og links til betingelser og privatlivspolitik.
+- Hver side har `<link rel="icon" type="image/svg+xml" th:href="@{/images/logo.svg}">` lige under stylesheet-linket, så logoet vises i browserfanen. Husk den på nye sider.
 - Firmaoplysninger kommer fra `company.*` i `application.properties` via `CompanyInfoAdvice`.
 - Links skrives med `@{/...}`. Priser formateres med `#numbers.formatDecimal(pris, 1, 'POINT', 2, 'COMMA')` + `' kr.'`.
 - Synlighed efter login/rolle styres med `sec:authorize`.

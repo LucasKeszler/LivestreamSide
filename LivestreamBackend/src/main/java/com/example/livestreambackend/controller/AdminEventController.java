@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 
 /**
  * Admin: se og opret events (user story #16).
+ *
  * @PreAuthorize gælder alle metoder i klassen, så kun ADMIN har adgang,
  * uanset hvad der står i SecurityConfig. Se MethodSecurityConfig.
  */

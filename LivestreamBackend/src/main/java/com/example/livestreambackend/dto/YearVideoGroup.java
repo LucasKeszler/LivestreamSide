@@ -26,7 +26,9 @@ public class YearVideoGroup {
         this.videos = videos;
     }
 
-    /** The event's id, used by the "Buy year pass" button. */
+    /**
+     * The event's id, used by the "Buy year pass" button.
+     */
     public Long getEventId() {
         return eventId;
     }

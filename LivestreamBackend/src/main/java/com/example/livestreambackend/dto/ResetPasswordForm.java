@@ -3,7 +3,9 @@ package com.example.livestreambackend.dto;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
-/** The "Vælg ny adgangskode" form. The token comes from the link and is sent back in a hidden field. */
+/**
+ * The "Vælg ny adgangskode" form. The token comes from the link and is sent back in a hidden field.
+ */
 public class ResetPasswordForm {
 
     private String token;

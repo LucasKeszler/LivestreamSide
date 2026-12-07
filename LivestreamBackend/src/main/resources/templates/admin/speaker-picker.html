@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="da" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!--
+    Choose speaker profiles for a video (admin). Instead of typing names, the admin searches for a profile
+    and chooses it; the chosen profiles are shown as "chips" with a remove button.
+    Each chip has a hidden input name="speakerIds", so the form sends the ids (VideoForm.speakerIds).
+    static/js/speaker-picker.js does the search; without JavaScript a plain multi-select is shown instead.
+
+    Insert it inside the video form with th:object="${form}":
+        <div th:replace="~{admin/speaker-picker :: picker}"></div>
+    Model: "speakerOptions" (List<SpeakerOption>).
+-->
+<div th:fragment="picker" class="form-field speaker-picker" data-speaker-picker>
+    <label for="speaker-search">Talere (mindst én)</label>
+
+    <p th:if="${#lists.isEmpty(speakerOptions)}" class="hint">
+        Der er ingen talerprofiler endnu. <a th:href="@{/admin/speakers}">Opret en taler</a> først.
+    </p>
+
+    <th:block th:unless="${#lists.isEmpty(speakerOptions)}">
+        <!-- The chosen profiles. Filled from the form, so they are kept when the page is shown again with errors. -->
+        <ul class="speaker-chips" aria-label="Valgte talere">
+            <li th:each="option : ${speakerOptions}" th:if="${form.speakerIds.contains(option.id)}"
+                class="speaker-chip" th:data-id="${option.id}">
+                <span th:text="${option.label}">Anna Holm, 21</span>
+                <input type="hidden" name="speakerIds" th:value="${option.id}">
+                <button type="button" class="speaker-chip-remove" th:aria-label="'Fjern ' + ${option.name}">×</button>
+            </li>
+        </ul>
+
+        <div class="speaker-picker-search">
+            <input id="speaker-search" class="speaker-picker-input" type="search" autocomplete="off"
+                   placeholder="Søg efter en talerprofil" role="combobox" aria-autocomplete="list"
+                   aria-expanded="false" aria-controls="speaker-options">
+            <!-- Every profile; speaker-picker.js shows the ones that match what is typed -->
+            <ul id="speaker-options" class="speaker-options" role="listbox" aria-label="Talerprofiler" hidden>
+                <li th:each="option : ${speakerOptions}" class="speaker-option" role="option"
+                    th:data-id="${option.id}" th:data-label="${option.label}" th:data-name="${option.name}">
+                    <span class="speaker-option-name" th:text="${option.label}">Anna Holm, 21</span>
+                    <span class="speaker-option-role" th:unless="${option.role.isEmpty()}"
+                          th:text="${option.role}">Klimaforsker, Københavns Universitet</span>
+                </li>
+                <li class="speaker-options-empty" hidden>Ingen talerprofil matcher. Opret taleren under Talere først.
+                </li>
+            </ul>
+        </div>
+        <p class="hint">
+            Findes taleren ikke? <a th:href="@{/admin/speakers}">Opret en talerprofil</a> først.
+        </p>
+
+        <!-- Without JavaScript: choose with Ctrl/Cmd + click -->
+        <noscript>
+            <select name="speakerIds" multiple size="6" aria-label="Vælg talere">
+                <option th:each="option : ${speakerOptions}" th:value="${option.id}" th:text="${option.label}"
+                        th:selected="${form.speakerIds.contains(option.id)}">Anna Holm, 21
+                </option>
+            </select>
+        </noscript>
+    </th:block>
+
+    <p class="error" th:if="${#fields.hasErrors('speakerIds')}" th:errors="*{speakerIds}"></p>
+    <script th:src="@{/js/speaker-picker.js}" defer></script>
+</div>
+
+</body>
+</html>

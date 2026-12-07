@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Admin – Videoer</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="icon" type="image/svg+xml" th:href="@{/images/logo.svg}">
 </head>
 <body>
 <header th:replace="~{fragments/header :: header}"></header>
@@ -12,118 +13,122 @@
     <h1>Admin</h1>
     <ul class="admin-tabs">
         <li><a th:href="@{/admin/videos}" aria-current="page">Videoer</a></li>
+        <li><a th:href="@{/admin/speakers}">Talere</a></li>
         <li><a th:href="@{/admin/events}">Events</a></li>
         <li><a th:href="@{/admin/sales}">Salg</a></li>
     </ul>
 
     <p class="success" th:if="${param.created}">Videoen er tilføjet.</p>
     <p class="success" th:if="${param.updated}">Videoen er gemt.</p>
-    <p class="success" th:if="${param.hidden}">Videoen er skjult. Den vises ikke længere i kataloget, men kunder med adgang kan stadig se den.</p>
+    <p class="success" th:if="${param.hidden}">Videoen er skjult. Den vises ikke længere i kataloget, men kunder med
+        adgang kan stadig se den.</p>
     <p class="success" th:if="${param.shown}">Videoen vises igen i kataloget.</p>
 
     <div class="admin-layout">
-    <section class="admin-form">
-        <h2>Tilføj video</h2>
+        <section class="admin-form">
+            <h2>Tilføj video</h2>
 
-        <p th:if="${#lists.isEmpty(events)}">
-            Der er ingen events endnu. <a th:href="@{/admin/events}">Opret et event</a> først.
-        </p>
+            <p th:if="${#lists.isEmpty(events)}">
+                Der er ingen events endnu. <a th:href="@{/admin/events}">Opret et event</a> først.
+            </p>
 
-        <!-- th:action adds the CSRF token automatically, which Spring Security requires -->
-        <form class="card" th:unless="${#lists.isEmpty(events)}" th:action="@{/admin/videos}" th:object="${form}"
-              method="post" novalidate>
-            <div class="form-field">
-                <label for="eventId">Event</label>
-                <select id="eventId" th:field="*{eventId}" required>
-                    <option value="">Vælg event</option>
-                    <option th:each="event : ${events}" th:value="${event.id}"
-                            th:text="${event.year} + ' – ' + ${event.title}">2026 – Folkemødet 2026</option>
-                </select>
-                <p class="error" th:if="${#fields.hasErrors('eventId')}" th:errors="*{eventId}"></p>
-            </div>
-            <div class="form-field">
-                <label for="title">Titel</label>
-                <input id="title" type="text" th:field="*{title}" placeholder="Klimadebat på Folkemødet" required>
-                <p class="error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></p>
-            </div>
-            <div class="form-field">
-                <label for="speakerNames">Talere (mindst én, adskilt med komma)</label>
-                <input id="speakerNames" type="text" th:field="*{speakerNames}"
-                       placeholder="Mette Hansen, Lars Jensen" required>
-                <p class="error" th:if="${#fields.hasErrors('speakerNames')}" th:errors="*{speakerNames}"></p>
-            </div>
-            <div class="form-field">
-                <label for="description">Beskrivelse</label>
-                <textarea id="description" th:field="*{description}" rows="4"></textarea>
-                <p class="error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></p>
-            </div>
-            <div class="form-field">
-                <label for="durationMinutes">Varighed (minutter)</label>
-                <input id="durationMinutes" type="number" th:field="*{durationMinutes}" min="1" max="1440">
-                <p class="error" th:if="${#fields.hasErrors('durationMinutes')}" th:errors="*{durationMinutes}"></p>
-            </div>
-            <div class="form-field">
-                <label for="price">Pris (kr.)</label>
-                <input id="price" type="number" th:field="*{price}" min="0.01" step="0.01" required>
-                <p class="error" th:if="${#fields.hasErrors('price')}" th:errors="*{price}"></p>
-            </div>
-            <div class="form-field">
-                <label for="thumbnailUrl">Thumbnail (link til billede)</label>
-                <input id="thumbnailUrl" type="url" th:field="*{thumbnailUrl}" placeholder="https://...">
-                <p class="error" th:if="${#fields.hasErrors('thumbnailUrl')}" th:errors="*{thumbnailUrl}"></p>
-            </div>
-            <div class="form-field">
-                <label for="videoReference">Video-reference (ID hos videotjenesten)</label>
-                <input id="videoReference" type="text" th:field="*{videoReference}" placeholder="fx 3f2a9c1e-...">
-                <p class="hint">Kun referencen gemmes, ikke selve filen. Kan udfyldes senere, hvis videoen ikke er uploadet endnu.</p>
-                <p class="error" th:if="${#fields.hasErrors('videoReference')}" th:errors="*{videoReference}"></p>
-            </div>
-            <button type="submit">Tilføj video</button>
-        </form>
-    </section>
+            <!-- th:action adds the CSRF token automatically, which Spring Security requires -->
+            <form class="card" th:unless="${#lists.isEmpty(events)}" th:action="@{/admin/videos}" th:object="${form}"
+                  method="post" novalidate>
+                <div class="form-field">
+                    <label for="eventId">Event</label>
+                    <select id="eventId" th:field="*{eventId}" required>
+                        <option value="">Vælg event</option>
+                        <option th:each="event : ${events}" th:value="${event.id}"
+                                th:text="${event.year} + ' – ' + ${event.title}">2026 – Folkemødet 2026
+                        </option>
+                    </select>
+                    <p class="error" th:if="${#fields.hasErrors('eventId')}" th:errors="*{eventId}"></p>
+                </div>
+                <div class="form-field">
+                    <label for="title">Titel</label>
+                    <input id="title" type="text" th:field="*{title}" placeholder="Klimadebat på Folkemødet" required>
+                    <p class="error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></p>
+                </div>
+                <!-- Choose existing speaker profiles in a search field (created first under Admin – Talere) -->
+                <div th:replace="~{admin/speaker-picker :: picker}"></div>
+                <div class="form-field">
+                    <label for="description">Beskrivelse</label>
+                    <textarea id="description" th:field="*{description}" rows="4"></textarea>
+                    <p class="error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></p>
+                </div>
+                <div class="form-field">
+                    <label for="durationMinutes">Varighed (minutter)</label>
+                    <input id="durationMinutes" type="number" th:field="*{durationMinutes}" min="1" max="1440">
+                    <p class="error" th:if="${#fields.hasErrors('durationMinutes')}" th:errors="*{durationMinutes}"></p>
+                </div>
+                <div class="form-field">
+                    <label for="price">Pris (kr.)</label>
+                    <input id="price" type="number" th:field="*{price}" min="0.01" step="0.01" required>
+                    <p class="error" th:if="${#fields.hasErrors('price')}" th:errors="*{price}"></p>
+                </div>
+                <div class="form-field">
+                    <label for="thumbnailUrl">Thumbnail (link til billede)</label>
+                    <input id="thumbnailUrl" type="url" th:field="*{thumbnailUrl}" placeholder="https://...">
+                    <p class="error" th:if="${#fields.hasErrors('thumbnailUrl')}" th:errors="*{thumbnailUrl}"></p>
+                </div>
+                <div class="form-field">
+                    <label for="videoReference">Video-reference (ID hos videotjenesten)</label>
+                    <input id="videoReference" type="text" th:field="*{videoReference}" placeholder="fx 3f2a9c1e-...">
+                    <p class="hint">Kun referencen gemmes, ikke selve filen. Kan udfyldes senere, hvis videoen ikke er
+                        uploadet endnu.</p>
+                    <p class="error" th:if="${#fields.hasErrors('videoReference')}" th:errors="*{videoReference}"></p>
+                </div>
+                <button type="submit">Tilføj video</button>
+            </form>
+        </section>
 
-    <section>
-        <h2>Eksisterende videoer</h2>
-        <p th:if="${#lists.isEmpty(videos)}">Der er ingen videoer endnu.</p>
+        <section>
+            <h2>Eksisterende videoer</h2>
+            <p th:if="${#lists.isEmpty(videos)}">Der er ingen videoer endnu.</p>
 
-        <div class="table-wrapper">
-        <table th:unless="${#lists.isEmpty(videos)}">
-            <thead>
-            <tr>
-                <th>År</th>
-                <th>Titel</th>
-                <th>Talere</th>
-                <th>Pris</th>
-                <th>Status</th>
-                <th><span class="visually-hidden">Handlinger</span></th>
-            </tr>
-            </thead>
-            <tbody>
-            <tr th:each="video : ${videos}" th:classappend="${video.hidden} ? 'row-hidden'">
-                <td th:text="${video.year}">2026</td>
-                <td th:text="${video.title}">Klimadebat</td>
-                <td th:text="${#strings.listJoin(video.speakerNames, ', ')}">Mette Hansen</td>
-                <td class="nowrap" th:text="${#numbers.formatDecimal(video.price, 1, 'POINT', 2, 'COMMA')} + ' kr.'">49,00 kr.</td>
-                <td>
-                    <span th:text="${video.available} ? 'Klar' : 'Mangler videofil'">Mangler videofil</span>
-                    <span th:if="${video.hidden}" class="badge">Skjult</span>
-                </td>
-                <td class="row-actions">
-                    <a class="button button-secondary button-small"
-                       th:href="@{/admin/videos/{id}/edit(id=${video.id})}">Rediger</a>
-                    <!-- POST forms (with CSRF token via th:action), because they change data -->
-                    <form th:unless="${video.hidden}" th:action="@{/admin/videos/{id}/hide(id=${video.id})}" method="post">
-                        <button type="submit" class="button-secondary button-small">Skjul</button>
-                    </form>
-                    <form th:if="${video.hidden}" th:action="@{/admin/videos/{id}/show(id=${video.id})}" method="post">
-                        <button type="submit" class="button-secondary button-small">Vis</button>
-                    </form>
-                </td>
-            </tr>
-            </tbody>
-        </table>
-        </div>
-    </section>
+            <div class="table-wrapper">
+                <table th:unless="${#lists.isEmpty(videos)}">
+                    <thead>
+                    <tr>
+                        <th>År</th>
+                        <th>Titel</th>
+                        <th>Talere</th>
+                        <th>Pris</th>
+                        <th>Status</th>
+                        <th><span class="visually-hidden">Handlinger</span></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="video : ${videos}" th:classappend="${video.hidden} ? 'row-hidden'">
+                        <td th:text="${video.year}">2026</td>
+                        <td th:text="${video.title}">Klimadebat</td>
+                        <td th:text="${#strings.listJoin(video.speakerNames, ', ')}">Mette Hansen</td>
+                        <td class="nowrap"
+                            th:text="${#numbers.formatDecimal(video.price, 1, 'POINT', 2, 'COMMA')} + ' kr.'">49,00 kr.
+                        </td>
+                        <td>
+                            <span th:text="${video.available} ? 'Klar' : 'Mangler videofil'">Mangler videofil</span>
+                            <span th:if="${video.hidden}" class="badge">Skjult</span>
+                        </td>
+                        <td class="row-actions">
+                            <a class="button button-secondary button-small"
+                               th:href="@{/admin/videos/{id}/edit(id=${video.id})}">Rediger</a>
+                            <!-- POST forms (with CSRF token via th:action), because they change data -->
+                            <form th:unless="${video.hidden}" th:action="@{/admin/videos/{id}/hide(id=${video.id})}"
+                                  method="post">
+                                <button type="submit" class="button-secondary button-small">Skjul</button>
+                            </form>
+                            <form th:if="${video.hidden}" th:action="@{/admin/videos/{id}/show(id=${video.id})}"
+                                  method="post">
+                                <button type="submit" class="button-secondary button-small">Vis</button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
     </div>
 </main>
 

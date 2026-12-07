@@ -70,7 +70,9 @@ class PurchaseServiceImplTest {
         when(paymentProvider.startPayment(any(Purchase.class))).thenReturn(PAYMENT_REFERENCE);
     }
 
-    /** A purchase with a payment reference, as it looks right after buyVideo. */
+    /**
+     * A purchase with a payment reference, as it looks right after buyVideo.
+     */
     private Purchase pendingVideoPurchase(String reference) {
         Purchase purchase = Purchase.ofVideo(account, video);
         purchase.attachPaymentReference(reference);

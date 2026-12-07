@@ -20,7 +20,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/** Where the customer lands after the (fake) payment. The service is a mock. */
+/**
+ * Where the customer lands after the (fake) payment. The service is a mock.
+ */
 @WebMvcTest(TestPaymentController.class)
 @Import(SecurityConfig.class)
 class TestPaymentControllerTest {

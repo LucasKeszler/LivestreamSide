@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="da" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="'Rediger ' + ${form.name} + ' – Admin'">Rediger taler – Admin</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="icon" type="image/svg+xml" th:href="@{/images/logo.svg}">
+</head>
+<body>
+<header th:replace="~{fragments/header :: header}"></header>
+<main>
+    <!-- Edit one speaker profile. Model: "form" (SpeakerForm) and "speakerId" – set by AdminSpeakerController. -->
+    <p class="breadcrumb">
+        <a th:href="@{/admin/speakers}">Admin – Talere</a> /
+        <span th:text="${form.name}">Anna Holm</span>
+    </p>
+
+    <h1>Rediger taler</h1>
+    <p class="muted">Ændringerne vises på talerens profil og på alle de videoer, taleren er med i.</p>
+
+    <form class="card admin-edit-form" th:action="@{/admin/speakers/{id}/edit(id=${speakerId})}" th:object="${form}"
+          method="post" novalidate>
+        <div th:replace="~{admin/speaker-fields :: fields}"></div>
+        <div class="button-row">
+            <button type="submit">Gem ændringer</button>
+            <a class="button button-secondary" th:href="@{/admin/speakers}">Annullér</a>
+        </div>
+    </form>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>

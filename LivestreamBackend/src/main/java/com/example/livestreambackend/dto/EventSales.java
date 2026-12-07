@@ -53,7 +53,9 @@ public class EventSales {
         return singleVideoCount + yearPassCount;
     }
 
-    /** Single videos + year passes, incl. VAT. */
+    /**
+     * Single videos + year passes, incl. VAT.
+     */
     public BigDecimal getTotalRevenue() {
         return singleVideoRevenue.add(yearPassRevenue);
     }

@@ -1,27 +1,42 @@
 package com.example.livestreambackend.service;
 
+import com.example.livestreambackend.dto.SpeakerDirectory;
+import com.example.livestreambackend.dto.SpeakerListItem;
+import com.example.livestreambackend.dto.SpeakerProfile;
+import com.example.livestreambackend.dto.SpeakerRef;
+import com.example.livestreambackend.dto.SpeakerSuggestion;
+import com.example.livestreambackend.dto.SpeakerYear;
 import com.example.livestreambackend.dto.VideoSearchResult;
+import com.example.livestreambackend.exception.NotFoundException;
 import com.example.livestreambackend.model.Event;
 import com.example.livestreambackend.model.Speaker;
 import com.example.livestreambackend.model.Video;
 import com.example.livestreambackend.repository.EventRepository;
+import com.example.livestreambackend.repository.SpeakerRepository;
 import com.example.livestreambackend.repository.VideoRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 @Service
 public class VideoSearchServiceImpl implements VideoSearchService {
 
+    private static final Locale DANISH = Locale.of("da", "DK");
+
     private final VideoRepository videoRepository;
     private final EventRepository eventRepository;
+    private final SpeakerRepository speakerRepository;
 
-    public VideoSearchServiceImpl(VideoRepository videoRepository, EventRepository eventRepository) {
+    public VideoSearchServiceImpl(VideoRepository videoRepository, EventRepository eventRepository,
+                                  SpeakerRepository speakerRepository) {
         this.videoRepository = videoRepository;
         this.eventRepository = eventRepository;
+        this.speakerRepository = speakerRepository;
     }
 
     @Override
@@ -42,13 +57,131 @@ public class VideoSearchServiceImpl implements VideoSearchService {
 
     @Override
     @Transactional(readOnly = true)
+    public List<SpeakerSuggestion> searchSpeakers(String query) {
+        String text = normalize(query);
+        if (text.isEmpty()) {
+            return List.of();
+        }
+
+        // Count each matching speaker's visible videos. Hidden videos (user story #18) do not count,
+        // so a speaker who is only in hidden videos is not found.
+        Map<Object, Speaker> speakers = new LinkedHashMap<>();
+        Map<Object, Integer> videoCounts = new LinkedHashMap<>();
+        for (Video video : videoRepository.findAllByHiddenFalse()) {
+            for (Speaker speaker : video.getSpeakers()) {
+                if (contains(speaker.getName(), text)) {
+                    speakers.putIfAbsent(key(speaker), speaker);
+                    videoCounts.merge(key(speaker), 1, Integer::sum);
+                }
+            }
+        }
+
+        return speakers.entrySet().stream()
+                .sorted(Comparator.comparing(entry -> entry.getValue().getName().toLowerCase(Locale.ROOT)))
+                .limit(MAX_SPEAKER_SUGGESTIONS)
+                .map(entry -> new SpeakerSuggestion(entry.getValue().getId(), entry.getValue().getName(), entry.getValue().getPhotoUrl(),
+                        videoCounts.get(entry.getKey())))
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public SpeakerProfile getSpeakerProfile(Long speakerId) {
+        Speaker speaker = speakerRepository.findById(speakerId)
+                .orElseThrow(() -> new NotFoundException("Taleren findes ikke"));
+
+        // The speaker's visible videos, newest year first and then by title (same order as the search)
+        List<Video> videos = videoRepository.findAllByHiddenFalse().stream()
+                .filter(video -> video.getSpeakers().stream().anyMatch(s -> speakerId.equals(s.getId())))
+                .sorted(Comparator
+                        .comparing((Video video) -> video.getEvent().getYear()).reversed()
+                        .thenComparing(video -> video.getTitle().toLowerCase(Locale.ROOT)))
+                .toList();
+
+        // One group per Folkemøde; the list is already sorted, so the groups keep that order
+        Map<Integer, List<Video>> byYear = new LinkedHashMap<>();
+        for (Video video : videos) {
+            byYear.computeIfAbsent(video.getEvent().getYear(), year -> new java.util.ArrayList<>()).add(video);
+        }
+        List<SpeakerYear> years = byYear.values().stream()
+                .map(yearVideos -> new SpeakerYear(
+                        yearVideos.getFirst().getEvent().getYear(),
+                        yearVideos.getFirst().getEvent().getTitle(),
+                        yearVideos.stream().map(this::toResult).toList()))
+                .toList();
+
+        return new SpeakerProfile(speaker.getId(), speaker.getName(), speaker.getAge(java.time.LocalDate.now()),
+                speaker.getRoleText(), speaker.getBio(),
+                speaker.getPhotoUrl(), years);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public SpeakerDirectory getSpeakerDirectory(String letter) {
+        // Count each speaker's visible videos, like the search suggestions (hidden videos do not count)
+        Map<Object, Speaker> speakers = new LinkedHashMap<>();
+        Map<Object, Integer> videoCounts = new LinkedHashMap<>();
+        for (Video video : videoRepository.findAllByHiddenFalse()) {
+            for (Speaker speaker : video.getSpeakers()) {
+                speakers.putIfAbsent(key(speaker), speaker);
+                videoCounts.merge(key(speaker), 1, Integer::sum);
+            }
+        }
+        // Every speaker profile is listed, also one the admin has just created and not added to a video yet
+        for (Speaker speaker : speakerRepository.findAll()) {
+            speakers.putIfAbsent(key(speaker), speaker);
+        }
+
+        String selected = letter == null || letter.isBlank() ? null : letter.trim().toUpperCase(DANISH);
+        // Which letters have speakers (the others are greyed out in the filter)
+        java.util.Set<String> available = new java.util.HashSet<>();
+        for (Speaker speaker : speakers.values()) {
+            available.add(firstLetter(speaker.getName()));
+        }
+        // Danish order, so Æ, Ø and Å come after Z
+        java.text.Collator danish = java.text.Collator.getInstance(DANISH);
+        java.time.LocalDate today = java.time.LocalDate.now();
+
+        List<SpeakerListItem> items = speakers.entrySet().stream()
+                .filter(entry -> selected == null || selected.equals(firstLetter(entry.getValue().getName())))
+                .sorted(Comparator.comparing(entry -> entry.getValue().getName(), danish))
+                .map(entry -> new SpeakerListItem(entry.getValue().getId(), entry.getValue().getName(),
+                        entry.getValue().getAge(today), entry.getValue().getRoleText(), entry.getValue().getPhotoUrl(),
+                        videoCounts.getOrDefault(entry.getKey(), 0)))
+                .toList();
+
+        return new SpeakerDirectory(available, selected, items);
+    }
+
+    /**
+     * The first letter of the name in upper case, e.g. "A" for "anna Holm"; "#" for a name without one.
+     */
+    private String firstLetter(String name) {
+        String trimmed = name == null ? "" : name.trim();
+        if (trimmed.isEmpty() || !Character.isLetter(trimmed.charAt(0))) {
+            return "#";
+        }
+        return trimmed.substring(0, 1).toUpperCase(DANISH);
+    }
+
+    /**
+     * The speaker's id; a speaker that is not saved yet (no id) is its own key.
+     */
+    private Object key(Speaker speaker) {
+        return speaker.getId() != null ? speaker.getId() : speaker;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public List<Integer> getAvailableYears() {
         return eventRepository.findAllByOrderByYearDesc().stream()
                 .map(Event::getYear)
                 .toList();
     }
 
-    /** True if the title or any speaker's name contains the text. */
+    /**
+     * True if the title or any speaker's name contains the text.
+     */
     private boolean matchesText(Video video, String text) {
         if (contains(video.getTitle(), text)) {
             return true;
@@ -61,15 +194,17 @@ public class VideoSearchServiceImpl implements VideoSearchService {
         return value != null && value.toLowerCase(Locale.ROOT).contains(text);
     }
 
-    /** Trims and lower-cases the search text; null becomes "". */
+    /**
+     * Trims and lower-cases the search text; null becomes "".
+     */
     private String normalize(String query) {
         return query == null ? "" : query.trim().toLowerCase(Locale.ROOT);
     }
 
     private VideoSearchResult toResult(Video video) {
-        List<String> speakerNames = video.getSpeakers().stream()
-                .map(Speaker::getName)
-                .sorted()
+        List<SpeakerRef> speakers = video.getSpeakers().stream()
+                .sorted(Comparator.comparing(Speaker::getName))
+                .map(speaker -> new SpeakerRef(speaker.getId(), speaker.getName()))
                 .toList();
 
         return new VideoSearchResult(
@@ -78,7 +213,7 @@ public class VideoSearchServiceImpl implements VideoSearchService {
                 video.getTitle(),
                 video.getEvent().getYear(),
                 video.getEvent().getTitle(),
-                speakerNames,
+                speakers,
                 video.getPrice(),
                 video.isAvailable(),
                 video.getThumbnailUrl());

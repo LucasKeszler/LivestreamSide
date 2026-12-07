@@ -18,7 +18,9 @@ import static org.mockito.ArgumentMatchers.contains;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
-/** Unit tests for building and sending receipts. Repository and mail sender are mocks. */
+/**
+ * Unit tests for building and sending receipts. Repository and mail sender are mocks.
+ */
 class ReceiptServiceImplTest {
 
     private PurchaseRepository purchaseRepository;
