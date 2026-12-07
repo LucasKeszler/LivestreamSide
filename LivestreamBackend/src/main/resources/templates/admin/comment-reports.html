@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="da" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Admin – Rapporteringer</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="icon" type="image/svg+xml" th:href="@{/images/logo.svg}">
+</head>
+<body>
+<header th:replace="~{fragments/header :: header}"></header>
+
+<main>
+    <!--
+        Reported comments (AdminCommentReportController). Model: "reports" (List<ReportedComment>), the most reported first.
+    -->
+    <h1>Admin</h1>
+    <ul class="admin-tabs">
+        <li><a th:href="@{/admin/videos}">Videoer</a></li>
+        <li><a th:href="@{/admin/speakers}">Talere</a></li>
+        <li><a th:href="@{/admin/speaker-claims}">Anmodninger <span class="notification-badge tab-badge" th:if="${pendingClaimCount > 0}" th:text="${pendingClaimCount > 9} ? '9+' : ${pendingClaimCount}">1</span><span class="visually-hidden" th:if="${pendingClaimCount > 0}"> venter</span></a></li>
+        <li><a th:href="@{/admin/comment-reports}" aria-current="page">Rapporteringer <span class="notification-badge tab-badge" th:if="${reportedCommentCount > 0}" th:text="${reportedCommentCount > 9} ? '9+' : ${reportedCommentCount}">1</span><span class="visually-hidden" th:if="${reportedCommentCount > 0}"> venter</span></a></li>
+        <li><a th:href="@{/admin/events}">Events</a></li>
+        <li><a th:href="@{/admin/sales}">Salg</a></li>
+    </ul>
+
+    <h2>Rapporterede kommentarer</h2>
+    <p class="muted">Kommentarer, som brugere har rapporteret. Bryder kommentaren reglerne, så slet den (svarene
+        slettes med). Er den i orden, så afvis rapporteringerne, så bliver kommentaren stående.</p>
+
+    <p class="success" th:if="${param.deleted}">Kommentaren er slettet.</p>
+    <p class="success" th:if="${param.dismissed}">Rapporteringerne er afvist, og kommentaren bliver stående.</p>
+
+    <p th:if="${#lists.isEmpty(reports)}" class="empty-state">Der er ingen rapporterede kommentarer.</p>
+
+    <div class="table-wrapper" th:unless="${#lists.isEmpty(reports)}">
+        <table>
+            <thead>
+            <tr>
+                <th>Kommentar</th>
+                <th>Skrevet af</th>
+                <th>Video</th>
+                <th>Rapporteret</th>
+                <th><span class="visually-hidden">Handlinger</span></th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="report : ${reports}">
+                <td class="report-comment-text">
+                    <span class="badge" th:if="${report.reply}">Svar</span>
+                    <span th:text="${report.text}">Køb billige ure på ...</span>
+                    <div class="muted" th:text="${report.writtenLabel}">for 2 dage siden</div>
+                </td>
+                <td>
+                    <span th:text="${report.authorName}">Mads</span>
+                    <div class="muted" th:text="${report.authorEmail}">mads@example.com</div>
+                </td>
+                <td>
+                    <a th:href="@{/videos/{v}/watch(v=${report.videoId})} + '#comment-' + ${report.commentId}"
+                       th:text="${report.videoTitle}">Klimadebat</a>
+                </td>
+                <td>
+                    <strong th:text="${report.reportCount == 1} ? '1 gang' : ${report.reportCount} + ' gange'">2 gange</strong>
+                    <ul class="report-reasons">
+                        <li th:each="reason : ${report.reasons}" th:text="${reason}">Spam eller reklame (2)</li>
+                    </ul>
+                    <div class="muted" th:text="'Senest ' + ${report.lastReportedLabel}">Senest for 1 time siden</div>
+                </td>
+                <td class="row-actions">
+                    <form th:action="@{/admin/comment-reports/{id}/delete(id=${report.commentId})}" method="post">
+                        <button type="submit" class="button-danger button-small">Slet kommentar</button>
+                    </form>
+                    <form th:action="@{/admin/comment-reports/{id}/dismiss(id=${report.commentId})}" method="post">
+                        <button type="submit" class="button-secondary button-small">Afvis</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>

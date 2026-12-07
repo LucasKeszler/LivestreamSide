@@ -24,6 +24,12 @@
         <p class="error" th:if="${#fields.hasErrors('organization')}" th:errors="*{organization}"></p>
     </div>
     <div class="form-field">
+        <label for="email">E-mail (valgfri)</label>
+        <input id="email" type="email" th:field="*{email}" placeholder="anna@eksempel.dk">
+        <p class="hint">Opretter taleren en konto med denne e-mail og bekræfter den, kobles kontoen automatisk til profilen.</p>
+        <p class="error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></p>
+    </div>
+    <div class="form-field">
         <label for="bio">Om taleren</label>
         <textarea id="bio" th:field="*{bio}" rows="4"></textarea>
         <p class="error" th:if="${#fields.hasErrors('bio')}" th:errors="*{bio}"></p>

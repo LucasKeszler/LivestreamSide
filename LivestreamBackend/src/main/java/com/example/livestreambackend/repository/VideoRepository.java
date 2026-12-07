@@ -47,4 +47,15 @@ public interface VideoRepository extends JpaRepository<Video, Long> {
      * Same as above, but ignores the video being edited, so it can keep its own reference.
      */
     boolean existsByVideoReferenceAndIdNot(String videoReference, Long id);
+
+    /**
+     * The visible videos a speaker is in, with event and speakers loaded, for "Mine foredrag".
+     */
+    @EntityGraph(attributePaths = {"event", "speakers"})
+    List<Video> findDistinctBySpeakersIdAndHiddenFalse(Long speakerId);
+
+    /**
+     * Every video a speaker is in (also hidden ones), so the speaker can watch them for free.
+     */
+    List<Video> findDistinctBySpeakersId(Long speakerId);
 }

@@ -12,7 +12,7 @@
 
 <main>
     <!--
-        A speaker's profile (SpeakerController, model "speaker" = SpeakerProfile, "access" = VideoAccess).
+        A speaker's profile (SpeakerController, model "speaker" = SpeakerProfile, "access" = VideoAccess, "claimState" = ClaimState).
         Inspired by a player profile on a sports site: a dark card with picture, name and key numbers,
         a row with every Folkemøde the speaker was at, and then the videos grouped by year.
     -->
@@ -32,7 +32,7 @@
         </div>
         <div class="speaker-card-info">
             <!-- The speaker's name -->
-            <h1 id="speaker-name" th:text="${speaker.name}">Anna Holm</h1>
+            <h1 id="speaker-name"><span th:text="${speaker.name}">Anna Holm</span><th:block th:if="${speaker.verified}"><span th:replace="~{fragments/verified :: check}"></span></th:block></h1>
             <p class="speaker-card-role" th:unless="${speaker.role.isEmpty()}" th:text="${speaker.role}">
                 Klimaforsker, Københavns Universitet</p>
             <dl class="speaker-card-facts">
@@ -55,6 +55,35 @@
             </dl>
         </div>
     </section>
+
+    <!--
+        "Er det dig?" – lets a speaker link their account to the profile (SpeakerClaimController).
+        "claimState" (ClaimState) is decided by SpeakerAccountService; the backend checks the same rules again on POST.
+    -->
+    <p class="success" th:if="${param.claimed}">Tak! Din anmodning er sendt. Du får en e-mail, når admin har set på den.</p>
+    <!-- HIDDEN and ALREADY_SPEAKER: nothing is shown -->
+    <th:block th:unless="${claimState.name() == 'HIDDEN' or claimState.name() == 'ALREADY_SPEAKER'}">
+    <div class="claim-box" th:switch="${claimState.name()}">
+        <th:block th:case="'LOGIN_REQUIRED'">
+            <p><strong>Er det dig?</strong> Log ind, og gør krav på profilen, så du kan se dine foredrag samlet.</p>
+            <a class="button button-secondary" th:href="@{/speakers/{id}/claim(id=${speaker.id})}">Log ind for at gøre krav på profilen</a>
+        </th:block>
+        <th:block th:case="'CAN_CLAIM'">
+            <p><strong>Er det dig?</strong> Gør krav på profilen, så du kan se dine foredrag samlet under "Mine foredrag".</p>
+            <a class="button button-secondary" th:href="@{/speakers/{id}/claim(id=${speaker.id})}">Gør krav på profilen</a>
+        </th:block>
+        <th:block th:case="'VERIFY_EMAIL'">
+            <p><strong>Er det dig?</strong> Bekræft først din e-mail under <a th:href="@{/account}">Min konto</a>.
+                Derefter kan du gøre krav på profilen.</p>
+        </th:block>
+        <th:block th:case="'PENDING'">
+            <p>Du har sendt en anmodning om profilen. Admin ser på den.</p>
+        </th:block>
+        <th:block th:case="'OWN_PROFILE'">
+            <p>Det er din profil. Du kan se dine foredrag under <a th:href="@{/my-talks}">Mine foredrag</a>.</p>
+        </th:block>
+    </div>
+    </th:block>
 
     <!-- One "trophy" per Folkemøde, like the event row on a player profile. Each jumps to that year below. -->
     <nav class="speaker-years" th:unless="${speaker.years.isEmpty()}" aria-label="Folkemøder">

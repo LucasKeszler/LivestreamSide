@@ -13,16 +13,77 @@
         <a class="button button-secondary" th:href="@{/register}">Opret konto</a>
     </th:block>
 
-    <th:block sec:authorize="isAuthenticated()">
-        <!-- Admin sees every video for free and never buys anything, so no "Mine køb" -->
-        <a sec:authorize="!hasRole('ADMIN')" th:href="@{/my-purchases}">Mine køb</a>
-        <!-- The name (from CurrentUserAdvice); the e-mail is only shown as a tooltip -->
-        <span class="auth-user" th:text="${currentUserName}" th:title="${#authentication.name}"></span>
-        <!-- Logout skal være en POST-formular med CSRF-token, ikke et almindeligt link -->
-        <form th:action="@{/logout}" method="post">
-            <button type="submit" class="button button-secondary">Log ud</button>
-        </form>
-    </th:block>
+    <!--
+        Logged in: a round profile icon with the first letter of the name in the top right corner.
+        A click opens a small menu with the user's own pages. <details> opens and closes without JavaScript;
+        profile-menu.js only closes it on a click outside or Escape.
+    -->
+    <details class="profile-menu" sec:authorize="isAuthenticated()">
+        <!-- The red dot on the icon: unread notifications + (admin) requests that wait (NotificationAdvice) -->
+        <summary class="profile-button" th:title="${currentUserName}"
+                 th:with="attention=${(unreadNotificationCount ?: 0) + (pendingClaimCount ?: 0) + (reportedCommentCount ?: 0)}"
+                 th:aria-label="${attention == 1} ? 'Profilmenu, 1 ny'
+                     : (${attention > 1} ? 'Profilmenu, ' + ${attention} + ' nye' : 'Profilmenu')">
+            <span class="profile-avatar" aria-hidden="true"
+                  th:text="${currentUserName != null and !#strings.isEmpty(currentUserName)} ? ${#strings.toUpperCase(#strings.substring(currentUserName, 0, 1))} : '?'">M</span>
+            <span class="notification-badge profile-badge" aria-hidden="true" th:if="${attention > 0}"
+                  th:text="${attention > 9} ? '9+' : ${attention}">1</span>
+        </summary>
+
+        <div class="profile-dropdown">
+            <div class="profile-dropdown-header">
+                <span class="profile-avatar profile-avatar-large" aria-hidden="true"
+                      th:text="${currentUserName != null and !#strings.isEmpty(currentUserName)} ? ${#strings.toUpperCase(#strings.substring(currentUserName, 0, 1))} : '?'">M</span>
+                <span class="profile-dropdown-who">
+                    <!-- The name (from CurrentUserAdvice) and the e-mail of the logged-in user -->
+                    <strong class="auth-user" th:text="${currentUserName}">Mads</strong>
+                    <span class="profile-dropdown-email" th:text="${#authentication.name}">mads@example.com</span>
+                </span>
+            </div>
+
+            <ul class="profile-dropdown-links">
+                <li><a th:href="@{/account}">Min konto</a></li>
+                <li>
+                    <a class="profile-link-with-badge" th:href="@{/notifications}">Notifikationer
+                        <span class="notification-badge" th:if="${unreadNotificationCount > 0}"
+                              th:text="${unreadNotificationCount > 9} ? '9+' : ${unreadNotificationCount}">1</span>
+                        <span class="visually-hidden" th:if="${unreadNotificationCount > 0}">nye</span>
+                    </a>
+                </li>
+                <!-- Admin sees every video for free and never buys anything, so no "Mine køb" -->
+                <li sec:authorize="!hasRole('ADMIN')"><a th:href="@{/my-purchases}">Mine køb</a></li>
+                <!-- A speaker's own talks; for other users the page explains how to link to a speaker profile -->
+                <li sec:authorize="!hasRole('ADMIN')"><a th:href="@{/my-talks}">Mine foredrag</a></li>
+                <li><a th:href="@{/test-mailbox}">Mine e-mails (test)</a></li>
+                <th:block sec:authorize="hasRole('ADMIN')">
+                    <li class="profile-dropdown-label">Admin</li>
+                    <li><a th:href="@{/admin/videos}">Videoer</a></li>
+                    <li><a th:href="@{/admin/events}">Folkemøder</a></li>
+                    <li><a th:href="@{/admin/speakers}">Talere</a></li>
+                    <li>
+                        <a class="profile-link-with-badge" th:href="@{/admin/speaker-claims}">Anmodninger
+                            <span class="notification-badge" th:if="${pendingClaimCount > 0}"
+                                  th:text="${pendingClaimCount > 9} ? '9+' : ${pendingClaimCount}">1</span>
+                            <span class="visually-hidden" th:if="${pendingClaimCount > 0}">venter</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a class="profile-link-with-badge" th:href="@{/admin/comment-reports}">Rapporteringer
+                            <span class="notification-badge" th:if="${reportedCommentCount > 0}"
+                                  th:text="${reportedCommentCount > 9} ? '9+' : ${reportedCommentCount}">1</span>
+                            <span class="visually-hidden" th:if="${reportedCommentCount > 0}">venter</span>
+                        </a>
+                    </li>
+                    <li><a th:href="@{/admin/sales}">Salg</a></li>
+                </th:block>
+            </ul>
+
+            <!-- Logout must be a POST form with a CSRF token, not an ordinary link -->
+            <form class="profile-dropdown-logout" th:action="@{/logout}" method="post">
+                <button type="submit">Log ud</button>
+            </form>
+        </div>
+    </details>
 </div>
 
 </body>

@@ -10,7 +10,7 @@
 <body>
 <header th:replace="~{fragments/header :: header}"></header>
 <main>
-    <!-- Edit one speaker profile. Model: "form" (SpeakerForm) and "speakerId" – set by AdminSpeakerController. -->
+    <!-- Edit one speaker profile. Model: "form" (SpeakerForm), "speakerId" and "linkedAccountEmail" (null if none) – set by AdminSpeakerController. -->
     <p class="breadcrumb">
         <a th:href="@{/admin/speakers}">Admin – Talere</a> /
         <span th:text="${form.name}">Anna Holm</span>
@@ -18,6 +18,22 @@
 
     <h1>Rediger taler</h1>
     <p class="muted">Ændringerne vises på talerens profil og på alle de videoer, taleren er med i.</p>
+
+    <p class="success" th:if="${param.unlinked}">Kontoen er ikke længere koblet til profilen.</p>
+
+    <section class="card linked-account">
+        <h2>Konto</h2>
+        <th:block th:if="${linkedAccountEmail != null}">
+            <p>Profilen er koblet til kontoen <strong th:text="${linkedAccountEmail}">anna@eksempel.dk</strong>.
+                Kontoen ser profilens videoer under "Mine foredrag" og kan se dem gratis.</p>
+            <form th:action="@{/admin/speakers/{id}/unlink(id=${speakerId})}" method="post">
+                <button type="submit" class="button-danger">Fjern kobling</button>
+            </form>
+        </th:block>
+        <p th:if="${linkedAccountEmail == null}" class="muted">
+            Ingen konto er koblet til profilen endnu. Giv taleren en e-mail nedenfor, eller godkend en anmodning under
+            <a th:href="@{/admin/speaker-claims}">Anmodninger</a>.</p>
+    </section>
 
     <form class="card admin-edit-form" th:action="@{/admin/speakers/{id}/edit(id=${speakerId})}" th:object="${form}"
           method="post" novalidate>

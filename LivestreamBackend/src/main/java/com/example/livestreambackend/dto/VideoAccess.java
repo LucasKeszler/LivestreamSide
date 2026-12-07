@@ -7,7 +7,8 @@ import java.util.Set;
  * on everything the user already has access to.
  * <p>
  * Built by {@code PurchaseService.getVideoAccess} from the same rule as {@code hasAccessToVideo}:
- * admins see everything, others need a PAID purchase of the video or a PAID year pass for its event.
+ * admins see everything, others need a PAID purchase of the video or a PAID year pass for its event,
+ * and a speaker whose account is linked to their profile watches their own videos for free.
  * It only decides which button is shown; the backend still checks access when the video is played or bought.
  */
 public class VideoAccess {
@@ -18,11 +19,20 @@ public class VideoAccess {
     private final boolean admin;
     private final Set<Long> purchasedVideoIds;
     private final Set<Long> yearPassEventIds;
+    private final Set<Long> ownVideoIds;
 
     public VideoAccess(boolean admin, Set<Long> purchasedVideoIds, Set<Long> yearPassEventIds) {
+        this(admin, purchasedVideoIds, yearPassEventIds, Set.of());
+    }
+
+    /**
+     * @param ownVideoIds the videos the user is a speaker in ("Mine foredrag"), which they watch for free
+     */
+    public VideoAccess(boolean admin, Set<Long> purchasedVideoIds, Set<Long> yearPassEventIds, Set<Long> ownVideoIds) {
         this.admin = admin;
         this.purchasedVideoIds = Set.copyOf(purchasedVideoIds);
         this.yearPassEventIds = Set.copyOf(yearPassEventIds);
+        this.ownVideoIds = Set.copyOf(ownVideoIds);
     }
 
     /**
@@ -47,7 +57,15 @@ public class VideoAccess {
      * True if the user may watch the video, which belongs to the given event.
      */
     public boolean canWatch(Long videoId, Long eventId) {
-        return admin || purchasedVideoIds.contains(videoId) || yearPassEventIds.contains(eventId);
+        return admin || purchasedVideoIds.contains(videoId) || yearPassEventIds.contains(eventId)
+                || ownVideoIds.contains(videoId);
+    }
+
+    /**
+     * True if the user is a speaker in the video (their own talk).
+     */
+    public boolean isOwnVideo(Long videoId) {
+        return ownVideoIds.contains(videoId);
     }
 
     /**

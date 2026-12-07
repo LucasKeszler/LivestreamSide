@@ -1,6 +1,7 @@
 package com.example.livestreambackend.controller;
 
 import com.example.livestreambackend.service.PurchaseService;
+import com.example.livestreambackend.service.SpeakerAccountService;
 import com.example.livestreambackend.service.VideoSearchService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -20,10 +21,13 @@ public class SpeakerController {
 
     private final VideoSearchService videoSearchService;
     private final PurchaseService purchaseService;
+    private final SpeakerAccountService speakerAccountService;
 
-    public SpeakerController(VideoSearchService videoSearchService, PurchaseService purchaseService) {
+    public SpeakerController(VideoSearchService videoSearchService, PurchaseService purchaseService,
+                             SpeakerAccountService speakerAccountService) {
         this.videoSearchService = videoSearchService;
         this.purchaseService = purchaseService;
+        this.speakerAccountService = speakerAccountService;
     }
 
     /**
@@ -50,7 +54,10 @@ public class SpeakerController {
     public String profile(@PathVariable Long speakerId, Principal principal, Model model) {
         model.addAttribute("speaker", videoSearchService.getSpeakerProfile(speakerId));
         // principal is null for guests: they see every video locked
-        model.addAttribute("access", purchaseService.getVideoAccess(principal == null ? null : principal.getName()));
+        String email = principal == null ? null : principal.getName();
+        model.addAttribute("access", purchaseService.getVideoAccess(email));
+        // "Er det dig? Gør krav på profilen" (user story C)
+        model.addAttribute("claimState", speakerAccountService.getClaimState(email, speakerId));
         return "speaker";
     }
 }

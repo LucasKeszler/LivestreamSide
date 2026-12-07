@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.hamcrest.Matchers.containsString;
@@ -37,9 +38,25 @@ class TestMailboxControllerTest {
     }
 
     @Test
-    void guest_isSentToLogin() throws Exception {
+    void guestWithoutRegistration_seesNoMails() throws Exception {
+        fakeEmailSender.send("lucas@example.com", "Kvittering til Lucas", "Tak for dit køb");
+
         mockMvc.perform(get("/test-mailbox"))
-                .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/login"));
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Log ind for at se dine mails")))
+                .andExpect(content().string(not(containsString("Kvittering til Lucas"))));
+    }
+
+    @Test
+    void guestWhoJustRegistered_seesOnlyTheMailsToThatEmail() throws Exception {
+        fakeEmailSender.send("ny@example.com", "Bekræft din e-mail", "Klik på linket");
+        fakeEmailSender.send("lucas@example.com", "Kvittering til Lucas", "Tak for dit køb");
+        MockHttpSession session = new MockHttpSession();
+        session.setAttribute(TestMailboxController.REGISTERED_EMAIL_SESSION_KEY, "ny@example.com");
+
+        mockMvc.perform(get("/test-mailbox").session(session))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Bekræft din e-mail")))
+                .andExpect(content().string(not(containsString("Kvittering til Lucas"))));
     }
 }

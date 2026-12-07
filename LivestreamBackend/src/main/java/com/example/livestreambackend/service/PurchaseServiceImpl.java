@@ -130,7 +130,12 @@ public class PurchaseServiceImpl implements PurchaseService {
                 .filter(purchase -> purchase.getType() == PurchaseType.YEAR_PASS)
                 .map(purchase -> purchase.getEvent().getId())
                 .collect(Collectors.toSet());
-        return new VideoAccess(false, videoIds, eventIds);
+        // A speaker watches their own talks for free ("Mine foredrag")
+        Set<Long> ownVideoIds = account.getSpeaker() == null ? Set.of()
+                : videoRepository.findDistinctBySpeakersId(account.getSpeaker().getId()).stream()
+                .map(Video::getId)
+                .collect(Collectors.toSet());
+        return new VideoAccess(false, videoIds, eventIds, ownVideoIds);
     }
 
     @Override
@@ -164,8 +169,18 @@ public class PurchaseServiceImpl implements PurchaseService {
      */
     private boolean hasAccess(Account account, Video video) {
         return account.getRole() == Role.ADMIN
+                || isOwnVideo(account, video)
                 || purchaseRepository.existsByAccountAndVideoAndStatus(account, video, PurchaseStatus.PAID)
                 || purchaseRepository.existsByAccountAndEventAndStatus(account, video.getEvent(), PurchaseStatus.PAID);
+    }
+
+    /**
+     * True if the account belongs to one of the video's speakers (decided by PO: speakers watch their own talks for free).
+     */
+    private boolean isOwnVideo(Account account, Video video) {
+        Speaker speaker = account.getSpeaker();
+        return speaker != null && video.getSpeakers().stream()
+                .anyMatch(videoSpeaker -> speaker.getId().equals(videoSpeaker.getId()));
     }
 
 

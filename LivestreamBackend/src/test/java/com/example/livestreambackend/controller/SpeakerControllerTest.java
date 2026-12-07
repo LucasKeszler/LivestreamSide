@@ -1,6 +1,7 @@
 package com.example.livestreambackend.controller;
 
 import com.example.livestreambackend.config.SecurityConfig;
+import com.example.livestreambackend.dto.ClaimState;
 import com.example.livestreambackend.dto.SpeakerListItem;
 import com.example.livestreambackend.dto.SpeakerDirectory;
 import com.example.livestreambackend.dto.SpeakerProfile;
@@ -10,6 +11,7 @@ import com.example.livestreambackend.dto.VideoAccess;
 import com.example.livestreambackend.dto.VideoSearchResult;
 import com.example.livestreambackend.exception.NotFoundException;
 import com.example.livestreambackend.service.PurchaseService;
+import com.example.livestreambackend.service.SpeakerAccountService;
 import com.example.livestreambackend.service.VideoSearchService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -46,9 +48,13 @@ class SpeakerControllerTest {
     @MockitoBean
     private PurchaseService purchaseService;
 
+    @MockitoBean
+    private SpeakerAccountService speakerAccountService;
+
     @BeforeEach
     void setUp() {
         when(purchaseService.getVideoAccess(any())).thenReturn(VideoAccess.none());
+        when(speakerAccountService.getClaimState(any(), any())).thenReturn(ClaimState.HIDDEN);
     }
 
     private static VideoSearchResult video(Long id, Long eventId, String title, int year) {
@@ -58,10 +64,14 @@ class SpeakerControllerTest {
     }
 
     private static SpeakerProfile anna(String photoUrl) {
+        return anna(photoUrl, false);
+    }
+
+    private static SpeakerProfile anna(String photoUrl, boolean verified) {
         return new SpeakerProfile(1L, "Anna Holm", "Klimaforsker, Københavns Universitet", "Forsker i klimaøkonomi.",
                 photoUrl, List.of(
                 new SpeakerYear(2025, "Folkemødet 2025", List.of(video(1L, 10L, "Klimadebat", 2025))),
-                new SpeakerYear(2024, "Folkemødet 2024", List.of(video(5L, 20L, "Bornholm som grøn ø", 2024)))));
+                new SpeakerYear(2024, "Folkemødet 2024", List.of(video(5L, 20L, "Bornholm som grøn ø", 2024)))), verified);
     }
 
     @Test
@@ -73,12 +83,43 @@ class SpeakerControllerTest {
                 .andExpect(view().name("speaker"))
                 .andExpect(content().string(containsString("Anna Holm")))
                 // Only the name: the age is not shown
-                .andExpect(content().string(containsString(">Anna Holm</h1>")))
+                .andExpect(content().string(containsString(">Anna Holm</span></h1>")))
                 .andExpect(content().string(not(containsString("Anna Holm, 21"))))
                 .andExpect(content().string(containsString("Klimaforsker, Københavns Universitet")))
                 .andExpect(content().string(containsString("Forsker i klimaøkonomi.")))
                 .andExpect(content().string(stringContainsInOrder("Videoer", "2", "Folkemøder", "2",
                         "Første gang", "2024", "Senest", "2025")));
+    }
+
+    @Test
+    void profile_showsBlueCheckMark_onlyForAVerifiedSpeaker() throws Exception {
+        when(videoSearchService.getSpeakerProfile(1L)).thenReturn(anna(null));
+        mockMvc.perform(get("/speakers/1"))
+                .andExpect(content().string(not(containsString("verified-check"))));
+
+        when(videoSearchService.getSpeakerProfile(1L)).thenReturn(anna(null, true));
+        mockMvc.perform(get("/speakers/1"))
+                .andExpect(content().string(stringContainsInOrder("<h1", "Anna Holm", "verified-check",
+                        "aria-label=\"Verificeret taler\"", "</h1>")));
+    }
+
+    @Test
+    void hoverCard_showsBlueCheckMark_forAVerifiedSpeaker() throws Exception {
+        when(videoSearchService.getSpeakerProfile(1L)).thenReturn(anna(null, true));
+        mockMvc.perform(get("/speakers/1").param("card", ""))
+                .andExpect(content().string(stringContainsInOrder("Anna Holm", "verified-check")));
+    }
+
+    @Test
+    void speakerList_showsBlueCheckMark_onlyOnVerifiedSpeakers() throws Exception {
+        when(videoSearchService.getSpeakerDirectory(null)).thenReturn(directory(null,
+                new SpeakerListItem(1L, "Anna Holm", "", null, 2, true),
+                new SpeakerListItem(2L, "Jonas Berg", "", null, 1, false)));
+
+        String html = mockMvc.perform(get("/speakers")).andReturn().getResponse().getContentAsString();
+        org.assertj.core.api.Assertions.assertThat(html.split("verified-check\"", -1)).hasSize(2);
+        org.assertj.core.api.Assertions.assertThat(html.indexOf("verified-check"))
+                .isBetween(html.indexOf("Anna Holm"), html.indexOf("Jonas Berg"));
     }
 
     @Test
@@ -130,7 +171,7 @@ class SpeakerControllerTest {
     @Test
     void speakerWithoutVideos_showsAMessage() throws Exception {
         when(videoSearchService.getSpeakerProfile(3L)).thenReturn(
-                new SpeakerProfile(3L, "Peter Skov", "", null, null, List.of()));
+                new SpeakerProfile(3L, "Peter Skov", "", null, null, List.of(), false));
 
         mockMvc.perform(get("/speakers/3"))
                 .andExpect(status().isOk())
@@ -154,8 +195,8 @@ class SpeakerControllerTest {
     @Test
     void speakerList_isPublic_andEachSpeakerLinksToTheProfile() throws Exception {
         when(videoSearchService.getSpeakerDirectory(null)).thenReturn(directory(null,
-                new SpeakerListItem(1L, "Anna Holm", "Klimaforsker", null, 2),
-                new SpeakerListItem(2L, "Jonas Berg", "", "https://cdn.example/jonas.jpg", 1)));
+                new SpeakerListItem(1L, "Anna Holm", "Klimaforsker", null, 2, false),
+                new SpeakerListItem(2L, "Jonas Berg", "", "https://cdn.example/jonas.jpg", 1, false)));
 
         mockMvc.perform(get("/speakers"))
                 .andExpect(status().isOk())
@@ -170,7 +211,7 @@ class SpeakerControllerTest {
     @Test
     void letterFilter_linksLettersWithSpeakers_andGreysOutTheOthers() throws Exception {
         when(videoSearchService.getSpeakerDirectory(null)).thenReturn(directory(null,
-                new SpeakerListItem(1L, "Anna Holm", "", null, 1)));
+                new SpeakerListItem(1L, "Anna Holm", "", null, 1, false)));
 
         mockMvc.perform(get("/speakers"))
                 .andExpect(content().string(containsString("href=\"/speakers?letter=J\"")))
@@ -184,7 +225,7 @@ class SpeakerControllerTest {
     @Test
     void letter_isPassedToTheService_andShownAsChosen() throws Exception {
         when(videoSearchService.getSpeakerDirectory("J")).thenReturn(directory("J",
-                new SpeakerListItem(2L, "Jonas Berg", "", null, 1)));
+                new SpeakerListItem(2L, "Jonas Berg", "", null, 1, false)));
 
         mockMvc.perform(get("/speakers").param("letter", "J"))
                 .andExpect(content().string(containsString("Talere – J")))
@@ -223,7 +264,7 @@ class SpeakerControllerTest {
     @Test
     void speakerWithoutVideos_isListed_withIngenVideoerEndnu() throws Exception {
         when(videoSearchService.getSpeakerDirectory(null)).thenReturn(directory(null,
-                new SpeakerListItem(6L, "Lise Kjær", "Studerende", null, 0)));
+                new SpeakerListItem(6L, "Lise Kjær", "Studerende", null, 0, false)));
 
         mockMvc.perform(get("/speakers"))
                 .andExpect(content().string(containsString("Lise Kjær")))
@@ -272,5 +313,46 @@ class SpeakerControllerTest {
 
         mockMvc.perform(get("/speakers/1"))
                 .andExpect(content().string(containsString("/js/speaker-card.js")));
+    }
+
+    // ---------- "Er det dig? Gør krav på profilen" (user story C) ----------
+
+    @Test
+    void guest_onFreeProfile_isAskedToLogInToClaimIt() throws Exception {
+        when(videoSearchService.getSpeakerProfile(1L)).thenReturn(anna(null));
+        when(speakerAccountService.getClaimState(null, 1L)).thenReturn(ClaimState.LOGIN_REQUIRED);
+
+        mockMvc.perform(get("/speakers/1"))
+                .andExpect(content().string(containsString("Log ind for at gøre krav på profilen")))
+                .andExpect(content().string(containsString("href=\"/speakers/1/claim\"")));
+    }
+
+    @Test
+    @WithMockUser(username = "per@example.com")
+    void verifiedUser_seesTheClaimButton() throws Exception {
+        when(videoSearchService.getSpeakerProfile(1L)).thenReturn(anna(null));
+        when(speakerAccountService.getClaimState("per@example.com", 1L)).thenReturn(ClaimState.CAN_CLAIM);
+
+        mockMvc.perform(get("/speakers/1"))
+                .andExpect(content().string(containsString("Gør krav på profilen</a>")));
+    }
+
+    @Test
+    @WithMockUser(username = "anna@example.com")
+    void owner_isToldItIsTheirProfile() throws Exception {
+        when(videoSearchService.getSpeakerProfile(1L)).thenReturn(anna(null));
+        when(speakerAccountService.getClaimState("anna@example.com", 1L)).thenReturn(ClaimState.OWN_PROFILE);
+
+        mockMvc.perform(get("/speakers/1"))
+                .andExpect(content().string(containsString("Det er din profil")))
+                .andExpect(content().string(not(containsString("Gør krav på profilen</a>"))));
+    }
+
+    @Test
+    void linkedProfile_showsNoClaimBox() throws Exception {
+        when(videoSearchService.getSpeakerProfile(1L)).thenReturn(anna(null));
+
+        mockMvc.perform(get("/speakers/1"))
+                .andExpect(content().string(not(containsString("class=\"claim-box\""))));
     }
 }

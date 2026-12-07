@@ -7,6 +7,7 @@ import com.example.livestreambackend.dto.CatalogVideo;
 import com.example.livestreambackend.dto.VideoAccess;
 import com.example.livestreambackend.dto.YearVideoGroup;
 import com.example.livestreambackend.exception.NotFoundException;
+import com.example.livestreambackend.service.NotificationService;
 import com.example.livestreambackend.service.PurchaseService;
 import com.example.livestreambackend.service.VideoCatalogService;
 import org.junit.jupiter.api.BeforeEach;
@@ -46,6 +47,10 @@ class CatalogControllerTest {
 
     @MockitoBean
     private PurchaseService purchaseService;
+
+    // Makes NotificationAdvice count unread notifications (0 unless a test says otherwise)
+    @MockitoBean
+    private NotificationService notificationService;
 
     @BeforeEach
     void noAccessByDefault() {
@@ -269,6 +274,45 @@ class CatalogControllerTest {
                 .andExpect(content().string(containsString("/my-purchases")));
     }
 
+    // --- Profile menu in the top right corner ---
+
+    @Test
+    @WithMockUser(username = "kunde@example.com")
+    void customer_hasProfileIconWithInitial_andMenuWithOwnPagesAndLogout() throws Exception {
+        when(videoCatalogService.getCatalogPage(null)).thenReturn(page2026());
+
+        mockMvc.perform(get("/"))
+                .andExpect(content().string(containsString("class=\"profile-menu\"")))
+                .andExpect(content().string(containsString("aria-label=\"Profilmenu\"")))
+                // First letter of the name; a mock user has no name, so the e-mail is used
+                .andExpect(content().string(containsString("class=\"profile-avatar\" aria-hidden=\"true\">K</span>")))
+                .andExpect(content().string(stringContainsInOrder(
+                        "class=\"profile-dropdown\"", "kunde@example.com", ">Mine køb</a>", "/test-mailbox", ">Log ud</button>")))
+                .andExpect(content().string(not(containsString("/admin/sales"))));
+    }
+
+    @Test
+    @WithMockUser(username = "admin@example.com", roles = "ADMIN")
+    void admin_profileMenuHasTheAdminPages_butNoMyPurchases() throws Exception {
+        when(videoCatalogService.getCatalogPage(null)).thenReturn(page2026());
+        when(purchaseService.getVideoAccess(any())).thenReturn(VideoAccess.admin());
+
+        mockMvc.perform(get("/"))
+                .andExpect(content().string(stringContainsInOrder(
+                        "class=\"profile-dropdown\"", "/admin/videos", "/admin/events", "/admin/speakers", "/admin/sales", ">Log ud</button>")))
+                .andExpect(content().string(not(containsString("/my-purchases"))));
+    }
+
+    @Test
+    void guest_hasNoProfileIcon_butLoginAndRegister() throws Exception {
+        when(videoCatalogService.getCatalogPage(null)).thenReturn(page2026());
+
+        mockMvc.perform(get("/"))
+                .andExpect(content().string(not(containsString("class=\"profile-menu\""))))
+                .andExpect(content().string(containsString(">Log ind</a>")))
+                .andExpect(content().string(containsString(">Opret konto</a>")));
+    }
+
     // --- Video cards ---
 
     @Test
@@ -419,5 +463,40 @@ class CatalogControllerTest {
         mockMvc.perform(get("/"))
                 .andExpect(content().string(containsString(
                         "<h3><span>Klimadebat</span> <span class=\"coming-soon\">(kommer snart)</span></h3>")));
+    }
+
+    // ---------- Notifications: red dot on the profile icon and on "Notifikationer" ----------
+
+    @Test
+    @WithMockUser(username = "kunde@example.com")
+    void noUnreadNotifications_noRedDot_butTheMenuHasNotifikationer() throws Exception {
+        when(videoCatalogService.getCatalogPage(null)).thenReturn(page2026());
+
+        mockMvc.perform(get("/"))
+                .andExpect(content().string(containsString("href=\"/notifications\"")))
+                .andExpect(content().string(not(containsString("class=\"notification-badge"))));
+    }
+
+    @Test
+    @WithMockUser(username = "kunde@example.com")
+    void unreadNotifications_showTheNumber_onTheIconAndInTheMenu() throws Exception {
+        when(videoCatalogService.getCatalogPage(null)).thenReturn(page2026());
+        when(notificationService.countUnread("kunde@example.com")).thenReturn(2L);
+
+        mockMvc.perform(get("/"))
+                .andExpect(content().string(containsString("aria-label=\"Profilmenu, 2 nye\"")))
+                .andExpect(content().string(stringContainsInOrder(
+                        "notification-badge profile-badge", ">2</span>",
+                        ">Notifikationer", "class=\"notification-badge\">2</span>")));
+    }
+
+    @Test
+    @WithMockUser(username = "kunde@example.com")
+    void manyUnreadNotifications_showNinePlus() throws Exception {
+        when(videoCatalogService.getCatalogPage(null)).thenReturn(page2026());
+        when(notificationService.countUnread("kunde@example.com")).thenReturn(12L);
+
+        mockMvc.perform(get("/"))
+                .andExpect(content().string(containsString(">9+</span>")));
     }
 }

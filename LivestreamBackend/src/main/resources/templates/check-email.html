@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="da" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tjek din indbakke – DemokratipiloterneTV</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="icon" type="image/svg+xml" th:href="@{/images/logo.svg}">
+</head>
+<body>
+<header th:replace="~{fragments/header :: header}"></header>
+
+<main class="auth-page">
+    <!--
+        Shown right after "Opret konto" (RegistrationController). The user cannot log in before the e-mail is verified.
+        "email" is a flash attribute: it is only there right after registering, not if the page is reloaded.
+    -->
+    <section class="card card-narrow">
+        <h1>Tjek din indbakke</h1>
+        <p class="success">Din konto er oprettet.</p>
+        <p th:if="${email}">Vi har sendt en mail til <strong th:text="${email}">navn@eksempel.dk</strong>.
+            Klik på linket i mailen for at bekræfte, at e-mailen er din. Derefter kan du logge ind.</p>
+        <p th:unless="${email}">Vi har sendt dig en mail. Klik på linket i mailen for at bekræfte, at e-mailen er din.
+            Derefter kan du logge ind.</p>
+        <p class="muted">Linket virker i 24 timer. Kan du ikke finde mailen, så se i din spam-mappe.</p>
+        <!-- Test version only: the mail is not really sent (FakeEmailSender) -->
+        <p class="notice">Testversion: mailen sendes ikke rigtigt. Du finder den i
+            <a th:href="@{/test-mailbox}">testindbakken</a>.</p>
+
+        <form th:if="${email}" th:action="@{/verify-email/resend}" method="post">
+            <input type="hidden" name="email" th:value="${email}">
+            <button type="submit" class="button-secondary button-block">Send linket igen</button>
+        </form>
+        <p th:unless="${email}"><a class="button button-secondary button-block" th:href="@{/verify-email/resend}">Få et nyt link</a></p>
+
+        <p class="card-footer"><a th:href="@{/login}">Til log ind</a></p>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>

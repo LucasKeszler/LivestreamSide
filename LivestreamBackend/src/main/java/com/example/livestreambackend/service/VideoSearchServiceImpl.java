@@ -11,6 +11,8 @@ import com.example.livestreambackend.exception.NotFoundException;
 import com.example.livestreambackend.model.Event;
 import com.example.livestreambackend.model.Speaker;
 import com.example.livestreambackend.model.Video;
+import com.example.livestreambackend.model.Account;
+import com.example.livestreambackend.repository.AccountRepository;
 import com.example.livestreambackend.repository.EventRepository;
 import com.example.livestreambackend.repository.SpeakerRepository;
 import com.example.livestreambackend.repository.VideoRepository;
@@ -22,6 +24,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 public class VideoSearchServiceImpl implements VideoSearchService {
@@ -31,12 +35,14 @@ public class VideoSearchServiceImpl implements VideoSearchService {
     private final VideoRepository videoRepository;
     private final EventRepository eventRepository;
     private final SpeakerRepository speakerRepository;
+    private final AccountRepository accountRepository;
 
     public VideoSearchServiceImpl(VideoRepository videoRepository, EventRepository eventRepository,
-                                  SpeakerRepository speakerRepository) {
+                                  SpeakerRepository speakerRepository, AccountRepository accountRepository) {
         this.videoRepository = videoRepository;
         this.eventRepository = eventRepository;
         this.speakerRepository = speakerRepository;
+        this.accountRepository = accountRepository;
     }
 
     @Override
@@ -76,11 +82,12 @@ public class VideoSearchServiceImpl implements VideoSearchService {
             }
         }
 
+        Set<Long> verified = verifiedSpeakerIds();
         return speakers.entrySet().stream()
                 .sorted(Comparator.comparing(entry -> entry.getValue().getName().toLowerCase(Locale.ROOT)))
                 .limit(MAX_SPEAKER_SUGGESTIONS)
                 .map(entry -> new SpeakerSuggestion(entry.getValue().getId(), entry.getValue().getName(), entry.getValue().getPhotoUrl(),
-                        videoCounts.get(entry.getKey())))
+                        videoCounts.get(entry.getKey()), verified.contains(entry.getValue().getId())))
                 .toList();
     }
 
@@ -112,7 +119,7 @@ public class VideoSearchServiceImpl implements VideoSearchService {
 
         return new SpeakerProfile(speaker.getId(), speaker.getName(),
                 speaker.getRoleText(), speaker.getBio(),
-                speaker.getPhotoUrl(), years);
+                speaker.getPhotoUrl(), years, accountRepository.existsBySpeaker(speaker));
     }
 
     @Override
@@ -141,15 +148,26 @@ public class VideoSearchServiceImpl implements VideoSearchService {
         // Danish order, so Æ, Ø and Å come after Z
         java.text.Collator danish = java.text.Collator.getInstance(DANISH);
 
+        Set<Long> verified = verifiedSpeakerIds();
         List<SpeakerListItem> items = speakers.entrySet().stream()
                 .filter(entry -> selected == null || selected.equals(firstLetter(entry.getValue().getName())))
                 .sorted(Comparator.comparing(entry -> entry.getValue().getName(), danish))
                 .map(entry -> new SpeakerListItem(entry.getValue().getId(), entry.getValue().getName(),
                         entry.getValue().getRoleText(), entry.getValue().getPhotoUrl(),
-                        videoCounts.getOrDefault(entry.getKey(), 0)))
+                        videoCounts.getOrDefault(entry.getKey(), 0), verified.contains(entry.getValue().getId())))
                 .toList();
 
         return new SpeakerDirectory(available, selected, items);
+    }
+
+    /**
+     * The ids of the speaker profiles that are linked to an account (verified speakers, blue check mark).
+     */
+    private Set<Long> verifiedSpeakerIds() {
+        return accountRepository.findBySpeakerIsNotNull().stream()
+                .map(Account::getSpeaker)
+                .map(Speaker::getId)
+                .collect(Collectors.toSet());
     }
 
     /**

@@ -31,7 +31,8 @@ public class AccountUserDetailsService implements UserDetailsService {
                 .orElseThrow(() -> new UsernameNotFoundException("Ukendt bruger"));
 
         // Navnet gemmes med, så headeren kan vise det uden et ekstra databaseopslag pr. side.
-        return new AccountUserDetails(account.getEmail(), account.getPasswordHash(),
+        // Uden bekræftet e-mail er kontoen "disabled", og Spring Security afviser login (DisabledException).
+        return new AccountUserDetails(account.getEmail(), account.getPasswordHash(), account.isEmailVerified(),
                 AuthorityUtils.createAuthorityList("ROLE_" + account.getRole().name()), // ROLE_USER / ROLE_ADMIN
                 account.getName());
     }

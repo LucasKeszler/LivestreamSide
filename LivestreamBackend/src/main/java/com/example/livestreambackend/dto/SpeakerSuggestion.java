@@ -12,16 +12,21 @@ public class SpeakerSuggestion {
     private final Long id;
     private final String name;
     /**
+     * True if the speaker's own account is linked to the profile: shown as a blue check mark.
+     */
+    private final boolean verified;
+    /**
      * null means "no picture": the page then shows a default picture.
      */
     private final String photoUrl;
     private final int videoCount;
 
-    public SpeakerSuggestion(Long id, String name, String photoUrl, int videoCount) {
+    public SpeakerSuggestion(Long id, String name, String photoUrl, int videoCount, boolean verified) {
         this.id = id;
         this.name = name;
         this.photoUrl = photoUrl;
         this.videoCount = videoCount;
+        this.verified = verified;
     }
 
     public Long getId() {
@@ -38,5 +43,9 @@ public class SpeakerSuggestion {
 
     public int getVideoCount() {
         return videoCount;
+    }
+
+    public boolean isVerified() {
+        return verified;
     }
 }

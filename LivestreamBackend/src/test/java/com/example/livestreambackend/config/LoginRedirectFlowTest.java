@@ -31,8 +31,16 @@ class LoginRedirectFlowTest {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
+    /**
+     * Only accounts with a verified e-mail can log in.
+     */
+    private static Account verified(Account account) {
+        account.markEmailVerified(java.time.LocalDateTime.now());
+        return account;
+    }
+
     private MockHttpSession loginAfterOpening(String checkoutUrl, String email) throws Exception {
-        accountRepository.save(new Account(email, "Gæst", passwordEncoder.encode("kode12345"), Role.USER));
+        accountRepository.save(verified(new Account(email, "Gæst", passwordEncoder.encode("kode12345"), Role.USER)));
         MockHttpSession session = new MockHttpSession();
 
         mockMvc.perform(get(checkoutUrl).session(session))
@@ -57,7 +65,7 @@ class LoginRedirectFlowTest {
 
     @Test
     void normalLogin_stillGoesToTheFrontPage() throws Exception {
-        accountRepository.save(new Account("login-plain@example.com", "Gæst", passwordEncoder.encode("kode12345"), Role.USER));
+        accountRepository.save(verified(new Account("login-plain@example.com", "Gæst", passwordEncoder.encode("kode12345"), Role.USER)));
 
         mockMvc.perform(post("/login").with(csrf())
                         .param("email", "login-plain@example.com")

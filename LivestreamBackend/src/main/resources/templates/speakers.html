@@ -39,7 +39,7 @@
         <li th:each="speaker : ${directory.speakers}">
             <a class="speaker-tile" th:href="@{/speakers/{id}(id=${speaker.id})}">
                 <span class="speaker-tile-text">
-                    <span class="speaker-tile-name" th:text="${speaker.name}">Anna Holm</span>
+                    <span class="speaker-tile-name"><span th:text="${speaker.name}">Anna Holm</span><th:block th:if="${speaker.verified}"><span th:replace="~{fragments/verified :: check}"></span></th:block></span>
                     <span class="speaker-tile-role" th:unless="${speaker.role.isEmpty()}"
                           th:text="${speaker.role}">Klimaforsker, Københavns Universitet</span>
                     <span class="speaker-tile-count"

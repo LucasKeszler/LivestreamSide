@@ -42,4 +42,15 @@ class AccountUserDetailsServiceTest {
         assertThatThrownBy(() -> service.loadUserByUsername("ukendt@example.com"))
                 .isInstanceOf(UsernameNotFoundException.class);
     }
+
+    @Test
+    void loadUser_isDisabledUntilTheEmailIsVerified() {
+        Account account = new Account("ny@example.com", "Ny", "hash", Role.USER);
+        when(accountRepository.findByEmail("ny@example.com")).thenReturn(Optional.of(account));
+
+        assertThat(service.loadUserByUsername("ny@example.com").isEnabled()).isFalse();
+
+        account.markEmailVerified(java.time.LocalDateTime.of(2026, 12, 7, 12, 0));
+        assertThat(service.loadUserByUsername("ny@example.com").isEnabled()).isTrue();
+    }
 }

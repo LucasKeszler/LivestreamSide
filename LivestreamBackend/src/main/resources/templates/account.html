@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="da" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Min konto – DemokratipiloterneTV</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="icon" type="image/svg+xml" th:href="@{/images/logo.svg}">
+</head>
+<body>
+<header th:replace="~{fragments/header :: header}"></header>
+
+<main>
+    <!-- "Min konto" (AccountController). Model: "account" (AccountOverview). -->
+    <h1>Min konto</h1>
+
+    <p class="success" th:if="${param.sent}">Vi har sendt et nyt link til din e-mail. Se "Mine e-mails (test)".</p>
+
+    <section class="card account-card">
+        <dl class="account-facts">
+            <div>
+                <dt>Navn</dt>
+                <dd th:text="${account.name}">Mads</dd>
+            </div>
+            <div>
+                <dt>E-mail</dt>
+                <dd>
+                    <span th:text="${account.email}">mads@example.com</span>
+                    <span class="badge badge-linked" th:if="${account.emailVerified}">Bekræftet</span>
+                    <span class="badge badge-warning" th:unless="${account.emailVerified}">Ikke bekræftet</span>
+                </dd>
+            </div>
+            <div th:unless="${account.admin}">
+                <dt>Talerprofil</dt>
+                <dd>
+                    <a th:if="${account.speaker}" th:href="@{/speakers/{id}(id=${account.speakerId})}"
+                       th:text="${account.speakerName}">Anna Holm</a>
+                    <span class="badge badge-verified" th:if="${account.speaker}"><span
+                            th:replace="~{fragments/verified :: check}"></span>Verificeret taler</span>
+                    <span th:unless="${account.speaker}" class="muted">Ikke koblet til en talerprofil</span>
+                </dd>
+            </div>
+        </dl>
+
+        <th:block th:unless="${account.emailVerified}">
+            <p>Bekræft din e-mail med linket, vi har sendt dig. Er du taler, kobles din konto så automatisk til din
+                talerprofil, hvis vi har din e-mail.</p>
+            <form th:action="@{/account/resend-verification}" method="post">
+                <button type="submit" class="button-secondary">Send nyt link</button>
+            </form>
+        </th:block>
+
+        <p th:if="${account.emailVerified and !account.speaker and !account.admin}" class="muted">
+            Er du taler, men ikke koblet til din profil? Find din profil under <a th:href="@{/speakers}">Talere</a>,
+            og tryk på "Gør krav på profilen".</p>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="da" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Admin – Anmodninger</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="icon" type="image/svg+xml" th:href="@{/images/logo.svg}">
+</head>
+<body>
+<header th:replace="~{fragments/header :: header}"></header>
+
+<main>
+    <!--
+        "Gør krav på profilen" requests that wait for the admin (AdminSpeakerClaimController).
+        Model: "claims" (List<AdminClaimRow>), flash attribute "errorMessage".
+    -->
+    <h1>Admin</h1>
+    <ul class="admin-tabs">
+        <li><a th:href="@{/admin/videos}">Videoer</a></li>
+        <li><a th:href="@{/admin/speakers}">Talere</a></li>
+        <li><a th:href="@{/admin/speaker-claims}" aria-current="page">Anmodninger <span class="notification-badge tab-badge" th:if="${pendingClaimCount > 0}" th:text="${pendingClaimCount > 9} ? '9+' : ${pendingClaimCount}">1</span><span class="visually-hidden" th:if="${pendingClaimCount > 0}"> venter</span></a></li>
+        <li><a th:href="@{/admin/comment-reports}">Rapporteringer <span class="notification-badge tab-badge" th:if="${reportedCommentCount > 0}" th:text="${reportedCommentCount > 9} ? '9+' : ${reportedCommentCount}">1</span><span class="visually-hidden" th:if="${reportedCommentCount > 0}"> venter</span></a></li>
+        <li><a th:href="@{/admin/events}">Events</a></li>
+        <li><a th:href="@{/admin/sales}">Salg</a></li>
+    </ul>
+
+    <h2>Anmodninger om talerprofiler</h2>
+    <p class="muted">Brugere, der mener, de er en af talerne. Tjek fx beskeden og e-mailen, før du godkender.
+        Godkender du, kobles kontoen til profilen, og brugeren kan se sine foredrag gratis. Brugeren får en e-mail
+        i begge tilfælde.</p>
+
+    <p class="success" th:if="${param.approved}">Anmodningen er godkendt, og kontoen er koblet til profilen.</p>
+    <p class="success" th:if="${param.rejected}">Anmodningen er afvist.</p>
+    <p class="error-box" th:if="${errorMessage}" th:text="${errorMessage}">Fejl</p>
+
+    <p th:if="${#lists.isEmpty(claims)}" class="empty-state">Der er ingen anmodninger, der venter.</p>
+
+    <div class="table-wrapper" th:unless="${#lists.isEmpty(claims)}">
+        <table>
+            <thead>
+            <tr>
+                <th>Talerprofil</th>
+                <th>Bruger</th>
+                <th>Besked</th>
+                <th>Sendt</th>
+                <th><span class="visually-hidden">Handlinger</span></th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="claim : ${claims}">
+                <td>
+                    <a class="admin-speaker-link" th:href="@{/speakers/{id}(id=${claim.speakerId})}"
+                       th:text="${claim.speakerName}">Anna Holm</a>
+                    <div class="muted" th:unless="${claim.speakerRole == null or claim.speakerRole.isEmpty()}"
+                         th:text="${claim.speakerRole}">Klimaforsker</div>
+                </td>
+                <td>
+                    <span th:text="${claim.accountName}">Anna</span>
+                    <div class="muted" th:text="${claim.accountEmail}">anna@example.com</div>
+                </td>
+                <td th:text="${claim.message != null} ? ${claim.message} : '–'">Jeg holdt foredraget om klima.</td>
+                <td class="nowrap" th:text="${#temporals.format(claim.createdAt, 'dd-MM-yyyy HH:mm')}">07-12-2026 10:00</td>
+                <td class="row-actions">
+                    <form th:action="@{/admin/speaker-claims/{id}/approve(id=${claim.id})}" method="post">
+                        <button type="submit" class="button-success button-small">Godkend</button>
+                    </form>
+                    <form th:action="@{/admin/speaker-claims/{id}/reject(id=${claim.id})}" method="post">
+                        <button type="submit" class="button-danger button-small">Afvis</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>

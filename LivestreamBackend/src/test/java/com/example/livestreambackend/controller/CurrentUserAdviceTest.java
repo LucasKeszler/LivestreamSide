@@ -15,7 +15,7 @@ class CurrentUserAdviceTest {
 
     @Test
     void loggedInAccount_showsTheName() {
-        var user = new AccountUserDetails("kunde@example.com", "hash", AuthorityUtils.createAuthorityList("ROLE_USER"), "Test Kunde");
+        var user = new AccountUserDetails("kunde@example.com", "hash", true, AuthorityUtils.createAuthorityList("ROLE_USER"), "Test Kunde");
         var auth = new UsernamePasswordAuthenticationToken(user, null, user.getAuthorities());
 
         assertThat(advice.currentUserName(auth)).isEqualTo("Test Kunde");
@@ -23,7 +23,7 @@ class CurrentUserAdviceTest {
 
     @Test
     void blankName_fallsBackToTheEmail() {
-        var user = new AccountUserDetails("kunde@example.com", "hash", AuthorityUtils.createAuthorityList("ROLE_USER"), " ");
+        var user = new AccountUserDetails("kunde@example.com", "hash", true, AuthorityUtils.createAuthorityList("ROLE_USER"), " ");
         var auth = new UsernamePasswordAuthenticationToken(user, null, user.getAuthorities());
 
         assertThat(advice.currentUserName(auth)).isEqualTo("kunde@example.com");

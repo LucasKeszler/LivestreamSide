@@ -1,5 +1,6 @@
 package com.example.livestreambackend.dto;
 
+import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
@@ -23,6 +24,21 @@ public class SpeakerForm {
 
     @Size(max = 255, message = "Billedlinket må højst være 255 tegn")
     private String photoUrl;
+
+    /**
+     * The speaker's own e-mail (optional, never shown publicly). An account with this e-mail is linked to the profile.
+     */
+    @Email(message = "Skriv en gyldig e-mail")
+    @Size(max = 255, message = "E-mailen må højst være 255 tegn")
+    private String email;
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
 
     public String getName() {
         return name;
