@@ -53,6 +53,14 @@ class LegalControllerTest {
     }
 
     @Test
+    void footer_hasIconLinkingToOurThetaGroup_inANewWindow() throws Exception {
+        mockMvc.perform(get("/terms"))
+                .andExpect(content().string(containsString("href=\"https://app.theta.dk/grupper/747435116168433\"")))
+                .andExpect(content().string(containsString("rel=\"noopener\"")))
+                .andExpect(content().string(containsString("Følg DemokratipiloterneTV på Theta")));
+    }
+
+    @Test
     void companyDetailsAreAddedToTheModel() throws Exception {
         mockMvc.perform(get("/privacy"))
                 .andExpect(model().attributeExists("company"));

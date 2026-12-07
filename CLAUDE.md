@@ -318,7 +318,7 @@ Gæst/kunde              VideoController            VideoCatalogService
 - Logout er en POST-formular (CSRF). Formularer bruger `th:action`, som tilføjer CSRF-token automatisk.
 
 ### Thymeleaf og layout
-- **Alle sider bruger de fælles fragmenter:** header (logo, søgefelt, menu (Videoer, Talere, Admin), `fragments/auth :: authLinks`) øverst og `fragments/footer :: footer` nederst. Footeren viser firmanavn, CVR og links til betingelser og privatlivspolitik.
+- **Alle sider bruger de fælles fragmenter:** header (logo, søgefelt, menu (Videoer, Talere, Admin), `fragments/auth :: authLinks`) øverst og `fragments/footer :: footer` nederst. Footeren viser firmanavn, CVR og links til betingelser og privatlivspolitik, og yderst til højre Thetas logo (et sort, håndskrevet θ, `.footer-theta`), der åbner vores gruppe på Theta (`https://app.theta.dk/grupper/747435116168433`) i et nyt vindue.
 - Hver side har `<link rel="icon" type="image/svg+xml" th:href="@{/images/logo.svg}">` lige under stylesheet-linket, så logoet vises i browserfanen. Husk den på nye sider.
 - Firmaoplysninger kommer fra `company.*` i `application.properties` via `CompanyInfoAdvice`.
 - **Tekstlinks er blå** (`--color-link`, mørkere blå `--color-link-hover`, når musen er over) og har aldrig en streg under. Det står på `a` i `style.css`, så nye links automatisk bliver blå. Knapper, menuen, admin-fanerne og kort (videokort, talerkort, årspas) sætter deres egen farve.

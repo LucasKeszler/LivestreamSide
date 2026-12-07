@@ -415,12 +415,34 @@ img {
     background: var(--color-surface);
 }
 
-.site-footer p {
+.site-footer-inner {
     max-width: var(--page-width-wide);
     margin: 0 auto;
     padding: 24px var(--page-gutter);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.site-footer p {
+    margin: 0;
     color: var(--color-text-faint);
     font-size: 13px;
+}
+
+/* Small Theta logo linking to our group on Theta */
+.site-footer .footer-social {
+    display: inline-flex;
+    flex: none;
+    color: var(--color-text);
+    transition: color 0.15s ease, transform 0.15s ease;
+}
+
+.site-footer .footer-social:hover,
+.site-footer .footer-social:focus-visible {
+    color: #1F5F7A;
+    transform: translateY(-1px);
 }
 
 .site-footer a {
