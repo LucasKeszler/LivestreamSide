@@ -765,8 +765,9 @@ textarea::placeholder {
 }
 
 /* ---------- Front page: hero ---------- */
+/* Only holds the messages after a purchase; the heading is visually hidden */
 .hero {
-    padding: 24px 0 48px;
+    padding: 0;
 }
 
 .hero h1 {
@@ -785,13 +786,12 @@ textarea::placeholder {
     position: sticky;
     top: 0;
     z-index: 10;
-    margin-top: -28px; /* sits close under the hero text, as when it was inside the hero */
+    margin-top: -28px; /* sits close under the header */
     padding: 12px 0;
     background: var(--color-surface);
-    border-bottom: 1px solid var(--color-border);
 }
 
-/* The year nav's own bottom line replaces the line above the year group */
+/* No line between the year buttons and the first year */
 .year-nav + .year-group {
     border-top: none;
 }
@@ -1961,10 +1961,10 @@ tfoot th {
 
 .speaker-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-    gap: 8px;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 12px;
     margin: 0;
-    padding: 8px;
+    padding: 12px;
     border-radius: var(--radius-md);
     background: var(--color-surface-muted);
     list-style: none;
@@ -1976,8 +1976,8 @@ tfoot th {
     justify-content: space-between;
     gap: 8px;
     height: 100%;
-    min-height: 88px;
-    padding: 12px 0 0 12px;
+    min-height: 128px;
+    padding: 18px 0 0 18px;
     overflow: hidden;
     background: var(--color-surface);
     color: inherit;
@@ -1995,31 +1995,31 @@ tfoot th {
     display: flex;
     flex-direction: column;
     min-width: 0;
-    padding-bottom: 12px;
+    padding-bottom: 18px;
 }
 
 .speaker-tile-name {
-    font-size: 16px;
+    font-size: 19px;
     font-weight: 700;
 }
 
 .speaker-tile-role {
-    margin-top: 2px;
+    margin-top: 4px;
     color: var(--color-text-muted);
-    font-size: 12px;
+    font-size: 14px;
 }
 
 .speaker-tile-count {
-    margin-top: 4px;
+    margin-top: 6px;
     color: var(--color-text-subtle);
-    font-size: 12px;
+    font-size: 13px;
 }
 
 .speaker-tile-photo {
-    flex: 0 0 72px;
+    flex: 0 0 104px;
     align-self: flex-end;
-    width: 72px;
-    height: 80px;
+    width: 104px;
+    height: 116px;
     object-fit: cover;
     object-position: top;
 }

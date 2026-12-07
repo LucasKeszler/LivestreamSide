@@ -18,9 +18,8 @@
         <p class="success" th:if="${param.paid}">Tak for dit køb! Du har nu adgang.</p>
         <p class="info" th:if="${param.cancelled}">Betalingen blev annulleret. Du er ikke blevet trukket.</p>
 
-        <h1>Taler og foredrag fra Folkemødet</h1>
-        <p class="hero-lead">Se debatter og foredrag fra Folkemødet på Bornholm. Køb en enkelt video eller et årspas til
-            alle videoer fra ét år.</p>
+        <!-- No visible intro text, so the videos start right at the top; the heading is kept for screen readers -->
+        <h1 class="visually-hidden">Videoer fra Folkemødet</h1>
     </section>
 
     <!--

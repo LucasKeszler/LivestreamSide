@@ -10,7 +10,7 @@
 <body>
 <header th:replace="~{fragments/header :: header}"></header>
 
-<main>
+<main class="main-wide">
     <!--
         All speakers (SpeakerController, model "directory" = SpeakerDirectory).
         Like the player archive on a sports site: the whole alphabet as a filter at the top (?letter=A),
@@ -46,11 +46,11 @@
                           th:text="${speaker.videoCount == 0} ? 'Ingen videoer endnu' : (${speaker.videoCount == 1} ? '1 video' : ${speaker.videoCount} + ' videoer')">2 videoer</span>
                 </span>
                 <img th:if="${speaker.photoUrl}" th:src="${speaker.photoUrl}" alt=""
-                     class="speaker-tile-photo" width="72" height="80" loading="lazy">
+                     class="speaker-tile-photo" width="104" height="116" loading="lazy">
                 <!-- Silhouette when the speaker has no picture (same figure as in the search suggestions) -->
                 <span th:unless="${speaker.photoUrl}" class="speaker-tile-photo speaker-tile-default"
                       aria-hidden="true">
-                    <svg viewBox="2 2 20 22" width="72" height="80" focusable="false">
+                    <svg viewBox="2 2 20 22" width="104" height="116" focusable="false">
                         <path fill="currentColor"
                               d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm0 2c-4.4 0-8 2.2-8 5v5h16v-5c0-2.8-3.6-5-8-5z"/>
                     </svg>
