@@ -87,7 +87,7 @@ class CatalogControllerTest {
         mockMvc.perform(get("/"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("index"))
-                .andExpect(content().string(stringContainsInOrder("Folkemødet 2026", "Klimadebat", "Mette Hansen")))
+                .andExpect(content().string(stringContainsInOrder("Folkemødet Allinge 2026", "Klimadebat", "Mette Hansen")))
                 .andExpect(content().string(containsString("299,00 kr.")));
     }
 
@@ -111,7 +111,7 @@ class CatalogControllerTest {
 
         mockMvc.perform(get("/").param("year", "2025"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("Folkemødet 2025")))
+                .andExpect(content().string(containsString("Folkemødet Allinge 2025")))
                 .andExpect(content().string(containsString("Skole")))
                 .andExpect(content().string(not(containsString("Klimadebat"))))
                 .andExpect(content().string(matchesPattern("(?s).*class=\"button\"\\s+href=\"/\\?year=2025\" aria-current=\"page\".*")));
@@ -374,7 +374,7 @@ class CatalogControllerTest {
 
         mockMvc.perform(get("/").param("all", "true"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(stringContainsInOrder("Folkemødet 2026", "Klimadebat", "Folkemødet 2025", "Skole")))
+                .andExpect(content().string(stringContainsInOrder("Folkemødet Allinge 2026", "Klimadebat", "Folkemødet Allinge 2025", "Skole")))
                 .andExpect(content().string(matchesPattern("(?s).*class=\"button\"\\s+href=\"/\\?all=true\" aria-current=\"page\".*")))
                 .andExpect(content().string(matchesPattern("(?s).*class=\"button button-secondary\"\\s+href=\"/\\?year=2026\">.*")));
     }

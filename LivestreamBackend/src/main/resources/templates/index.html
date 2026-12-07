@@ -50,9 +50,8 @@
     <section th:each="group : ${catalog.groups}" class="year-group">
         <div class="year-group-header">
             <div>
-                <h2 th:text="${group.eventTitle}">Folkemødet 2026</h2>
+                <h2 th:text="${group.heading}">Folkemødet Allinge 2026</h2>
                 <p class="year-group-meta">
-                    <span th:text="${group.location}">Allinge</span> ·
                     <span th:text="${group.videos.size() == 1} ? '1 video' : ${group.videos.size()} + ' videoer'">12 videoer</span>
                 </p>
             </div>

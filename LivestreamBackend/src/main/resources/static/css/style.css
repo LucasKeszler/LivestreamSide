@@ -158,8 +158,8 @@ img {
 
 .logo-mark {
     display: block;
-    width: 32px;
-    height: 32px;
+    width: 40px; /* still lower than the "Opret konto" button, so the header keeps its height */
+    height: 40px;
 }
 
 .site-nav {

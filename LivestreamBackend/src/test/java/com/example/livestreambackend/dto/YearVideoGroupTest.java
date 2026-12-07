@@ -46,4 +46,16 @@ class YearVideoGroupTest {
         assertThat(group.watchableFirst(new VideoAccess(false, Set.of(), Set.of(1L)))).extracting(CatalogVideo::getTitle)
                 .containsExactly("A", "B", "C", "D");
     }
+
+    @Test
+    void heading_hasThePlaceBeforeTheYear() {
+        assertThat(group.getHeading()).isEqualTo("Folkemødet Allinge 2025");
+    }
+
+    @Test
+    void heading_withoutLocation_isTheEventTitle() {
+        YearVideoGroup noPlace = new YearVideoGroup(1L, 2025, "Folkemødet 2025", " ", new BigDecimal("299.00"), List.of());
+
+        assertThat(noPlace.getHeading()).isEqualTo("Folkemødet 2025");
+    }
 }

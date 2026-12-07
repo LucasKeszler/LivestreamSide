@@ -46,6 +46,17 @@ public class YearVideoGroup {
         return location;
     }
 
+    /**
+     * The heading on the front page with the place in it, e.g. "Folkemødet Allinge 2025".
+     * Without a location the event's own title is used.
+     */
+    public String getHeading() {
+        if (location == null || location.isBlank()) {
+            return eventTitle;
+        }
+        return "Folkemødet " + location.trim() + " " + year;
+    }
+
     public BigDecimal getYearPassPrice() {
         return yearPassPrice;
     }
