@@ -74,8 +74,10 @@ public class VideoCatalogServiceImpl implements VideoCatalogService {
     }
 
     private YearVideoGroup toGroup(Event event, List<Video> videos) {
+        // Newest upload first, like on YouTube; videos not put online yet have no upload time and come last
         List<CatalogVideo> catalogVideos = videos.stream()
-                .sorted(Comparator.comparing(video -> video.getTitle().toLowerCase(Locale.ROOT)))
+                .sorted(Comparator.comparing(Video::getPublishedAt, Comparator.nullsLast(Comparator.reverseOrder()))
+                        .thenComparing(video -> video.getTitle().toLowerCase(Locale.ROOT)))
                 .map(this::toCatalogVideo)
                 .toList();
 
@@ -102,7 +104,9 @@ public class VideoCatalogServiceImpl implements VideoCatalogService {
                 video.getDurationMinutes(),
                 video.getPrice(),
                 video.getThumbnailUrl(),
-                video.isAvailable());
+                video.isAvailable(),
+                video.getViewCount(),
+                video.getPublishedAt());
     }
 
     @Override

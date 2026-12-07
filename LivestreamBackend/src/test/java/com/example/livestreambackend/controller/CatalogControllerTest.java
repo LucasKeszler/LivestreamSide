@@ -19,6 +19,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Set;
 
@@ -86,7 +87,7 @@ class CatalogControllerTest {
         mockMvc.perform(get("/"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("index"))
-                .andExpect(content().string(stringContainsInOrder("Folkemødet 2026", "Klimadebat", "Mette Hansen")))
+                .andExpect(content().string(stringContainsInOrder("Folkemødet Allinge 2026", "Klimadebat", "Mette Hansen")))
                 .andExpect(content().string(containsString("299,00 kr.")));
     }
 
@@ -110,7 +111,7 @@ class CatalogControllerTest {
 
         mockMvc.perform(get("/").param("year", "2025"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("Folkemødet 2025")))
+                .andExpect(content().string(containsString("Folkemødet Allinge 2025")))
                 .andExpect(content().string(containsString("Skole")))
                 .andExpect(content().string(not(containsString("Klimadebat"))))
                 .andExpect(content().string(matchesPattern("(?s).*class=\"button\"\\s+href=\"/\\?year=2025\" aria-current=\"page\".*")));
@@ -290,6 +291,40 @@ class CatalogControllerTest {
     }
 
     @Test
+    void videoCard_showsSpeakersViewsAndUploadTime_likeYouTube() throws Exception {
+        CatalogVideo klimadebat = new CatalogVideo(1L, "Klimadebat", "Beskrivelse",
+                List.of(new SpeakerRef(3L, "Ali Khan"), new SpeakerRef(4L, "Mette Hansen")), 55, new BigDecimal("39.50"),
+                null, true, 1_243, LocalDateTime.now().minusWeeks(33).minusHours(1));
+        CatalogVideo oneSpeaker = new CatalogVideo(2L, "Unge og demokrati", "Beskrivelse",
+                List.of(new SpeakerRef(5L, "Peter Skov")), 30, new BigDecimal("39.00"),
+                null, true, 1, LocalDateTime.now().minusDays(1).minusHours(1));
+        when(videoCatalogService.getCatalogPage(null)).thenReturn(new CatalogPage(List.of(2026),
+                new YearVideoGroup(1L, 2026, "Folkemødet 2026", "Allinge", new BigDecimal("299.00"),
+                        List.of(klimadebat, oneSpeaker))));
+
+        mockMvc.perform(get("/"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(stringContainsInOrder(
+                        "Talere:", "Ali Khan", "Mette Hansen", "•", "1,2 t. visninger", "•", "for 33 uger siden")))
+                .andExpect(content().string(stringContainsInOrder(
+                        "Taler:", "Peter Skov", "•", "1 visning", "•", "for 1 dag siden")));
+    }
+
+    @Test
+    void comingSoon_showsNoViewsOrUploadTime() throws Exception {
+        CatalogVideo comingSoon = new CatalogVideo(11L, "Klimadebat", "Beskrivelse",
+                List.of(new SpeakerRef(3L, "Ali Khan")), 45, new BigDecimal("49.00"), null, false, 0, null);
+        when(videoCatalogService.getCatalogPage(null)).thenReturn(new CatalogPage(List.of(2026),
+                new YearVideoGroup(1L, 2026, "Folkemødet 2026", "Allinge", new BigDecimal("299.00"), List.of(comingSoon))));
+
+        mockMvc.perform(get("/"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Taler:")))
+                .andExpect(content().string(not(containsString("class=\"video-stats-views\""))))
+                .andExpect(content().string(not(containsString("<time"))));
+    }
+
+    @Test
     void videoCard_withoutThumbnail_showsPlaceholder() throws Exception {
         when(videoCatalogService.getCatalogPage(null)).thenReturn(page2026());
 
@@ -339,7 +374,7 @@ class CatalogControllerTest {
 
         mockMvc.perform(get("/").param("all", "true"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(stringContainsInOrder("Folkemødet 2026", "Klimadebat", "Folkemødet 2025", "Skole")))
+                .andExpect(content().string(stringContainsInOrder("Folkemødet Allinge 2026", "Klimadebat", "Folkemødet Allinge 2025", "Skole")))
                 .andExpect(content().string(matchesPattern("(?s).*class=\"button\"\\s+href=\"/\\?all=true\" aria-current=\"page\".*")))
                 .andExpect(content().string(matchesPattern("(?s).*class=\"button button-secondary\"\\s+href=\"/\\?year=2026\">.*")));
     }

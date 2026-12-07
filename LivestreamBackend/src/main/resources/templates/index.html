@@ -4,23 +4,22 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Folkemødet Videoer</title>
+    <title>DemokratipiloterneTV</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
     <link rel="icon" type="image/svg+xml" th:href="@{/images/logo.svg}">
 </head>
 <body>
 <header th:replace="~{fragments/header :: header}"></header>
 
-<main>
+<main class="main-wide">
     <!-- Wireframe 1: Forside / katalog -->
     <section class="hero">
         <!-- Messages after a purchase (see TestPaymentController) -->
         <p class="success" th:if="${param.paid}">Tak for dit køb! Du har nu adgang.</p>
         <p class="info" th:if="${param.cancelled}">Betalingen blev annulleret. Du er ikke blevet trukket.</p>
 
-        <h1>Taler og foredrag fra Folkemødet</h1>
-        <p class="hero-lead">Se debatter og foredrag fra Folkemødet på Bornholm. Køb en enkelt video eller et årspas til
-            alle videoer fra ét år.</p>
+        <!-- No visible intro text, so the videos start right at the top; the heading is kept for screen readers -->
+        <h1 class="visually-hidden">Videoer fra Folkemødet</h1>
     </section>
 
     <!--
@@ -51,9 +50,8 @@
     <section th:each="group : ${catalog.groups}" class="year-group">
         <div class="year-group-header">
             <div>
-                <h2 th:text="${group.eventTitle}">Folkemødet 2026</h2>
+                <h2 th:text="${group.heading}">Folkemødet Allinge 2026</h2>
                 <p class="year-group-meta">
-                    <span th:text="${group.location}">Allinge</span> ·
                     <span th:text="${group.videos.size() == 1} ? '1 video' : ${group.videos.size()} + ' videoer'">12 videoer</span>
                 </p>
             </div>
@@ -116,10 +114,8 @@
                     </span>
                 </a>
                 <h3><span th:text="${video.title}">Videotitel</span> <span th:unless="${video.available}" class="coming-soon">(kommer snart)</span></h3>
-                <p class="speakers" th:unless="${video.speakerNames.isEmpty()}">
-                    <!-- Each name opens the speaker's profile -->
-                    <span th:replace="~{fragments/speakers :: links(${video.speakers})}">Navn, Navn</span>
-                </p>
+                <!-- "Talere: … • visninger • for … siden" like on YouTube; each name opens the speaker's profile -->
+                <p th:replace="~{fragments/video-stats :: stats(${video})}">Talere: Navn • 12 visninger • for 1 år siden</p>
                 <!-- No description on the front page: it is shown on the details page (/videos/{id}) -->
                 <!-- No price on the cards: it is shown on the details page (/videos/{id}), where the video can be bought -->
             </li>

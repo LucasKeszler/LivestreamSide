@@ -9,8 +9,10 @@ import com.example.livestreambackend.repository.EventRepository;
 import com.example.livestreambackend.repository.VideoRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -46,6 +48,15 @@ class VideoCatalogServiceImplTest {
         for (Speaker speaker : speakers) {
             video.addSpeaker(speaker);
         }
+        // The same fixed upload time for all, so the order does not depend on when the test created them
+        if (reference != null) {
+            uploadedAt(video, LocalDateTime.of(2026, 6, 14, 12, 0));
+        }
+        return video;
+    }
+
+    private Video uploadedAt(Video video, LocalDateTime publishedAt) {
+        ReflectionTestUtils.setField(video, "publishedAt", publishedAt);
         return video;
     }
 
@@ -88,7 +99,20 @@ class VideoCatalogServiceImplTest {
     }
 
     @Test
-    void videosWithinAYear_areSortedByTitle_ignoringCase() {
+    void videosWithinAYear_areSortedByUploadTime_newestFirst_andComingSoonLast() {
+        when(videoRepository.findByEventAndHiddenFalse(event2026)).thenReturn(List.of(
+                uploadedAt(video("Ældst", event2026, "vid-1"), LocalDateTime.of(2026, 6, 12, 10, 0)),
+                video("Kommer snart", event2026, null),
+                uploadedAt(video("Nyest", event2026, "vid-2"), LocalDateTime.of(2026, 11, 1, 10, 0)),
+                uploadedAt(video("Midt", event2026, "vid-3"), LocalDateTime.of(2026, 6, 20, 10, 0))));
+
+        YearVideoGroup group2026 = catalogService.getCatalogPage(2026).getSelected();
+
+        assertThat(titles(group2026)).containsExactly("Nyest", "Midt", "Ældst", "Kommer snart");
+    }
+
+    @Test
+    void videosUploadedAtTheSameTime_areSortedByTitle_ignoringCase() {
         when(videoRepository.findByEventAndHiddenFalse(event2026)).thenReturn(List.of(
                 video("klimadebat", event2026, "vid-1"),
                 video("Bæredygtighed", event2026, "vid-2"),

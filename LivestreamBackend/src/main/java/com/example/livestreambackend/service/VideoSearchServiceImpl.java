@@ -110,7 +110,7 @@ public class VideoSearchServiceImpl implements VideoSearchService {
                         yearVideos.stream().map(this::toResult).toList()))
                 .toList();
 
-        return new SpeakerProfile(speaker.getId(), speaker.getName(), speaker.getAge(java.time.LocalDate.now()),
+        return new SpeakerProfile(speaker.getId(), speaker.getName(),
                 speaker.getRoleText(), speaker.getBio(),
                 speaker.getPhotoUrl(), years);
     }
@@ -140,13 +140,12 @@ public class VideoSearchServiceImpl implements VideoSearchService {
         }
         // Danish order, so Æ, Ø and Å come after Z
         java.text.Collator danish = java.text.Collator.getInstance(DANISH);
-        java.time.LocalDate today = java.time.LocalDate.now();
 
         List<SpeakerListItem> items = speakers.entrySet().stream()
                 .filter(entry -> selected == null || selected.equals(firstLetter(entry.getValue().getName())))
                 .sorted(Comparator.comparing(entry -> entry.getValue().getName(), danish))
                 .map(entry -> new SpeakerListItem(entry.getValue().getId(), entry.getValue().getName(),
-                        entry.getValue().getAge(today), entry.getValue().getRoleText(), entry.getValue().getPhotoUrl(),
+                        entry.getValue().getRoleText(), entry.getValue().getPhotoUrl(),
                         videoCounts.getOrDefault(entry.getKey(), 0)))
                 .toList();
 
@@ -216,6 +215,8 @@ public class VideoSearchServiceImpl implements VideoSearchService {
                 speakers,
                 video.getPrice(),
                 video.isAvailable(),
-                video.getThumbnailUrl());
+                video.getThumbnailUrl(),
+                video.getViewCount(),
+                video.getPublishedAt());
     }
 }

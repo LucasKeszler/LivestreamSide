@@ -45,7 +45,6 @@
                     <thead>
                     <tr>
                         <th>Navn</th>
-                        <th>Alder</th>
                         <th>Titel</th>
                         <th>Videoer</th>
                         <th><span class="visually-hidden">Handlinger</span></th>
@@ -55,7 +54,6 @@
                     <tr th:each="speaker : ${speakers}">
                         <td><a class="admin-speaker-link" th:href="@{/speakers/{id}(id=${speaker.id})}" th:text="${speaker.name}">Anna Holm</a>
                         </td>
-                        <td th:text="${speaker.age} ?: '–'">21</td>
                         <td th:text="${speaker.role.isEmpty()} ? '–' : ${speaker.role}">Klimaforsker</td>
                         <td th:text="${speaker.videoCount}">2</td>
                         <td class="row-actions">

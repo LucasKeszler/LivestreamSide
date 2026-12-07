@@ -66,10 +66,7 @@
                         <h2><a class="search-result-link" th:href="${link}" th:text="${video.title}">Videotitel</a> <span
                                 th:unless="${video.available}" class="coming-soon">(kommer snart)</span></h2>
                         <p th:text="${video.eventTitle}">Folkemødet 2026</p>
-                        <p th:unless="${video.speakerNames.isEmpty()}">
-                            Talere: <span
-                                th:replace="~{fragments/speakers :: links(${video.speakers})}">Navn, Navn</span>
-                        </p>
+                        <p th:replace="~{fragments/video-stats :: stats(${video})}">Talere: Navn • 12 visninger • for 1 år siden</p>
                         <p th:unless="${owned}">
                             Pris: <span
                                 th:text="${#numbers.formatDecimal(video.price, 1, 'POINT', 2, 'COMMA')} + ' kr.'">49,00 kr.</span>

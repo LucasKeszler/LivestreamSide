@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="da" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!--
+    The line under a video's title, like on YouTube:
+        Talere: Anna Holm, Jonas Berg • 1,2 t. visninger • for 3 uger siden
+    Views and upload time are only shown when the video is put online (not "kommer snart").
+    Use it with a CatalogVideo or VideoSearchResult:
+        <p th:replace="~{fragments/video-stats :: stats(${video})}"></p>
+-->
+<p th:fragment="stats(video)" class="video-stats"
+   th:unless="${video.speakers.isEmpty() and !video.available}"><th:block th:unless="${video.speakers.isEmpty()}"><span
+        class="video-stats-label" th:text="${video.speakers.size() == 1} ? 'Taler:' : 'Talere:'">Talere:</span> <span
+        th:replace="~{fragments/speakers :: links(${video.speakers})}">Anna Holm</span></th:block><th:block
+        th:if="${video.available}"><span th:unless="${video.speakers.isEmpty()}" class="video-stats-dot"
+                                         aria-hidden="true"> • </span><span class="video-stats-views"
+                                         th:text="${video.viewCountLabel}">1,2 t. visninger</span><th:block
+        th:if="${video.publishedLabel}"><span class="video-stats-dot" aria-hidden="true"> • </span><time
+        th:datetime="${video.publishedAt}" th:text="${video.publishedLabel}">for 3 uger siden</time></th:block></th:block></p>
+
+</body>
+</html>

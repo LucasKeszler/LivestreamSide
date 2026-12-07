@@ -9,12 +9,24 @@
     The ?. makes the footer safe even if company is missing (e.g. in a test).
 -->
 <footer th:fragment="footer" class="site-footer">
-    <p>
-        <span th:text="${company?.name}">Virksomhedens navn</span>
-        · CVR: <span th:text="${company?.cvr}">00000000</span>
-        · <a th:href="@{/terms}">Handelsbetingelser</a>
-        · <a th:href="@{/privacy}">Privatlivspolitik</a>
-    </p>
+    <div class="site-footer-inner">
+        <p>
+            <span th:text="${company?.name}">Virksomhedens navn</span>
+            · CVR: <span th:text="${company?.cvr}">00000000</span>
+            · <a th:href="@{/terms}">Handelsbetingelser</a>
+            · <a th:href="@{/privacy}">Privatlivspolitik</a>
+        </p>
+        <!-- Our group on Theta (Danish social platform), used for marketing -->
+        <a class="footer-social footer-theta" href="https://app.theta.dk/grupper/747435116168433"
+           target="_blank" rel="noopener" title="Følg DemokratipiloterneTV på Theta"
+           aria-label="Følg DemokratipiloterneTV på Theta (åbner i et nyt vindue)">
+            <!-- Theta's logo: a cursive theta drawn as one line -->
+            <svg width="28" height="28" viewBox="0 0 280 280" aria-hidden="true" focusable="false">
+                <path d="M72 125V165C72 225 100 257 139 257C180 257 205 215 205 145C205 75 185 27 147 27C115 27 101 50 101 78C101 115 120 139 165 139H190"
+                      fill="none" stroke="currentColor" stroke-width="29"/>
+            </svg>
+        </a>
+    </div>
 </footer>
 
 </body>

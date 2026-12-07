@@ -1,5 +1,5 @@
 /*
- * Shared stylesheet for Folkemødet Videoer.
+ * Shared stylesheet for DemokratipiloterneTV.
  * Based on the wireframes in Figma ("Folkemødet Videoer – Wireframes").
  * Colours, sizes and spacing are taken from the wireframe components
  * (Knap/Primær, Knap/Sekundær, Videokort, Header).
@@ -32,6 +32,7 @@
     --radius-sm: 6px;
     --radius-md: 8px;
     --page-width: 1280px;
+    --page-width-wide: 1800px;
     --page-gutter: 40px;
     --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
 }
@@ -130,7 +131,7 @@ img {
 }
 
 .site-header-inner {
-    max-width: var(--page-width);
+    max-width: var(--page-width-wide);
     margin: 0 auto;
     padding: 16px var(--page-gutter);
     display: flex;
@@ -157,8 +158,8 @@ img {
 
 .logo-mark {
     display: block;
-    width: 32px;
-    height: 32px;
+    width: 40px; /* still lower than the "Opret konto" button, so the header keeps its height */
+    height: 40px;
 }
 
 .site-nav {
@@ -414,12 +415,34 @@ img {
     background: var(--color-surface);
 }
 
-.site-footer p {
-    max-width: var(--page-width);
+.site-footer-inner {
+    max-width: var(--page-width-wide);
     margin: 0 auto;
     padding: 24px var(--page-gutter);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.site-footer p {
+    margin: 0;
     color: var(--color-text-faint);
     font-size: 13px;
+}
+
+/* Small Theta logo linking to our group on Theta */
+.site-footer .footer-social {
+    display: inline-flex;
+    flex: none;
+    color: var(--color-text);
+    transition: color 0.15s ease, transform 0.15s ease;
+}
+
+.site-footer .footer-social:hover,
+.site-footer .footer-social:focus-visible {
+    color: #1F5F7A;
+    transform: translateY(-1px);
 }
 
 .site-footer a {
@@ -742,8 +765,9 @@ textarea::placeholder {
 }
 
 /* ---------- Front page: hero ---------- */
+/* Only holds the messages after a purchase; the heading is visually hidden */
 .hero {
-    padding: 24px 0 48px;
+    padding: 0;
 }
 
 .hero h1 {
@@ -762,13 +786,12 @@ textarea::placeholder {
     position: sticky;
     top: 0;
     z-index: 10;
-    margin-top: -28px; /* sits close under the hero text, as when it was inside the hero */
+    margin-top: -28px; /* sits close under the header */
     padding: 12px 0;
     background: var(--color-surface);
-    border-bottom: 1px solid var(--color-border);
 }
 
-/* The year nav's own bottom line replaces the line above the year group */
+/* No line between the year buttons and the first year */
 .year-nav + .year-group {
     border-top: none;
 }
@@ -829,6 +852,22 @@ textarea::placeholder {
     list-style: none;
 }
 
+/* Front page: wider page and bigger thumbnails that reach further out to the sides, like on YouTube */
+main.main-wide {
+    max-width: var(--page-width-wide);
+}
+
+.main-wide .videos {
+    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+    gap: 40px 16px;
+}
+
+/* "Mine køb": the wide page, but smaller video cards */
+.main-wide .videos.videos-compact {
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 28px 16px;
+}
+
 /* Videokort */
 .video-card {
     display: flex;
@@ -844,6 +883,16 @@ textarea::placeholder {
 .video-card .speakers {
     color: var(--color-text-muted);
     font-size: 13px;
+}
+
+/* "Talere: … • visninger • for … siden" under the title, like on YouTube (fragments/video-stats.html) */
+.video-stats {
+    color: var(--color-text-muted);
+    font-size: 13px;
+}
+
+.video-stats-dot {
+    margin: 0 2px;
 }
 
 /* Speaker names are links to the search page with their videos (fragments/speakers.html).
@@ -1912,10 +1961,10 @@ tfoot th {
 
 .speaker-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-    gap: 8px;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 12px;
     margin: 0;
-    padding: 8px;
+    padding: 12px;
     border-radius: var(--radius-md);
     background: var(--color-surface-muted);
     list-style: none;
@@ -1927,8 +1976,8 @@ tfoot th {
     justify-content: space-between;
     gap: 8px;
     height: 100%;
-    min-height: 88px;
-    padding: 12px 0 0 12px;
+    min-height: 128px;
+    padding: 18px 0 0 18px;
     overflow: hidden;
     background: var(--color-surface);
     color: inherit;
@@ -1946,31 +1995,31 @@ tfoot th {
     display: flex;
     flex-direction: column;
     min-width: 0;
-    padding-bottom: 12px;
+    padding-bottom: 18px;
 }
 
 .speaker-tile-name {
-    font-size: 16px;
+    font-size: 19px;
     font-weight: 700;
 }
 
 .speaker-tile-role {
-    margin-top: 2px;
+    margin-top: 4px;
     color: var(--color-text-muted);
-    font-size: 12px;
+    font-size: 14px;
 }
 
 .speaker-tile-count {
-    margin-top: 4px;
+    margin-top: 6px;
     color: var(--color-text-subtle);
-    font-size: 12px;
+    font-size: 13px;
 }
 
 .speaker-tile-photo {
-    flex: 0 0 72px;
+    flex: 0 0 104px;
     align-self: flex-end;
-    width: 72px;
-    height: 80px;
+    width: 104px;
+    height: 116px;
     object-fit: cover;
     object-position: top;
 }
