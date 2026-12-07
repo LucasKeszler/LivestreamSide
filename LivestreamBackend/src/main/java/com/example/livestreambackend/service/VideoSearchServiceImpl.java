@@ -74,6 +74,7 @@ public class VideoSearchServiceImpl implements VideoSearchService {
 
         return new VideoSearchResult(
                 video.getId(),
+                video.getEvent().getId(),
                 video.getTitle(),
                 video.getEvent().getYear(),
                 video.getEvent().getTitle(),

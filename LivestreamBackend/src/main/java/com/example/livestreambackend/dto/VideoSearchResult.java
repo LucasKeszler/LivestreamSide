@@ -10,6 +10,8 @@ import java.util.List;
 public class VideoSearchResult {
 
     private final Long id;
+    /** Needed to check a year pass, so the result can show a lock like on the front page. */
+    private final Long eventId;
     private final String title;
     private final int year;
     private final String eventTitle;
@@ -19,10 +21,11 @@ public class VideoSearchResult {
     /** Picture shown to the right in the result; null shows a placeholder, like on the front page. */
     private final String thumbnailUrl;
 
-    public VideoSearchResult(Long id, String title, int year, String eventTitle,
+    public VideoSearchResult(Long id, Long eventId, String title, int year, String eventTitle,
                              List<String> speakerNames, BigDecimal price, boolean available,
                              String thumbnailUrl) {
         this.id = id;
+        this.eventId = eventId;
         this.title = title;
         this.year = year;
         this.eventTitle = eventTitle;
@@ -38,6 +41,10 @@ public class VideoSearchResult {
 
     public Long getId() {
         return id;
+    }
+
+    public Long getEventId() {
+        return eventId;
     }
 
     public String getTitle() {

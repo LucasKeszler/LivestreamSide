@@ -1,5 +1,6 @@
 package com.example.livestreambackend.repository;
 
+import com.example.livestreambackend.model.Event;
 import com.example.livestreambackend.model.Video;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -22,6 +23,10 @@ public interface VideoRepository extends JpaRepository<Video, Long> {
     /** One video with its event and speakers, for the admin edit page. */
     @EntityGraph(attributePaths = {"event", "speakers"})
     Optional<Video> findWithEventAndSpeakersById(Long id);
+
+    /** The visible videos of one event, for the front page (one year at a time). Speakers loaded in the same query. */
+    @EntityGraph(attributePaths = {"event", "speakers"})
+    List<Video> findByEventAndHiddenFalse(Event event);
 
     /** Only the videos that are not hidden (user story #18), for the catalogue and search. Same EntityGraph as above. */
     @EntityGraph(attributePaths = {"event", "speakers"})

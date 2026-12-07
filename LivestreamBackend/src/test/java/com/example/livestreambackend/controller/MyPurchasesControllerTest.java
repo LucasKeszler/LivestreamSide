@@ -62,7 +62,7 @@ class MyPurchasesControllerTest {
                 .andExpect(content().string(containsString("348,00 kr."))) // i alt
                 // Each row links to what was bought
                 .andExpect(content().string(containsString("href=\"/videos/7/watch\"")))
-                .andExpect(content().string(containsString("href=\"/#aar-2026\"")));
+                .andExpect(content().string(containsString("href=\"/?year=2026\"")));
 
         // E-mailen kommer fra login, så man kan kun se sine egne køb.
         verify(myPurchasesService).getOverview("mads@example.com");

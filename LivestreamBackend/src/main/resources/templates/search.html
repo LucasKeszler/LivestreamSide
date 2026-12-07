@@ -45,25 +45,45 @@
     </p>
 
     <ul class="results search-results" th:unless="${results.isEmpty()}">
-        <li th:each="video : ${results}">
-            <!-- The whole box is one link to the video's page -->
-            <a class="search-result" th:href="@{/videos/{id}(id=${video.id})}">
+        <!--
+            Same rule as the front page: owned = the user can watch the video (bought, year pass or admin).
+            Owned and uploaded videos link straight to the player and show no price; all others link to the
+            details page and get a lock on the picture.
+        -->
+        <li th:each="video : ${results}"
+            th:with="owned=${access.canWatch(video.id, video.eventId)},
+                     link=${owned and video.available}
+                         ? @{/videos/{id}/watch(id=${video.id})}
+                         : @{/videos/{id}(id=${video.id})}">
+            <!-- The whole box is one link -->
+            <a class="search-result" th:href="${link}">
                 <div class="search-result-text">
                     <h2 th:text="${video.title}">Videotitel</h2>
                     <p th:text="${video.eventTitle}">Folkemødet 2026</p>
                     <p th:unless="${video.speakerNames.isEmpty()}">
                         Talere: <span th:text="${#strings.listJoin(video.speakerNames, ', ')}">Navn, Navn</span>
                     </p>
-                    <p>
-                        Pris: <span th:text="${#numbers.formatDecimal(video.price, 1, 'POINT', 2, 'COMMA')} + ' kr.'">49,00 kr.</span>
+                    <p th:unless="${owned and video.available}">
+                        <th:block th:unless="${owned}">
+                            Pris: <span th:text="${#numbers.formatDecimal(video.price, 1, 'POINT', 2, 'COMMA')} + ' kr.'">49,00 kr.</span>
+                        </th:block>
                         <span th:unless="${video.available}">(kommer snart)</span>
                     </p>
                 </div>
-                <!-- Same picture as on the front page: thumbnail, otherwise a placeholder -->
-                <img th:if="${video.thumbnailUrl}" th:src="${video.thumbnailUrl}" alt=""
-                     class="thumbnail search-result-thumbnail" width="160" height="90" loading="lazy">
-                <div th:unless="${video.thumbnailUrl}" class="thumbnail thumbnail-placeholder search-result-thumbnail"
-                     aria-hidden="true">▶</div>
+                <!-- Same picture as on the front page: thumbnail, otherwise a placeholder, plus a lock if not owned -->
+                <span class="search-result-picture">
+                    <img th:if="${video.thumbnailUrl}" th:src="${video.thumbnailUrl}" alt=""
+                         class="thumbnail search-result-thumbnail" width="160" height="90" loading="lazy">
+                    <span th:unless="${video.thumbnailUrl}" class="thumbnail thumbnail-placeholder search-result-thumbnail"
+                          aria-hidden="true" th:text="${owned} ? '▶' : ''">▶</span>
+                    <span th:unless="${owned}" class="lock-badge lock-badge-small">
+                        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false">
+                            <path fill="currentColor"
+                                  d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3H9z"/>
+                        </svg>
+                        <span class="visually-hidden">Låst</span>
+                    </span>
+                </span>
             </a>
         </li>
     </ul>

@@ -1,5 +1,6 @@
 package com.example.livestreambackend.service;
 
+import com.example.livestreambackend.dto.CatalogPage;
 import com.example.livestreambackend.dto.CatalogVideo;
 import com.example.livestreambackend.dto.VideoDetails;
 import com.example.livestreambackend.dto.YearVideoGroup;
@@ -16,7 +17,6 @@ import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import static java.util.stream.Collectors.groupingBy;
 
 @Service
 public class VideoCatalogServiceImpl implements VideoCatalogService {
@@ -31,16 +31,25 @@ public class VideoCatalogServiceImpl implements VideoCatalogService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<YearVideoGroup> getVideosGroupedByYear() {
-        // To forespørgsler i alt: alle events og alle videoer (med talere hentet med det samme).
-        // Videoerne grupperes på året, som er unikt pr. event.
-        // Hidden videos (user story #18) are not shown in the catalogue.
-        Map<Integer, List<Video>> videosByYear = videoRepository.findAllByHiddenFalse().stream()
-                .collect(groupingBy(video -> video.getEvent().getYear()));
+    public CatalogPage getCatalogPage(Integer year) {
+        // Two queries: all events (for the year buttons) and only the selected year's videos.
+        List<Event> events = eventRepository.findAllByOrderByYearDesc();
+        if (events.isEmpty()) {
+            return CatalogPage.empty();
+        }
 
-        return eventRepository.findAllByOrderByYearDesc().stream()
-                .map(event -> toGroup(event, videosByYear.getOrDefault(event.getYear(), List.of())))
-                .toList();
+        Event selected = year == null
+                ? events.getFirst() // newest year
+                : events.stream()
+                        .filter(event -> event.getYear() == year)
+                        .findFirst()
+                        .orElseThrow(() -> new NotFoundException("Der er ingen videoer fra " + year));
+
+        // Hidden videos (user story #18) are not shown in the catalogue.
+        List<Video> videos = videoRepository.findByEventAndHiddenFalse(selected);
+
+        List<Integer> years = events.stream().map(Event::getYear).toList();
+        return new CatalogPage(years, toGroup(selected, videos));
     }
 
     private YearVideoGroup toGroup(Event event, List<Video> videos) {
