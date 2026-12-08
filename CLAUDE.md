@@ -429,9 +429,10 @@ Alle diagrammer laves i **draw.io**. Gem både `.drawio`-filen og en eksporteret
 |---|---|
 | Use-case-diagram | `doc/use-case.drawio` / `.png` |
 | Domænemodel | `doc/domaenemodel.drawio` / `.png` |
-| ER-diagram (3NF) | v1 i FigJam, `doc/er-diagram-v2.drawio` / `.png` |
-| Klassediagram | `doc/klassediagram-v1.*` (hele systemet), `-v2.*` (køb og betaling), `-v3.*` (køb, betaling og visning af videoer – nyeste) |
+| ER-diagram (3NF) | v1 i FigJam, `doc/er-diagram-v2.*`, `-v3.*` (talerkonti, tokens, notifikationer og kommentarer – nyeste) |
+| Klassediagram | `doc/klassediagram-v1.*` (hele systemet), `-v2.*` (køb og betaling), `-v3.*` (køb, betaling og visning af videoer), `-v4.*` (talerkonti, e-mailbekræftelse, notifikationer og kommentarer – nyeste) |
 | State machine (Purchase) | `doc/state-machine-purchase-v1.*` + `-v2.*` |
+| State machine (SpeakerClaim) | `doc/state-machine-speaker-claim-v1.*` |
 | Definition of Done | `doc/definition-of-done.md` |
 | Wireframes | Figma + eksport til `doc/wireframes/` |
 | Burnup/burndown | `doc/burndown/sprint-<nr>.png` |
