@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="da" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+
+<!--
+    Shared header for every page (wireframe component "Header").
+    Insert it at the top of <body> with:
+        <header th:replace="~{fragments/header :: header}"></header>
+-->
+<header th:fragment="header" class="site-header">
+    <div class="site-header-inner">
+        <a class="logo" th:href="@{/}">
+            <!-- Logo: Bornholm with a play button (static/images/logo.svg). The text next to it is the name, so alt is empty. -->
+            <img class="logo-mark" th:src="@{/images/logo.svg}" alt="" width="40" height="40">
+            DemokratipiloterneTV
+        </a>
+
+        <!--
+            Search in the middle of the header, on every page.
+            While typing, header-search.js shows suggestions under the field (GET /search?suggest&q=...).
+            Enter or the button opens the page with all results (/search?q=...), which also works without JavaScript.
+            "q" is only set on the search page, so the field keeps what was searched for there.
+        -->
+        <form class="header-search" th:action="@{/search}" method="get" role="search">
+            <div class="header-search-box">
+                <input id="header-search-input" class="header-search-input" name="q" type="search"
+                       th:value="${q}" placeholder="Søg efter titel eller taler" aria-label="Søg i videoer"
+                       autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false"
+                       aria-controls="search-suggestions">
+                <button class="header-search-button" type="submit" aria-label="Søg">
+                    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+                        <path fill="currentColor"
+                              d="M10 2a8 8 0 0 1 6.32 12.9l5.39 5.4-1.42 1.4-5.39-5.38A8 8 0 1 1 10 2zm0 2a6 6 0 1 0 0 12 6 6 0 0 0 0-12z"/>
+                    </svg>
+                </button>
+            </div>
+            <!-- Filled by header-search.js with the "suggestions" fragment of fragments/search-suggestions.html -->
+            <div id="search-suggestions" class="search-suggestions" hidden></div>
+        </form>
+
+        <nav class="site-nav" aria-label="Hovedmenu">
+            <a th:href="@{/}">Videoer</a>
+            <!-- All speakers A–Z; each opens the speaker's profile -->
+            <a th:href="@{/speakers}">Talere</a>
+            <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/videos}">Admin</a>
+            <div th:replace="~{fragments/auth :: authLinks}"></div>
+        </nav>
+
+        <script th:src="@{/js/header-search.js}" defer></script>
+        <script th:src="@{/js/speaker-card.js}" defer></script>
+        <script th:src="@{/js/profile-menu.js}" defer></script>
+    </div>
+</header>
+
+</body>
+</html>

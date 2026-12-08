@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="da" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${video.title} + ' – DemokratipiloterneTV'">Video – DemokratipiloterneTV</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="icon" type="image/svg+xml" th:href="@{/images/logo.svg}">
+</head>
+<body>
+<header th:replace="~{fragments/header :: header}"></header>
+
+<main>
+    <!--
+        Video details page (user story #4, wireframe 3).
+        Model: "video" (VideoDetails) – set by VideoController.
+        Open to guests; buying and watching require login.
+    -->
+    <p class="breadcrumb">
+        <a th:href="@{/}">Videoer</a> /
+        <span th:text="${video.eventTitle}">Folkemødet 2025</span> /
+        <span th:text="${video.title}">Klimadebat</span>
+    </p>
+
+    <div class="video-layout">
+        <div>
+            <h1 th:text="${video.title}">Klimadebat: Hvem betaler for den grønne omstilling?</h1>
+            <p class="video-meta">
+                <span class="event" th:text="${video.eventTitle}">Folkemødet 2025</span>
+                <span th:if="${video.durationMinutes}">
+                    · Varighed: <span th:text="${video.durationMinutes} + ' min.'">45 min.</span>
+                </span>
+            </p>
+
+            <!--
+                Watching happens on its own page, /videos/{id}/watch (user story #13, VideoPlaybackController).
+                That page requires login and checks access itself, so this page only links to it.
+            -->
+
+            <section class="video-info">
+                <p th:if="${video.description}" th:text="${video.description}">
+                    Forskere og erhvervsliv diskuterer, hvordan regningen for klimaet skal fordeles.
+                </p>
+            </section>
+
+            <section class="speakers section">
+                <h2>Talere</h2>
+                <p th:if="${video.speakers.isEmpty()}">Der er ikke tilknyttet talere til denne video.</p>
+                <ul class="speaker-list" th:unless="${video.speakers.isEmpty()}">
+                    <!-- The name opens the speaker's profile with all their videos -->
+                    <li th:each="speaker : ${video.speakers}">
+                        <a class="speaker-link" th:href="@{/speakers/{id}(id=${speaker.id})}" th:text="${speaker.name}">Anna
+                            Holm</a><span
+                            th:unless="${speaker.details.isEmpty()}" th:text="', ' + ${speaker.details}">, Klimaforsker, Københavns Universitet</span>
+                    </li>
+                </ul>
+            </section>
+        </div>
+
+        <!-- Already has access (bought, year pass or admin): no buy box, only a link to the player -->
+        <aside th:if="${hasAccess}" class="side-box">
+            <h2>✓ Du har adgang</h2>
+            <p sec:authorize="hasRole('ADMIN')" class="muted">Som administrator kan du se alle videoer gratis.</p>
+            <p th:unless="${video.available}" class="notice">Videoen er ikke lagt op endnu – kommer snart.</p>
+            <a th:if="${video.available}" class="button button-block"
+               th:href="@{/videos/{videoId}/watch(videoId=${video.id})}">Se video</a>
+        </aside>
+
+        <!-- Købsboks -->
+        <aside th:unless="${hasAccess}" class="buy-box side-box">
+            <h2>Køb</h2>
+
+            <div class="buy-option">
+                <div class="buy-option-header">
+                    <span>Kun denne video</span>
+                    <span th:text="${#numbers.formatDecimal(video.price, 1, 'POINT', 2, 'COMMA')} + ' kr.'">49,00 kr.</span>
+                </div>
+                <p class="buy-option-text">Pris inkl. moms. Se videoen så tit du vil.</p>
+
+                <!-- Not uploaded yet: nothing to buy -->
+                <p th:unless="${video.available}" class="notice">Videoen er ikke lagt op endnu – kommer snart.</p>
+
+                <th:block th:if="${video.available}">
+                    <a sec:authorize="isAuthenticated()" class="button button-block"
+                       th:href="@{/checkout/video/{videoId}(videoId=${video.id})}">Køb video</a>
+                    <!-- The checkout page needs login: Spring Security shows the login page and then comes back here -->
+                    <a sec:authorize="isAnonymous()" class="button button-block"
+                       th:href="@{/checkout/video/{videoId}(videoId=${video.id})}">Log ind for at købe</a>
+                </th:block>
+            </div>
+
+            <!-- Alternative: the year pass for the video's event (all videos from that year, also later ones) -->
+            <div class="buy-option" th:if="${video.yearPassPrice}">
+                <div class="buy-option-header">
+                    <span>Årspas – <span th:text="${video.eventTitle}">Folkemødet 2025</span></span>
+                    <span th:text="${#numbers.formatDecimal(video.yearPassPrice, 1, 'POINT', 2, 'COMMA')} + ' kr.'">299,00 kr.</span>
+                </div>
+                <p class="buy-option-text">Adgang til alle videoer fra året – også dem, der lægges op senere.</p>
+                <a sec:authorize="isAuthenticated()" class="button button-secondary button-block"
+                   th:href="@{/checkout/year-pass/{eventId}(eventId=${video.eventId})}">Køb årspas</a>
+                <a sec:authorize="isAnonymous()" class="button button-secondary button-block"
+                   th:href="@{/checkout/year-pass/{eventId}(eventId=${video.eventId})}">Log ind for at købe</a>
+            </div>
+
+            <p class="side-box-footer">Priser inkl. moms. Har du årspas, er videoen allerede inkluderet.</p>
+        </aside>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>

@@ -2,7 +2,7 @@ package com.example.livestreambackend.security;
 
 import com.example.livestreambackend.model.Account;
 import com.example.livestreambackend.repository.AccountRepository;
-import org.springframework.security.core.userdetails.User;
+import org.springframework.security.core.authority.AuthorityUtils;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -30,9 +30,10 @@ public class AccountUserDetailsService implements UserDetailsService {
                 // så brugeren ikke kan se, om e-mailen findes.
                 .orElseThrow(() -> new UsernameNotFoundException("Ukendt bruger"));
 
-        return User.withUsername(account.getEmail())
-                .password(account.getPasswordHash())
-                .roles(account.getRole().name()) // bliver til ROLE_USER / ROLE_ADMIN
-                .build();
+        // Navnet gemmes med, så headeren kan vise det uden et ekstra databaseopslag pr. side.
+        // Uden bekræftet e-mail er kontoen "disabled", og Spring Security afviser login (DisabledException).
+        return new AccountUserDetails(account.getEmail(), account.getPasswordHash(), account.isEmailVerified(),
+                AuthorityUtils.createAuthorityList("ROLE_" + account.getRole().name()), // ROLE_USER / ROLE_ADMIN
+                account.getName());
     }
 }

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="da" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Få et nyt link – DemokratipiloterneTV</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="icon" type="image/svg+xml" th:href="@{/images/logo.svg}">
+</head>
+<body>
+<header th:replace="~{fragments/header :: header}"></header>
+
+<main class="auth-page">
+    <!-- "Få et nyt link" to verify the e-mail (EmailVerificationController). Public: the user cannot log in yet. -->
+    <section class="card card-narrow">
+        <h1>Få et nyt link</h1>
+
+        <!-- Same answer whether an account has the e-mail or not, so the page does not reveal accounts -->
+        <p class="success" th:if="${param.sent}">Hvis der findes en konto med e-mailen, som ikke er bekræftet endnu,
+            har vi sendt et nyt link. Tidligere links virker ikke længere.</p>
+
+        <p>Skriv den e-mail, du oprettede kontoen med, så sender vi et nyt link til at bekræfte den.</p>
+        <form th:action="@{/verify-email/resend}" method="post">
+            <div class="form-field">
+                <label for="email">E-mail</label>
+                <input id="email" name="email" type="email" autocomplete="email"
+                       placeholder="navn@eksempel.dk" required autofocus>
+            </div>
+            <button type="submit" class="button-block">Send nyt link</button>
+        </form>
+        <p class="card-footer"><a th:href="@{/login}">Tilbage til log ind</a></p>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>

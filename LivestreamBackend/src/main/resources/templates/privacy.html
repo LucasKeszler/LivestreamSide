@@ -4,13 +4,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Privatlivspolitik</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="icon" type="image/svg+xml" th:href="@{/images/logo.svg}">
 </head>
 <body>
+<header th:replace="~{fragments/header :: header}"></header>
 <!--
     DRAFT: This text is a starting point for a school project and has not been reviewed by a lawyer.
     Keep it in line with what the code actually stores (Account, Purchase).
 -->
-<main>
+<main class="text-page">
     <h1>Privatlivspolitik</h1>
 
     <h2>1. Dataansvarlig</h2>
@@ -31,8 +34,12 @@
 
     <h2>3. Hvorfor vi gemmer dem</h2>
     <ul>
-        <li>For at du kan logge ind og se de videoer, du har købt (opfyldelse af aftalen, GDPR art. 6, stk. 1, litra b).</li>
-        <li>For at overholde bogføringsloven, som kræver, at vi gemmer oplysninger om salg (retlig forpligtelse, GDPR art. 6, stk. 1, litra c).</li>
+        <li>For at du kan logge ind og se de videoer, du har købt (opfyldelse af aftalen, GDPR art. 6, stk. 1, litra
+            b).
+        </li>
+        <li>For at overholde bogføringsloven, som kræver, at vi gemmer oplysninger om salg (retlig forpligtelse, GDPR
+            art. 6, stk. 1, litra c).
+        </li>
     </ul>
 
     <h2>4. Hvor længe vi gemmer dem</h2>

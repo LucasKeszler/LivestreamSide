@@ -4,7 +4,9 @@ import jakarta.validation.constraints.*;
 
 import java.math.BigDecimal;
 
-/** Data fra "Opret event"-formularen i admin. */
+/**
+ * Data fra "Opret event"-formularen i admin.
+ */
 public class EventForm {
 
     @NotNull(message = "År skal udfyldes")

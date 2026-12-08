@@ -1,73 +1,128 @@
 <!DOCTYPE html>
-<html lang="da" xmlns:th="http://www.thymeleaf.org">
+<html lang="da" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Folkemødet Videoer</title>
+    <title>DemokratipiloterneTV</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="icon" type="image/svg+xml" th:href="@{/images/logo.svg}">
 </head>
 <body>
-<header>
-    <a th:href="@{/}"><strong>Folkemødet Videoer</strong></a>
-    <a th:href="@{/search}">Søg i videoer</a>
-    <div th:replace="~{fragments/auth :: authLinks}"></div>
-</header>
+<header th:replace="~{fragments/header :: header}"></header>
 
-<main>
-    <h1>Taler og foredrag fra Folkemødet</h1>
-    <p>Se debatter og foredrag fra Folkemødet på Bornholm. Køb en enkelt video eller et årspas til alle videoer fra ét år.</p>
+<main class="main-wide">
+    <!-- Wireframe 1: Forside / katalog -->
+    <section class="hero">
+        <!-- Messages after a purchase (see TestPaymentController) -->
+        <p class="success" th:if="${param.paid}">Tak for dit køb! Du har nu adgang.</p>
+        <p class="info" th:if="${param.cancelled}">Betalingen blev annulleret. Du er ikke blevet trukket.</p>
 
-    <p class="no-events" th:if="${groups.isEmpty()}">
-        Der er ingen videoer endnu. Kom snart igen.
-    </p>
+        <!-- No visible intro text, so the videos start right at the top; the heading is kept for screen readers -->
+        <h1 class="visually-hidden">Videoer fra Folkemødet</h1>
+    </section>
 
-    <!-- Hurtige links til hvert år -->
-    <nav aria-label="Vælg år" th:unless="${groups.isEmpty()}">
+    <!--
+        One button per year. The page shows one year at a time (?year=2024), so the dark button
+        is always the year you are looking at. Without ?year the newest year is shown.
+        "Alle videoer" (?all=true) to the left of the years shows every year at once, newest first.
+        Placed directly in <main> (not in the hero), so it can stay at the top while scrolling (position: sticky).
+    -->
+    <nav class="year-nav" aria-label="Vælg år" th:unless="${catalog.empty}">
         <ul>
-            <li th:each="group : ${groups}">
-                <a th:href="'#aar-' + ${group.year}" th:text="${group.year}">2026</a>
+            <li>
+                <a th:class="${catalog.showingAll} ? 'button' : 'button button-secondary'"
+                   th:href="@{/(all=true)}"
+                   th:attr="aria-current=${catalog.showingAll} ? 'page' : null">Alle videoer</a>
+            </li>
+            <li th:each="year : ${catalog.years}">
+                <a th:class="${catalog.isSelected(year)} ? 'button' : 'button button-secondary'"
+                   th:href="@{/(year=${year})}" th:text="${year}"
+                   th:attr="aria-current=${catalog.isSelected(year)} ? 'page' : null">2026</a>
             </li>
         </ul>
     </nav>
 
-    <section th:each="group : ${groups}" th:id="'aar-' + ${group.year}" class="year-group">
-        <h2 th:text="${group.eventTitle}">Folkemødet 2026</h2>
-        <p>
-            <span th:text="${group.location}">Allinge</span> ·
-            <span th:text="${group.videos.size() == 1} ? '1 video' : ${group.videos.size()} + ' videoer'">12 videoer</span>
-        </p>
+    <p class="no-events" th:if="${catalog.empty}">
+        Der er ingen videoer endnu. Kom snart igen.
+    </p>
 
-        <!-- Køb-knappen til årspasset kommer, når Purchase er bygget -->
-        <p class="year-pass">
-            Årspas <span th:text="${group.year}">2026</span>:
-            <span th:text="${#numbers.formatDecimal(group.yearPassPrice, 1, 'POINT', 2, 'COMMA')} + ' kr.'">299,00 kr.</span>
-            – adgang til alle videoer fra dette år
-        </p>
+    <section th:each="group : ${catalog.groups}" class="year-group">
+        <div class="year-group-header">
+            <div>
+                <h2 th:text="${group.heading}">Folkemødet Allinge 2026</h2>
+                <p class="year-group-meta">
+                    <span th:text="${group.videos.size() == 1} ? '1 video' : ${group.videos.size()} + ' videoer'">12 videoer</span>
+                </p>
+            </div>
+
+            <div class="year-pass">
+                <p>
+                    Årspas <span th:text="${group.year}">2026</span>:
+                    <strong th:text="${#numbers.formatDecimal(group.yearPassPrice, 1, 'POINT', 2, 'COMMA')} + ' kr.'">299,00
+                        kr.</strong>
+                </p>
+                <!-- Buying requires login. The link goes to "Bekræft køb", where the purchase is started.
+                     No buy button if the user already has the year pass, or is an admin (watches for free). -->
+                <th:block sec:authorize="isAuthenticated()">
+                    <span th:if="${access.hasYearPass(group.eventId)}" class="owned">✓ Du har årspas</span>
+                    <a th:unless="${access.admin or access.hasYearPass(group.eventId)}" class="button"
+                       th:href="@{/checkout/year-pass/{eventId}(eventId=${group.eventId})}">Køb årspas</a>
+                </th:block>
+                <!-- Goes to the checkout page, which needs login: after logging in, the guest lands on the payment for this year pass -->
+                <a sec:authorize="isAnonymous()" class="button button-secondary"
+                   th:href="@{/checkout/year-pass/{eventId}(eventId=${group.eventId})}">Log ind for at købe</a>
+            </div>
+        </div>
 
         <p class="no-videos" th:if="${group.videos.isEmpty()}">Der er ikke lagt videoer op fra dette år endnu.</p>
 
         <ul class="videos" th:unless="${group.videos.isEmpty()}">
-            <li th:each="video : ${group.videos}" class="video-card">
-                <!-- Alle kort har et billede: thumbnail fra videotjenesten, ellers en pladsholder -->
-                <img th:if="${video.thumbnailUrl}" th:src="${video.thumbnailUrl}" th:alt="${video.title}"
-                     class="thumbnail" width="320" height="180" loading="lazy">
-                <div th:unless="${video.thumbnailUrl}" class="thumbnail thumbnail-placeholder"
-                     role="img" th:aria-label="'Intet billede til ' + ${video.title}"
-                     style="width:320px;height:180px;background:#ddd;display:flex;align-items:center;justify-content:center">
-                    Intet billede
-                </div>
-                <h3 th:text="${video.title}">Videotitel</h3>
-                <p th:unless="${video.speakerNames.isEmpty()}">
-                    <span th:text="${#strings.listJoin(video.speakerNames, ', ')}">Navn, Navn</span>
-                </p>
-                <p th:if="${video.description}" th:text="${video.description}">Beskrivelse</p>
-                <p>
-                    <span th:if="${video.durationMinutes}" th:text="${video.durationMinutes} + ' min.'">45 min.</span>
-                    <span th:text="${#numbers.formatDecimal(video.price, 1, 'POINT', 2, 'COMMA')} + ' kr.'">49,00 kr.</span>
-                    <span th:unless="${video.available}">(kommer snart)</span>
-                </p>
+            <!--
+                owned = the user can watch the video (bought, year pass or admin).
+                Owned and uploaded videos link straight to the player; all others link to the details page,
+                where the video and the year pass can be bought. Not owned videos get a lock on the picture.
+            -->
+            <!-- Videos the user can watch come first (YearVideoGroup.watchableFirst), then the locked ones -->
+            <li th:each="video : ${group.watchableFirst(access)}" class="video-card"
+                th:with="owned=${access.canWatch(video.id, group.eventId)},
+                         link=${owned and video.available}
+                             ? @{/videos/{videoId}/watch(videoId=${video.id})}
+                             : @{/videos/{videoId}(videoId=${video.id})}">
+                <!-- Every card has a picture: thumbnail from the video service, otherwise a placeholder -->
+                <!-- Only the picture is a link (the title is plain text). aria-label gives the link a name for screen readers. -->
+                <a th:href="${link}" class="thumbnail-link"
+                   th:aria-label="${owned} ? ${video.title} : ${video.title} + ' (låst)'">
+                    <img th:if="${video.thumbnailUrl}" th:src="${video.thumbnailUrl}" th:alt="${video.title}"
+                         class="thumbnail" width="320" height="180" loading="lazy">
+                    <div th:unless="${video.thumbnailUrl}" class="thumbnail thumbnail-placeholder"
+                         role="img" th:aria-label="'Intet billede til ' + ${video.title}"
+                         th:text="${owned} ? '▶' : ''">▶
+                    </div>
+                    <!-- Length in the bottom right corner of the picture, like on YouTube -->
+                    <span th:if="${video.durationLabel}" class="duration-badge"><span aria-hidden="true"
+                            th:text="${video.durationLabel}">45:00</span><span class="visually-hidden"
+                            th:text="${video.durationMinutes} + ' min.'">45 min.</span></span>
+                    <span th:unless="${owned}" class="lock-badge lock-badge-buyable">
+                        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+                            <path fill="currentColor"
+                                  d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3H9z"/>
+                        </svg>
+                            <!-- Shown instead of the lock while the mouse is over the picture; the click opens the details page with the price -->
+                            <span class="lock-badge-buy" aria-hidden="true">Køb video</span>
+                        <span class="visually-hidden">Låst – køb videoen eller årspasset for at se den</span>
+                    </span>
+                </a>
+                <h3><span th:text="${video.title}">Videotitel</span> <span th:unless="${video.available}" class="coming-soon">(kommer snart)</span></h3>
+                <!-- "Talere: … • visninger • for … siden" like on YouTube; each name opens the speaker's profile -->
+                <p th:replace="~{fragments/video-stats :: stats(${video})}">Talere: Navn • 12 visninger • for 1 år siden</p>
+                <!-- No description on the front page: it is shown on the details page (/videos/{id}) -->
+                <!-- No price on the cards: it is shown on the details page (/videos/{id}), where the video can be bought -->
             </li>
         </ul>
     </section>
 </main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
 </body>
 </html>

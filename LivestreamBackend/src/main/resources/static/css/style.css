@@ -1,0 +1,2778 @@
+/*
+ * Shared stylesheet for DemokratipiloterneTV.
+ * Based on the wireframes in Figma ("Folkemødet Videoer – Wireframes").
+ * Colours, sizes and spacing are taken from the wireframe components
+ * (Knap/Primær, Knap/Sekundær, Videokort, Header).
+ */
+
+/* ---------- Design tokens ---------- */
+:root {
+    --color-text: #1a1a1a;
+    --color-text-strong: #262626;
+    --color-text-nav: #404040;
+    --color-text-muted: #666666;
+    --color-text-subtle: #737373;
+    --color-text-faint: #808080;
+    --color-border: #d9d9d9;
+    --color-border-light: #e0e0e0;
+    --color-surface: #ffffff;
+    --color-surface-alt: #f5f5f5;
+    --color-surface-muted: #f0f0f0;
+    --color-placeholder: #dbdbdb;
+    --color-placeholder-icon: #8c8c8c;
+    --color-primary: #262626;
+    /* Clickable names (speakers), blue like a sports site, so people can see they are links */
+    --color-link: #2d6da3;
+    --color-link-hover: #1d4f7c;
+    --color-success-bg: #eef7ee;
+    --color-success: #1e6b2a;
+    --color-error-bg: #fbeeee;
+    --color-error: #a1271f;
+
+    --radius-sm: 6px;
+    --radius-md: 8px;
+    --page-width: 1280px;
+    --page-width-wide: 1800px;
+    --page-gutter: 40px;
+    --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+/* ---------- Base ---------- */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html {
+    -webkit-text-size-adjust: 100%;
+    /* Always reserve space for the scrollbar, so the header does not shift
+       sideways between long pages (with scrollbar) and short pages (without). */
+    scrollbar-gutter: stable;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-family: var(--font);
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+main {
+    flex: 1;
+    width: 100%;
+    max-width: var(--page-width);
+    margin: 0 auto;
+    padding: 40px var(--page-gutter) 64px;
+}
+
+h1, h2, h3 {
+    margin: 0 0 12px;
+    line-height: 1.2;
+    color: var(--color-text);
+}
+
+h1 {
+    font-size: 32px;
+    font-weight: 700;
+}
+
+h2 {
+    font-size: 24px;
+    font-weight: 700;
+}
+
+h3 {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+p {
+    margin: 0 0 12px;
+}
+
+/* Text links are blue like on a sports site, so people can see they are clickable. No underline.
+   Buttons, the menu, tabs and cards set their own colours further down. */
+a {
+    color: var(--color-link);
+    text-decoration: none;
+}
+
+a:hover,
+a:focus-visible {
+    color: var(--color-link-hover);
+}
+
+img {
+    max-width: 100%;
+}
+
+.muted {
+    color: var(--color-text-muted);
+}
+
+.small {
+    font-size: 13px;
+}
+
+.nowrap {
+    white-space: nowrap;
+}
+
+/* ---------- Header (wireframe component "Header") ---------- */
+.site-header {
+    background: var(--color-surface);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.site-header-inner {
+    max-width: var(--page-width-wide);
+    margin: 0 auto;
+    padding: 16px var(--page-gutter);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--color-text);
+    text-decoration: none;
+}
+
+.logo:hover,
+.logo:focus-visible {
+    color: var(--color-text);
+}
+
+.logo-mark {
+    display: block;
+    width: 40px; /* still lower than the "Opret konto" button, so the header keeps its height */
+    height: 40px;
+}
+
+.site-nav {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    white-space: nowrap;
+}
+
+.site-nav a,
+.auth-links a:not(.button) {
+    color: var(--color-text-nav);
+    font-size: 15px;
+    text-decoration: none;
+}
+
+.site-nav a:hover,
+.auth-links a:not(.button):hover {
+    color: var(--color-text);
+    text-decoration: underline;
+}
+
+.auth-links {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.auth-links form {
+    margin: 0;
+}
+
+/* ---------- Profile menu in the top right corner (fragments/auth.html) ---------- */
+.profile-menu {
+    position: relative;
+}
+
+/* The round icon with the first letter of the name; no default triangle marker */
+.profile-button {
+    position: relative; /* for the red notification dot */
+    display: block;
+    list-style: none;
+    border-radius: 50%;
+    cursor: pointer;
+}
+
+.profile-button::-webkit-details-marker {
+    display: none;
+}
+
+.profile-button:focus-visible {
+    outline: 2px solid var(--color-link);
+    outline-offset: 2px;
+}
+
+.profile-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px; /* as tall as the "Opret konto" button, so the header is equally high logged in and out */
+    height: 44px;
+    border-radius: 50%;
+    background: #1F5F7A; /* the logo colour */
+    color: #fff;
+    font-size: 17px;
+    font-weight: 700;
+    user-select: none;
+    transition: box-shadow 0.15s ease;
+}
+
+.profile-button:hover .profile-avatar,
+.profile-menu[open] .profile-avatar {
+    box-shadow: 0 0 0 3px rgba(31, 95, 122, 0.25);
+}
+
+.profile-dropdown {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    z-index: 50;
+    width: 260px;
+    padding: 8px 0;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    white-space: normal;
+}
+
+.profile-dropdown-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 16px 12px;
+    border-bottom: 1px solid var(--color-border-light);
+}
+
+.profile-avatar-large {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    font-size: 19px;
+}
+
+.profile-dropdown-who {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.auth-user {
+    color: var(--color-text);
+    font-size: 15px;
+}
+
+.profile-dropdown-email {
+    overflow: hidden;
+    color: var(--color-text-muted);
+    font-size: 13px;
+    text-overflow: ellipsis;
+}
+
+.profile-dropdown-links {
+    margin: 0;
+    padding: 6px 0;
+    list-style: none;
+}
+
+/* .auth-links is in front so these win over the plain menu links in the header */
+.auth-links .profile-dropdown-links a,
+.profile-dropdown-logout button {
+    display: block;
+    width: 100%;
+    padding: 9px 16px;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    color: var(--color-text);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 400;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.auth-links .profile-dropdown-links a:hover,
+.profile-dropdown-links a:focus-visible,
+.profile-dropdown-logout button:hover,
+.profile-dropdown-logout button:focus-visible {
+    background: var(--color-surface-alt);
+    color: var(--color-text);
+    text-decoration: none;
+}
+
+/* "Admin" above the admin pages in the menu */
+.profile-dropdown-label {
+    padding: 10px 16px 4px;
+    color: var(--color-text-faint);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.profile-dropdown-logout {
+    padding-top: 6px;
+    border-top: 1px solid var(--color-border-light);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .profile-avatar {
+        transition: none;
+    }
+}
+
+/* ---------- Search field in the header: a long, rounded field in the middle with a button on the right ---------- */
+.header-search {
+    position: relative;
+    /* Starts from 0 and grows up to 560px, so the field shrinks before the menu is pushed to a new line */
+    flex: 1 1 0;
+    min-width: 200px;
+    max-width: 560px;
+    margin: 0;
+}
+
+.header-search-box {
+    display: flex;
+    height: 40px;
+}
+
+/* Two classes, so it wins over the general input[type="search"] rule */
+.header-search .header-search-input {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    height: 100%;
+    margin: 0;
+    padding: 0 16px 0 20px;
+    border: 1px solid var(--color-border);
+    border-right: none;
+    border-radius: 20px 0 0 20px;
+    font: inherit;
+    font-size: 15px;
+    background: var(--color-surface);
+}
+
+/* Clear focus without the general outline: a dark border around field and button */
+.header-search .header-search-input:focus {
+    outline: none;
+    border-color: var(--color-primary);
+}
+
+/* The browser's own clear button (x) does not fit the rounded field */
+.header-search-input::-webkit-search-cancel-button {
+    cursor: pointer;
+}
+
+.header-search-button {
+    flex: 0 0 64px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--color-border);
+    border-radius: 0 20px 20px 0;
+    background: var(--color-surface-alt);
+    color: var(--color-text);
+}
+
+.header-search-button:hover {
+    background: var(--color-surface-muted);
+    color: var(--color-text);
+}
+
+.header-search .header-search-input:focus + .header-search-button {
+    border-color: var(--color-primary);
+}
+
+/* Suggestions under the field while typing (fragments/search-suggestions.html) */
+.search-suggestions {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 64px;
+    z-index: 100;
+    padding: 8px 0;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border-light);
+    border-radius: 12px;
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.12);
+}
+
+.search-suggestions[hidden] {
+    display: none;
+}
+
+.search-suggestions ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.search-suggestion {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 6px 16px;
+    color: var(--color-text);
+    text-decoration: none;
+}
+
+.search-suggestion:hover,
+.search-suggestion:focus,
+.search-suggestion.is-active {
+    background: var(--color-surface-alt);
+    color: var(--color-text);
+    text-decoration: none;
+    outline: none;
+}
+
+.search-suggestion-picture {
+    position: relative;
+    flex: 0 0 80px;
+    width: 80px;
+}
+
+/* Locked video cards: while the mouse is over the picture, the lock becomes a "Køb video" label */
+.lock-badge-buy {
+    display: none;
+}
+
+.thumbnail-link:hover .lock-badge-buyable,
+.thumbnail-link:focus-visible .lock-badge-buyable {
+    width: auto;
+    height: auto;
+    padding: 10px 18px;
+    border-radius: 999px;
+}
+
+.thumbnail-link:hover .lock-badge-buyable svg,
+.thumbnail-link:focus-visible .lock-badge-buyable svg {
+    display: none;
+}
+
+.thumbnail-link:hover .lock-badge-buy,
+.thumbnail-link:focus-visible .lock-badge-buy {
+    display: inline;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.search-suggestion-picture .thumbnail-placeholder {
+    font-size: 14px;
+}
+
+.search-suggestion-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.search-suggestion-title {
+    font-weight: 600;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.search-suggestion-meta {
+    color: var(--color-text-muted);
+    font-size: 13px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+/* Group headings in the suggestions ("Talere", "Videoer") */
+.search-suggestions-heading {
+    margin: 0;
+    padding: 8px 16px 4px;
+    color: var(--color-text-muted);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.search-suggestions-heading:not(:first-child) {
+    margin-top: 6px;
+    padding-top: 12px;
+    border-top: 1px solid var(--color-border-light);
+}
+
+/* Round picture of a speaker; a grey figure when the speaker has no picture */
+.speaker-avatar {
+    flex: 0 0 36px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.speaker-avatar-default {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    overflow: hidden;
+    background: var(--color-placeholder);
+    color: var(--color-surface);
+}
+
+.search-suggestions-empty {
+    margin: 0;
+    padding: 8px 16px;
+    color: var(--color-text-muted);
+}
+
+/* Tiny lock for the small suggestion pictures */
+.lock-badge.lock-badge-tiny {
+    width: 15px;
+    height: 15px;
+}
+
+/* ---------- Footer ---------- */
+.site-footer {
+    border-top: 1px solid var(--color-border);
+    background: var(--color-surface);
+}
+
+.site-footer-inner {
+    max-width: var(--page-width-wide);
+    margin: 0 auto;
+    padding: 24px var(--page-gutter);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.site-footer p {
+    margin: 0;
+    color: var(--color-text-faint);
+    font-size: 13px;
+}
+
+/* Small Theta logo linking to our group on Theta */
+.site-footer .footer-social {
+    display: inline-flex;
+    flex: none;
+    color: var(--color-text);
+    transition: color 0.15s ease, transform 0.15s ease;
+}
+
+.site-footer .footer-social:hover,
+.site-footer .footer-social:focus-visible {
+    color: #1F5F7A;
+    transform: translateY(-1px);
+}
+
+.site-footer a {
+    color: var(--color-link);
+}
+
+.site-footer a:hover {
+    color: var(--color-link-hover);
+}
+
+/* ---------- Buttons (Knap/Primær and Knap/Sekundær) ---------- */
+.button,
+button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 20px;
+    border: 1.5px solid var(--color-primary);
+    border-radius: var(--radius-sm);
+    background: var(--color-primary);
+    color: #fff;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.button:hover,
+button:hover {
+    background: #000;
+    border-color: #000;
+    color: #fff;
+}
+
+.button-secondary,
+button.button-secondary {
+    background: var(--color-surface);
+    color: var(--color-text-strong);
+}
+
+.button-secondary:hover,
+button.button-secondary:hover {
+    background: var(--color-surface-alt);
+    border-color: var(--color-primary);
+    color: var(--color-text-strong);
+}
+
+/* Red button for "Skjul video" and green for "Vis video" on the admin edit page */
+.button-danger,
+button.button-danger {
+    background: var(--color-error);
+    border-color: var(--color-error);
+    color: #fff;
+}
+
+.button-danger:hover,
+button.button-danger:hover {
+    background: #7f1d17;
+    border-color: #7f1d17;
+    color: #fff;
+}
+
+.button-success,
+button.button-success {
+    background: var(--color-success);
+    border-color: var(--color-success);
+    color: #fff;
+}
+
+.button-success:hover,
+button.button-success:hover {
+    background: #154d1e;
+    border-color: #154d1e;
+    color: #fff;
+}
+
+.button-block {
+    display: flex;
+    width: 100%;
+}
+
+/* Small buttons, e.g. "Rediger" / "Skjul" in admin tables */
+.button-small,
+button.button-small {
+    padding: 6px 12px;
+    font-size: 13px;
+}
+
+/* For screen readers only (e.g. a table header without visible text) */
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+/* Admin tables: actions per row, and hidden videos shown dimmed with a "Skjult" badge */
+/* The buttons are stacked, so the column stays narrow and the table does not need to scroll sideways */
+/* The action cell stays a normal table cell (display: flex would break the row lines),
+   and its buttons are stacked as blocks instead. */
+.row-actions {
+    width: 1%;
+    white-space: nowrap;
+}
+
+.row-actions form {
+    margin: 0;
+}
+
+.row-actions .button,
+.row-actions button {
+    display: flex;
+    width: 100%;
+}
+
+.row-actions > * + * {
+    margin-top: 6px;
+}
+
+.row-hidden td {
+    color: var(--color-text-muted);
+}
+
+.badge {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--color-surface-alt);
+    color: var(--color-text-strong);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.button-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+button:focus-visible,
+.button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
+/* ---------- Messages ---------- */
+.success,
+.info,
+.notice,
+.error-box {
+    padding: 12px 16px;
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+}
+
+.success {
+    background: var(--color-success-bg);
+    color: var(--color-success);
+}
+
+.info,
+.notice {
+    background: var(--color-surface-muted);
+    color: var(--color-text-strong);
+}
+
+.error-box {
+    background: var(--color-error-bg);
+    color: var(--color-error);
+}
+
+/* Field errors under an input */
+p.error {
+    margin: 6px 0 0;
+    color: var(--color-error);
+    font-size: 13px;
+}
+
+.hint {
+    margin: 6px 0 0;
+    color: var(--color-text-subtle);
+    font-size: 13px;
+}
+
+/* ---------- Forms (Inputfelt) ---------- */
+.form-field {
+    margin-bottom: 16px;
+}
+
+label {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--color-text-strong);
+    font-size: 13px;
+    font-weight: 500;
+}
+
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+input[type="search"],
+input[type="url"],
+select,
+textarea {
+    width: 100%;
+    min-height: 44px;
+    padding: 12px 15px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-family: inherit;
+    font-size: 14px;
+}
+
+textarea {
+    resize: vertical;
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: var(--color-text-faint);
+}
+
+.checkbox-field {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.checkbox-field input[type="checkbox"] {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin: 1px 0 0;
+    accent-color: var(--color-primary);
+}
+
+.checkbox-field label {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--color-text-strong);
+}
+
+/* ---------- Cards / boxes ---------- */
+.card {
+    padding: 32px;
+    border: 1.5px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+}
+
+.card-narrow {
+    max-width: 420px;
+    margin: 24px auto 0;
+}
+
+.card-medium {
+    max-width: 560px;
+    margin: 24px auto 0;
+}
+
+.card h1 {
+    font-size: 24px;
+    margin-bottom: 20px;
+}
+
+.card-footer {
+    margin: 16px 0 0;
+    color: var(--color-text-muted);
+    font-size: 13px;
+    text-align: center;
+}
+
+/* Grey info box, e.g. year pass on "Mine køb" and the event pages */
+.panel {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding: 20px 24px;
+    border-radius: var(--radius-md);
+    background: var(--color-surface-muted);
+}
+
+.panel p {
+    margin: 0;
+}
+
+.panel-title {
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.panel-text {
+    color: var(--color-text-subtle);
+    font-size: 13px;
+}
+
+.price {
+    font-size: 28px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* ---------- Front page: hero ---------- */
+/* Only holds the messages after a purchase; the heading is visually hidden */
+.hero {
+    padding: 0;
+}
+
+.hero h1 {
+    font-size: 40px;
+    margin-bottom: 16px;
+}
+
+.hero-lead {
+    max-width: 720px;
+    color: var(--color-text-muted);
+    font-size: 16px;
+}
+
+/* The year buttons stay at the top of the window while scrolling through a long year */
+.year-nav {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    margin-top: -28px; /* sits close under the header */
+    padding: 12px 0;
+    background: var(--color-surface);
+}
+
+/* No line between the year buttons and the first year */
+.year-nav + .year-group {
+    border-top: none;
+}
+
+.year-nav ul {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* ---------- Year groups and the video grid ---------- */
+.year-group {
+    padding: 40px 0;
+    border-top: 1px solid var(--color-border);
+}
+
+.year-group-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.year-group-header h2 {
+    margin-bottom: 4px;
+}
+
+.year-group-meta {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: 14px;
+}
+
+.year-pass {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.year-pass p {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: 14px;
+}
+
+.videos {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 32px 24px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* Front page: wider page and bigger thumbnails that reach further out to the sides, like on YouTube */
+main.main-wide {
+    max-width: var(--page-width-wide);
+}
+
+.main-wide .videos {
+    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+    gap: 40px 16px;
+}
+
+/* "Mine køb": the wide page, but smaller video cards */
+.main-wide .videos.videos-compact {
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 28px 16px;
+}
+
+/* Videokort */
+.video-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.video-card h3,
+.video-card p {
+    margin: 0;
+}
+
+.video-card .speakers {
+    color: var(--color-text-muted);
+    font-size: 13px;
+}
+
+/* "Talere: … • visninger • for … siden" under the title, like on YouTube (fragments/video-stats.html) */
+.video-stats {
+    color: var(--color-text-muted);
+    font-size: 13px;
+}
+
+.video-stats-dot {
+    margin: 0 2px;
+}
+
+/* Speaker names are links to the search page with their videos (fragments/speakers.html).
+   Same colour as the text around them, underlined on hover. */
+.speaker-link {
+    color: var(--color-link);
+    text-decoration: none;
+}
+
+.speaker-link:hover,
+.speaker-link:focus-visible {
+    color: var(--color-link-hover);
+    text-decoration: none;
+}
+
+/* Speaker names in the admin tables: same as the speaker links elsewhere (blue, darker on hover, never underlined) */
+.admin-speaker-link {
+    color: var(--color-link);
+    text-decoration: none;
+}
+
+.admin-speaker-link:hover,
+.admin-speaker-link:focus-visible {
+    color: var(--color-link-hover);
+    text-decoration: none;
+}
+
+.video-card .description {
+    color: var(--color-text-subtle);
+    font-size: 13px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* "(kommer snart)" to the right of the title on video cards and search results */
+.coming-soon {
+    margin-left: 2px;
+    color: var(--color-text-muted);
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.video-card .status {
+    color: var(--color-text-strong);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.video-card .button {
+    align-self: flex-start;
+    margin-top: 4px;
+}
+
+.thumbnail {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: var(--radius-sm);
+    background: var(--color-placeholder);
+}
+
+/* The picture on a video card. Not owned videos get a lock in the middle (see index.html). */
+.thumbnail-link {
+    position: relative;
+    display: block;
+    overflow: hidden; /* keeps the zoomed picture inside the rounded corners */
+    border-radius: var(--radius-sm);
+    color: var(--color-placeholder-icon); /* the play icon on the placeholder, not link blue */
+}
+
+.thumbnail-link .thumbnail {
+    transition: transform 0.25s ease, filter 0.25s ease;
+}
+
+/* Hover (milder than the search page): the picture zooms in a little and gets a bit darker.
+   Only the picture is a link, so only the picture reacts. */
+.thumbnail-link:hover .thumbnail,
+.thumbnail-link:focus-visible .thumbnail {
+    transform: scale(1.03);
+    filter: brightness(0.95);
+}
+
+.thumbnail-link:hover .lock-badge,
+.thumbnail-link:focus-visible .lock-badge {
+    background: rgba(0, 0, 0, 0.8);
+}
+
+/* Video length in the bottom right corner of the picture, like on YouTube */
+.duration-badge {
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: rgba(0, 0, 0, 0.8);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: 0.02em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .thumbnail-link .thumbnail {
+        transition: none;
+    }
+
+    .thumbnail-link:hover .thumbnail,
+    .thumbnail-link:focus-visible .thumbnail {
+        transform: none;
+    }
+}
+
+.lock-badge {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.65);
+    color: #fff;
+    pointer-events: none;
+}
+
+.thumbnail-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-placeholder-icon);
+    font-size: 32px;
+    font-weight: 700;
+}
+
+.no-events,
+.no-videos,
+.no-results {
+    color: var(--color-text-muted);
+}
+
+/* ---------- Breadcrumb ---------- */
+.breadcrumb {
+    margin: 0 0 24px;
+    color: var(--color-text-muted);
+    font-size: 13px;
+}
+
+.breadcrumb a {
+    color: var(--color-link);
+}
+
+.breadcrumb a:hover {
+    color: var(--color-link-hover);
+}
+
+/* ---------- Video page: content + side box ---------- */
+.video-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 40px;
+    align-items: start;
+}
+
+.video-meta {
+    color: var(--color-text-muted);
+    font-size: 14px;
+}
+
+.player-frame {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    height: auto;
+    margin-bottom: 16px;
+    border: 0;
+    border-radius: var(--radius-md);
+    background: #111;
+}
+
+.locked-player {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    margin-bottom: 16px;
+    border-radius: var(--radius-md);
+    background: var(--color-placeholder);
+    color: var(--color-text-muted);
+    text-align: center;
+}
+
+.locked-player strong {
+    color: var(--color-text-strong);
+    font-size: 32px;
+    letter-spacing: 0.05em;
+}
+
+/* Købsboks / Adgangsboks */
+.side-box {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 24px;
+    border: 1.5px solid var(--color-primary);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+}
+
+.side-box h2 {
+    margin: 0;
+    font-size: 20px;
+}
+
+.side-box p {
+    margin: 0;
+}
+
+.buy-option {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 16px;
+    border-radius: var(--radius-sm);
+    background: var(--color-surface-alt);
+}
+
+.buy-option-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 16px;
+}
+
+.buy-option-header span:first-child {
+    font-weight: 600;
+}
+
+.buy-option-header span:last-child {
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.buy-option-text {
+    color: var(--color-text-subtle);
+    font-size: 13px;
+}
+
+.side-box-footer {
+    color: var(--color-text-faint);
+    font-size: 12px;
+}
+
+.speaker-list {
+    margin: 0;
+    padding-left: 20px;
+}
+
+/* ---------- Order summary (checkout / test payment) ---------- */
+.order-line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.order-line p {
+    margin: 0;
+}
+
+.order-line-title {
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.order-line-details {
+    color: var(--color-text-subtle);
+    font-size: 13px;
+}
+
+.order-line-price {
+    font-size: 16px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.order-total {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 16px 0 20px;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.order-total strong {
+    font-size: 20px;
+}
+
+.legal-text {
+    color: var(--color-text-muted);
+    font-size: 13px;
+}
+
+.details-list {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 8px 24px;
+    margin: 0 0 20px;
+}
+
+.details-list dt {
+    color: var(--color-text-muted);
+    font-size: 13px;
+}
+
+.details-list dd {
+    margin: 0;
+}
+
+.form-note {
+    margin: 16px 0 0;
+}
+
+.payment-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.payment-actions form {
+    margin: 0;
+}
+
+/* ---------- Auth pages (log ind / opret konto) ---------- */
+.auth-page {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+}
+
+/* ---------- Tables (Mine køb, admin) ---------- */
+.table-wrapper {
+    overflow-x: auto;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+th,
+td {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--color-border-light);
+    text-align: left;
+    vertical-align: middle;
+}
+
+thead th {
+    background: var(--color-surface-muted);
+    color: #4d4d4d;
+    font-weight: 600;
+}
+
+tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+tfoot th {
+    border-top: 1px solid var(--color-border);
+    border-bottom: 0;
+    background: var(--color-surface-alt);
+}
+
+/* ---------- Sections ---------- */
+.section {
+    margin-top: 32px;
+}
+
+.section h2 {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 16px;
+}
+
+.stack {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* ---------- Search page: year filter (the search field is in the header) ---------- */
+.search-filter {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+}
+
+.search-filter label {
+    margin: 0;
+    font-weight: 600;
+}
+
+.search-filter select {
+    width: auto;
+}
+
+.search-results {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.search-results li {
+    border-bottom: 1px solid var(--color-border-light);
+}
+
+/* The whole result box is clickable: text on the left, picture on the right.
+   The title link covers the box with ::after; speaker links lie on top of it. */
+.search-result {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding: 20px 12px;
+    color: inherit;
+    text-decoration: none;
+    border-radius: var(--radius-sm);
+}
+
+.search-result:hover,
+.search-result:focus-within {
+    background: var(--color-surface-alt);
+}
+
+.search-result-link {
+    color: inherit;
+    text-decoration: none;
+}
+
+.search-result-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-sm);
+}
+
+.search-result-link:hover {
+    color: inherit; /* the whole result box is the link, so the title stays black */
+}
+
+.search-result-link:focus-visible {
+    outline: none;
+}
+
+.search-result-link:focus-visible::after {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
+.search-result .speaker-link {
+    position: relative;
+    z-index: 1;
+}
+
+.search-result-text {
+    flex: 1;
+    min-width: 0;
+}
+
+/* Wraps the picture, so the lock can sit in the middle of it */
+.search-result-picture {
+    position: relative;
+    flex: 0 0 160px;
+    width: 160px;
+    /* Clicks go through to the title link stretched over the box */
+    pointer-events: none;
+}
+
+.search-result-thumbnail {
+    width: 160px;
+}
+
+/* Smaller lock for the search pictures, about the same size compared to the picture as on the front page */
+.lock-badge.lock-badge-small {
+    width: 26px;
+    height: 26px;
+}
+
+.search-result-thumbnail.thumbnail-placeholder {
+    font-size: 24px;
+}
+
+.search-results h2 {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+
+.search-results p {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: 14px;
+}
+
+/* ---------- Admin ---------- */
+.admin-tabs {
+    display: flex;
+    gap: 24px;
+    margin: 0 0 24px;
+    padding: 0;
+    list-style: none;
+}
+
+.admin-tabs a {
+    color: var(--color-text-muted);
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.admin-tabs a:hover,
+.admin-tabs a:focus-visible {
+    color: var(--color-text);
+}
+
+.admin-tabs a[aria-current="page"] {
+    color: var(--color-text);
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 6px;
+}
+
+.admin-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 380px;
+    gap: 32px;
+    align-items: start;
+}
+
+.admin-form {
+    order: 2;
+}
+
+/* ---------- Text pages (terms / privacy) ---------- */
+.text-page {
+    max-width: 760px;
+}
+
+.text-page h2 {
+    margin-top: 28px;
+    font-size: 18px;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 900px) {
+    .video-layout,
+    .admin-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-form {
+        order: 0;
+    }
+
+    /* Not enough room in one line: the search field gets its own full-width line under logo and menu */
+    .header-search {
+        order: 3;
+        flex: 1 1 100%;
+        max-width: none;
+    }
+
+    .site-nav {
+        flex-wrap: wrap;
+    }
+}
+
+@media (max-width: 600px) {
+    :root {
+        --page-gutter: 16px;
+    }
+
+    main {
+        padding-top: 24px;
+    }
+
+    h1,
+    .hero h1 {
+        font-size: 28px;
+    }
+
+    .card {
+        padding: 24px 20px;
+    }
+
+    .site-nav {
+        gap: 16px;
+    }
+
+    /* Smaller picture on phones, so the text keeps enough room */
+    .search-result {
+        gap: 12px;
+    }
+
+    .search-result-picture {
+        flex-basis: 96px;
+        width: 96px;
+    }
+
+    .search-result-thumbnail {
+        width: 96px;
+    }
+}
+
+/* Admin: the edit form for one video (user story #18) */
+.admin-edit-form {
+    max-width: 640px;
+}
+
+/* Admin: sales overview (user story #19) – numbers right-aligned so they line up */
+.sales-table .number {
+    text-align: right;
+}
+
+.sales-table thead th {
+    vertical-align: bottom;
+}
+
+/* The group headings (Enkeltkøb / Årspas / I alt) are centred over their two columns */
+.sales-table thead th[colspan] {
+    text-align: center;
+}
+
+/* ---------- "Mine køb" ---------- */
+
+/* Three numbers at the top */
+.stat-tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin: 8px 0 40px;
+    padding: 0;
+    list-style: none;
+}
+
+.stat-tile {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 20px 24px;
+    border: 1px solid var(--color-border-light);
+    border-radius: 12px;
+    background: var(--color-surface-alt);
+}
+
+.stat-value {
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.stat-label {
+    color: var(--color-text-muted);
+    font-size: 14px;
+}
+
+/* Year passes as dark "tickets" */
+.pass-tickets {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 20px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.pass-ticket {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    height: 100%;
+    padding: 22px 24px 18px;
+    overflow: hidden;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #1a1a1a 0%, #3a3a3a 100%);
+    color: #fff;
+    text-decoration: none;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* The two "punched holes" on the sides, like a real ticket */
+.pass-ticket::before,
+.pass-ticket::after {
+    content: "";
+    position: absolute;
+    bottom: 46px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--color-surface);
+}
+
+.pass-ticket::before {
+    left: -9px;
+}
+
+.pass-ticket::after {
+    right: -9px;
+}
+
+.pass-ticket:hover,
+.pass-ticket:focus-visible {
+    color: #fff;
+    text-decoration: none;
+    transform: translateY(-3px);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+}
+
+.pass-ticket-label {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    opacity: 0.7;
+}
+
+.pass-ticket-year {
+    font-size: 56px;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.02em;
+}
+
+.pass-ticket-title {
+    font-size: 15px;
+    opacity: 0.85;
+}
+
+.pass-ticket-footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 2px dashed rgba(255, 255, 255, 0.25);
+    font-size: 13px;
+    opacity: 0.9;
+}
+
+.pass-ticket-cta {
+    font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pass-ticket,
+    .pass-ticket:hover {
+        transition: none;
+        transform: none;
+    }
+}
+
+/* Purchase history, folded in */
+.purchase-history summary {
+    cursor: pointer;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.purchase-history[open] summary {
+    margin-bottom: 16px;
+}
+
+/* Nothing bought yet */
+.empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 32px;
+    border: 1px dashed var(--color-border);
+    border-radius: 12px;
+}
+
+.empty-state p {
+    margin: 0;
+}
+
+.empty-state .button {
+    margin-top: 8px;
+}
+
+.empty-state-title {
+    font-size: 18px;
+    font-weight: 700;
+}
+
+/* ---------- Speaker profile (speaker.html) ----------
+   Inspired by a player profile on a sports site: a dark card with picture, name and key numbers,
+   a row of "trophies" (one per Folkemøde) and the videos grouped by year. */
+.speaker-card {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    margin-top: 8px;
+    padding: 32px;
+    border-radius: 14px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border-light);
+    color: var(--color-text);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+}
+
+/* Small "Taler" tag in the corner */
+.speaker-card-label {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: var(--color-surface-muted);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.speaker-card-photo {
+    flex: 0 0 160px;
+    width: 160px;
+    height: 160px;
+    overflow: hidden;
+    border: 3px solid var(--color-border-light);
+    border-radius: 50%;
+    background: var(--color-placeholder);
+}
+
+.speaker-card-photo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.speaker-card-default {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    color: var(--color-placeholder-icon);
+}
+
+.speaker-card-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.speaker-card-info h1 {
+    margin: 0 0 4px;
+    color: var(--color-text);
+    font-size: 40px;
+    line-height: 1.1;
+}
+
+.speaker-card-role {
+    margin: 0 0 20px;
+    color: var(--color-text-muted);
+    font-size: 16px;
+}
+
+/* Key numbers as label/value pairs, like age and team on a player card */
+.speaker-card-facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 12px;
+    margin: 0;
+}
+
+.speaker-card-facts div {
+    padding: 10px 14px;
+    border-radius: var(--radius-md);
+    background: var(--color-surface-alt);
+}
+
+.speaker-card-facts dt {
+    color: var(--color-text-subtle);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.speaker-card-facts dd {
+    margin: 2px 0 0;
+    font-size: 22px;
+    font-weight: 700;
+}
+
+/* One badge per Folkemøde; scrolls sideways if there are many */
+.speaker-years {
+    display: flex;
+    gap: 12px;
+    margin: 20px 0 8px;
+    padding-bottom: 4px;
+    overflow-x: auto;
+}
+
+.speaker-year-badge {
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    align-items: center;
+    min-width: 96px;
+    padding: 10px 16px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    color: inherit;
+    text-decoration: none;
+    transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.speaker-year-badge:hover,
+.speaker-year-badge:focus-visible {
+    color: inherit; /* a box, so the text stays black instead of link blue */
+    border-color: var(--color-primary);
+    transform: translateY(-2px);
+}
+
+.speaker-year-badge-year {
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.speaker-year-badge-count {
+    color: var(--color-text-muted);
+    font-size: 12px;
+}
+
+.speaker-bio {
+    max-width: 720px;
+    margin: 24px 0 0;
+}
+
+.speaker-bio h2 {
+    font-size: 18px;
+    margin-bottom: 6px;
+}
+
+.speaker-bio p {
+    margin: 0;
+    color: var(--color-text-muted);
+}
+
+.speaker-year {
+    padding: 32px 0;
+    border-bottom: 1px solid var(--color-border-light);
+    scroll-margin-top: 80px;
+}
+
+.speaker-year h2 {
+    margin-bottom: 16px;
+}
+
+@media (max-width: 700px) {
+    .speaker-card {
+        flex-direction: column;
+        text-align: center;
+        padding: 40px 20px 24px;
+    }
+
+    .speaker-card-photo {
+        flex-basis: auto;
+        width: 120px;
+        height: 120px;
+    }
+
+    .speaker-card-info h1 {
+        font-size: 30px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .speaker-year-badge {
+        transition: none;
+    }
+
+    .speaker-year-badge:hover,
+    .speaker-year-badge:focus-visible {
+        transform: none;
+    }
+}
+
+/* ---------- All speakers (speakers.html) ----------
+   Like the player archive on a sports site: the alphabet as a row of small boxes,
+   and white cards on a light grey background with the picture/silhouette in the bottom right corner. */
+.letter-filter {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0 0 24px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    background: var(--color-surface);
+}
+
+.letter-filter a,
+.letter-filter span {
+    display: inline-flex;
+    flex: 1 0 auto;
+    align-items: center;
+    justify-content: center;
+    min-width: 30px;
+    height: 34px;
+    padding: 0 6px;
+    border-right: 1px solid var(--color-border-light);
+    font-size: 13px;
+    text-decoration: none;
+}
+
+.letter-filter a {
+    color: var(--color-text);
+}
+
+.letter-filter a:hover,
+.letter-filter a:focus-visible {
+    color: var(--color-text);
+    background: var(--color-surface-alt);
+}
+
+/* The chosen letter (or "Alle") is dark, like the chosen year on the front page */
+.letter-filter a.is-selected {
+    background: var(--color-primary);
+    color: #fff;
+    font-weight: 600;
+}
+
+.letter-filter .is-empty {
+    color: var(--color-text-faint);
+    opacity: 0.5;
+}
+
+.speaker-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 12px;
+    margin: 0;
+    padding: 12px;
+    border-radius: var(--radius-md);
+    background: var(--color-surface-muted);
+    list-style: none;
+}
+
+/* One speaker: name, title and number of videos on the left, picture in the bottom right corner */
+.speaker-tile {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    height: 100%;
+    min-height: 128px;
+    padding: 18px 0 0 18px;
+    overflow: hidden;
+    background: var(--color-surface);
+    color: inherit;
+    text-decoration: none;
+    transition: box-shadow 0.15s ease;
+}
+
+.speaker-tile:hover,
+.speaker-tile:focus-visible {
+    color: inherit; /* a box, so the name stays black instead of link blue */
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+.speaker-tile-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding-bottom: 18px;
+}
+
+.speaker-tile-name {
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.speaker-tile-role {
+    margin-top: 4px;
+    color: var(--color-text-muted);
+    font-size: 14px;
+}
+
+.speaker-tile-count {
+    margin-top: 6px;
+    color: var(--color-text-subtle);
+    font-size: 13px;
+}
+
+.speaker-tile-photo {
+    flex: 0 0 104px;
+    align-self: flex-end;
+    width: 104px;
+    height: 116px;
+    object-fit: cover;
+    object-position: top;
+}
+
+/* Black silhouette, standing on the bottom edge of the card */
+.speaker-tile-default {
+    display: flex;
+    align-items: flex-end;
+    color: #111;
+}
+
+.speaker-tile-default svg {
+    display: block;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .speaker-tile {
+        transition: none;
+    }
+}
+
+/* ---------- Admin: choose speaker profiles for a video (admin/speaker-picker.html) ---------- */
+.speaker-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0 0 8px;
+    padding: 0;
+    list-style: none;
+}
+
+.speaker-chips:not(:has(li)) {
+    display: none;
+}
+
+/* One chosen speaker: a dark pill with the name and an × to remove it */
+.speaker-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 4px 4px 12px;
+    border-radius: 999px;
+    background: var(--color-primary);
+    color: #fff;
+    font-size: 14px;
+}
+
+.speaker-chip-remove {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.2);
+    color: #fff;
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.speaker-chip-remove:hover,
+.speaker-chip-remove:focus-visible {
+    background: rgba(255, 255, 255, 0.4);
+}
+
+.speaker-picker-search {
+    position: relative;
+}
+
+.speaker-picker-search .speaker-picker-input {
+    width: 100%;
+}
+
+.speaker-options {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    z-index: 20;
+    max-height: 260px;
+    margin: 0;
+    padding: 4px 0;
+    overflow-y: auto;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+    list-style: none;
+}
+
+.speaker-option {
+    display: flex;
+    flex-direction: column;
+    padding: 8px 12px;
+    cursor: pointer;
+}
+
+.speaker-option:hover,
+.speaker-option.is-active {
+    background: var(--color-surface-alt);
+}
+
+.speaker-option[hidden],
+.speaker-options-empty[hidden] {
+    display: none;
+}
+
+.speaker-option-name {
+    font-weight: 600;
+}
+
+.speaker-option-role {
+    color: var(--color-text-muted);
+    font-size: 13px;
+}
+
+.speaker-options-empty {
+    padding: 8px 12px;
+    color: var(--color-text-muted);
+    font-size: 14px;
+}
+
+/* ---------- Hover card for speaker names (static/js/speaker-card.js, inspired by HLTV) ---------- */
+.speaker-hovercard {
+    position: absolute;
+    z-index: 1000;
+    width: 330px;
+    max-width: calc(100vw - 16px);
+    padding: 14px;
+    border-radius: 10px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border-light);
+    color: var(--color-text);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.15);
+    cursor: pointer;
+    animation: speaker-hovercard-in 0.12s ease-out;
+}
+
+@keyframes speaker-hovercard-in {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: none; }
+}
+
+.speaker-hovercard-inner {
+    display: grid;
+    grid-template-columns: 64px 1fr;
+    gap: 12px;
+    align-items: center;
+}
+
+.speaker-hovercard-photo img,
+.speaker-hovercard-default {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: var(--color-placeholder);
+    color: var(--color-placeholder-icon);
+    overflow: hidden;
+}
+
+.speaker-hovercard-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.speaker-hovercard-label {
+    align-self: flex-start;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: var(--color-surface-muted);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.speaker-hovercard-name {
+    font-size: 17px;
+    line-height: 1.25;
+}
+
+.speaker-hovercard-role {
+    color: var(--color-text-muted);
+    font-size: 13px;
+    line-height: 1.3;
+}
+
+.speaker-hovercard-facts {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin: 0;
+}
+
+.speaker-hovercard-facts div {
+    padding: 6px 4px;
+    border-radius: var(--radius-sm);
+    background: var(--color-surface-alt);
+    text-align: center;
+}
+
+.speaker-hovercard-facts dt {
+    color: var(--color-text-subtle);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+}
+
+.speaker-hovercard-facts dd {
+    margin: 2px 0 0;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+/* ---------- Speaker accounts: "Min konto", "Mine foredrag" and "Gør krav på profilen" ---------- */
+.badge-linked {
+    background: var(--color-success-bg);
+    color: var(--color-success);
+}
+
+.badge-warning {
+    background: #FDF1DC;
+    color: #8A5A00;
+}
+
+/* "Er det dig?" under the speaker card on the profile page */
+.claim-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-top: 16px;
+    padding: 16px 20px;
+    border: 1px solid var(--color-border-light);
+    border-radius: 12px;
+    background: var(--color-surface);
+}
+
+.claim-box p {
+    margin: 0;
+}
+
+.account-card,
+.linked-account {
+    max-width: 720px;
+    margin-bottom: 24px;
+}
+
+.account-facts {
+    display: grid;
+    gap: 14px;
+    margin: 0 0 16px;
+}
+
+.account-facts dt {
+    color: var(--color-text-muted);
+    font-size: 13px;
+}
+
+.account-facts dd {
+    margin: 2px 0 0;
+    font-weight: 600;
+}
+
+.stat-value-text {
+    font-size: 22px;
+}
+
+/* A box with more than one paragraph, e.g. "Bekræft din e-mail" on the login page */
+.error-box p {
+    margin: 0;
+}
+
+.error-box p + p {
+    margin-top: 6px;
+}
+
+/* ---------- Notifications: red dot on the profile icon and in the menu, and the "Notifikationer" page ---------- */
+.notification-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: #D93025;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+/* In the top right corner of the round profile icon, with a white ring so it stands out */
+.profile-badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    box-shadow: 0 0 0 2px #fff;
+}
+
+.auth-links .profile-dropdown-links a.profile-link-with-badge {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.notification-list {
+    display: grid;
+    gap: 10px;
+    max-width: 760px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.notification-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px 20px;
+    border: 1px solid var(--color-border-light);
+    border-radius: 12px;
+    background: var(--color-surface);
+}
+
+.notification-unread {
+    border-color: #BFD8E3; /* light version of the logo colour: "new", not "error" */
+    background: #F1F7FA;
+}
+
+.notification-dot {
+    flex: none;
+    width: 10px;
+    height: 10px;
+    margin-top: 6px;
+    border-radius: 50%;
+    background: #1F5F7A; /* the logo colour */
+}
+
+.notification-content p {
+    margin: 0;
+}
+
+.notification-content .notification-message {
+    margin-top: 4px;
+}
+
+.notification-content .notification-meta {
+    margin-top: 8px;
+    color: var(--color-text-muted);
+    font-size: 13px;
+}
+
+/* The red dot after "Anmodninger" on the admin tabs */
+.tab-badge {
+    min-width: 18px;
+    height: 18px;
+    margin-left: 4px;
+    padding: 0 5px;
+    font-size: 11px;
+    vertical-align: 1px;
+}
+
+/* Blue check mark for a verified speaker (fragments/verified :: check). Scales with the font size of the name. */
+.verified-check {
+    display: inline-block;
+    width: 0.95em;
+    height: 0.95em;
+    margin-left: 0.3em;
+    color: #1D9BF0;
+    vertical-align: -0.1em;
+    line-height: 0;
+}
+
+.verified-check svg {
+    width: 100%;
+    height: 100%;
+}
+
+.speaker-card-info h1 .verified-check {
+    width: 0.7em;
+    height: 0.7em;
+    vertical-align: 0;
+}
+
+.badge-verified {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: 6px;
+    background: #E8F4FD;
+    color: #0B5394;
+}
+
+.badge-verified .verified-check {
+    margin-left: 0;
+}
+
+/* Comments under a video (video-playback.html), like on YouTube */
+.comments {
+    margin-top: 32px;
+    max-width: 960px;
+}
+
+.comments h2 {
+    margin: 0 0 16px;
+    font-size: 20px;
+}
+
+.comment-form,
+.comment {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+}
+
+.comment-form {
+    margin-bottom: 28px;
+}
+
+.comment-avatar {
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    font-size: 16px;
+}
+
+.comment-form-body,
+.comment-body {
+    flex: 1;
+    min-width: 0;
+}
+
+.comment-form textarea {
+    width: 100%;
+    min-height: 0;
+    resize: vertical;
+}
+
+.comment-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 8px;
+}
+
+.comment-list {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.comment-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 4px;
+    font-size: 14px;
+}
+
+.comment-author {
+    color: var(--color-text-strong);
+}
+
+.comment-speaker-badge {
+    margin-left: 0;
+    background: #E8F4FD;
+    color: #0B5394;
+}
+
+.comment-time {
+    font-size: 13px;
+}
+
+.comment-text {
+    margin: 0;
+    white-space: pre-line; /* keep the line breaks the user wrote */
+    overflow-wrap: anywhere;
+}
+
+/* The row under a comment: like, "Svar", "Rapportér" and "Slet" */
+.comment-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 4px 6px;
+    margin-top: 6px;
+}
+
+.comment-actions form {
+    margin: 0;
+}
+
+.comment-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 32px;
+    padding: 4px 10px;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: var(--color-text-strong);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+}
+
+.comment-action::-webkit-details-marker {
+    display: none;
+}
+
+.comment-action:hover,
+.comment-action:focus-visible,
+details[open] > .comment-action {
+    background: var(--color-surface-alt);
+}
+
+.comment-like.is-liked {
+    color: #1F5F7A; /* the logo colour */
+}
+
+.comment-delete:hover,
+.comment-delete:focus-visible {
+    color: #D93025;
+}
+
+.comment-reported {
+    align-self: center;
+    padding: 0 10px;
+    font-size: 13px;
+}
+
+/* "Svar" and "Rapportér" open below the row and take the full width */
+.comment-reply[open],
+.comment-report[open] {
+    flex-basis: 100%;
+}
+
+.comment-reply-form,
+.comment-report-form {
+    margin-top: 8px;
+}
+
+.comment-reply-form textarea {
+    width: 100%;
+    resize: vertical;
+}
+
+.comment-report-form {
+    max-width: 420px;
+    padding: 14px 16px;
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    background: #fff;
+}
+
+.comment-report-form fieldset {
+    margin: 0 0 12px;
+    padding: 0;
+    border: 0;
+}
+
+.comment-report-form legend {
+    margin-bottom: 8px;
+    font-weight: 600;
+}
+
+.comment-report-form label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 3px 0;
+    font-weight: 400;
+}
+
+/* Replies are indented under the comment, like on YouTube */
+.comment-replies {
+    margin-top: 16px;
+    gap: 16px;
+}
+
+.comment-replies .comment-avatar {
+    width: 32px;
+    height: 32px;
+    font-size: 14px;
+}
+
+/* Admin: reported comments */
+.report-comment-text {
+    max-width: 420px;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.report-reasons {
+    margin: 4px 0;
+    padding-left: 18px;
+}

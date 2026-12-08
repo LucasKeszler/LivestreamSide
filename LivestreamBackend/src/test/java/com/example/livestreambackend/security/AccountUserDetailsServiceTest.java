@@ -30,6 +30,9 @@ class AccountUserDetailsServiceTest {
         assertThat(user.getUsername()).isEqualTo("admin@example.com");
         assertThat(user.getPassword()).isEqualTo("hash");
         assertThat(user.getAuthorities()).extracting(GrantedAuthority::getAuthority).containsExactly("ROLE_ADMIN");
+        // The name comes along, so the header can show it without a database lookup
+        assertThat(user).isInstanceOf(AccountUserDetails.class);
+        assertThat(((AccountUserDetails) user).getDisplayName()).isEqualTo("Admin");
     }
 
     @Test
@@ -38,5 +41,16 @@ class AccountUserDetailsServiceTest {
 
         assertThatThrownBy(() -> service.loadUserByUsername("ukendt@example.com"))
                 .isInstanceOf(UsernameNotFoundException.class);
+    }
+
+    @Test
+    void loadUser_isDisabledUntilTheEmailIsVerified() {
+        Account account = new Account("ny@example.com", "Ny", "hash", Role.USER);
+        when(accountRepository.findByEmail("ny@example.com")).thenReturn(Optional.of(account));
+
+        assertThat(service.loadUserByUsername("ny@example.com").isEnabled()).isFalse();
+
+        account.markEmailVerified(java.time.LocalDateTime.of(2026, 12, 7, 12, 0));
+        assertThat(service.loadUserByUsername("ny@example.com").isEnabled()).isTrue();
     }
 }

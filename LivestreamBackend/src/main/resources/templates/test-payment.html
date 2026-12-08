@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="da" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Testbetaling</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="icon" type="image/svg+xml" th:href="@{/images/logo.svg}">
+</head>
+<body>
+<header th:replace="~{fragments/header :: header}"></header>
+
+<main>
+    <!--
+        Testbetalingsside (wireframe 6: Bekræft køb).
+        Spiller betalingsudbyderens rolle, indtil Stripe kobles på (se FakePaymentProvider).
+        Model: "purchase" (Purchase) – sættes af TestPaymentController.
+    -->
+    <section class="card card-medium">
+        <p class="notice"><strong>Testbetaling:</strong> Der bliver ikke trukket rigtige penge.</p>
+
+        <h1>Betaling</h1>
+
+        <dl class="order-summary details-list">
+            <dt>Produkt</dt>
+            <dd th:if="${purchase.video != null}">
+                Video: <span th:text="${purchase.video.title}">Klimadebat</span>
+                (<span th:text="${purchase.video.event.title}">Folkemødet 2026</span>)
+            </dd>
+            <dd th:if="${purchase.event != null}">
+                Årspas: <span th:text="${purchase.event.title}">Folkemødet 2026</span>
+                – adgang til alle videoer fra dette år
+            </dd>
+
+            <dt>Pris</dt>
+            <dd th:text="${#numbers.formatDecimal(purchase.amount, 1, 'POINT', 2, 'COMMA')} + ' kr. inkl. moms'">49,00
+                kr. inkl. moms
+            </dd>
+
+            <dt>Betalingsreference</dt>
+            <dd><code th:text="${purchase.paymentReference}">fakePayment_…</code></dd>
+        </dl>
+
+        <!-- Kun et PENDING-køb kan betales eller annulleres (se state machine) -->
+        <div th:if="${purchase.status.name() == 'PENDING'}" class="payment-actions">
+            <form th:action="@{/test-payment/{ref}/pay(ref=${purchase.paymentReference})}" method="post">
+                <button type="submit">Betal (test)</button>
+            </form>
+            <form th:action="@{/test-payment/{ref}/cancel(ref=${purchase.paymentReference})}" method="post">
+                <button type="submit" class="button-secondary">Annullér</button>
+            </form>
+        </div>
+
+        <p th:unless="${purchase.status.name() == 'PENDING'}" class="info">
+            Dette køb er ikke længere aktivt (status: <span th:text="${purchase.status}">PAID</span>).
+            <a th:href="@{/}">Tilbage til forsiden</a>
+        </p>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>

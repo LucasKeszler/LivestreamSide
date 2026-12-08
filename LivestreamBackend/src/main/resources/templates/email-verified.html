@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="da" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>E-mail bekræftet – DemokratipiloterneTV</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="icon" type="image/svg+xml" th:href="@{/images/logo.svg}">
+</head>
+<body>
+<header th:replace="~{fragments/header :: header}"></header>
+
+<main class="auth-page">
+    <section class="card card-narrow">
+        <!-- Shown after a valid "Bekræft din e-mail" link (EmailVerificationController) -->
+        <h1>Din e-mail er bekræftet</h1>
+        <p class="success">Tak! Din e-mail er nu bekræftet.</p>
+        <p>Du kan nu logge ind. Er du taler på Folkemødet, og har vi din e-mail på din talerprofil, er din konto
+            også koblet til profilen. Du finder dine foredrag under <strong>"Mine foredrag"</strong> i profilmenuen
+            øverst til højre.</p>
+        <p sec:authorize="isAnonymous()"><a class="button button-block" th:href="@{/login}">Log ind</a></p>
+        <p sec:authorize="isAuthenticated()"><a class="button button-block" th:href="@{/my-talks}">Gå til Mine foredrag</a></p>
+        <p class="card-footer"><a th:href="@{/}">Til forsiden</a></p>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>

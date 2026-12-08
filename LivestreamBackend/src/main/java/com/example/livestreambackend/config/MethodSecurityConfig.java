@@ -6,7 +6,7 @@ import org.springframework.security.config.annotation.method.configuration.Enabl
 /**
  * Slår @PreAuthorize til, så adgang kan styres direkte på controllere og services,
  * fx @PreAuthorize("hasRole('ADMIN')").
- *
+ * <p>
  * Ligger i sin egen klasse, så features kan beskytte deres egne sider
  * uden at alle skal rette i SecurityConfig samtidig.
  */

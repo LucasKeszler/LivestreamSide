@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="da" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Testafspiller</title>
+</head>
+<!-- Shown inside the iframe on the playback page. Plays the part of the hosting service's player. -->
+<body style="margin:0;height:100vh;background:#111;color:#eee;font-family:sans-serif;display:flex;align-items:center;justify-content:center;text-align:center">
+<div>
+    <p style="font-size:3rem;margin:0">▶</p>
+    <p><strong>Testafspiller</strong> – her afspilles videoen, når en videotjeneste er valgt.</p>
+    <p>Video: <code th:text="${reference}">ref</code></p>
+    <p>Linket udløber <span th:text="${#temporals.format(expiresAt, 'dd-MM-yyyy HH:mm')}">01-07-2026 14:30</span> (UTC)
+    </p>
+</div>
+</body>
+</html>

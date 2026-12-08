@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="da" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!--
+    Suggestions under the search field in the header, shown while typing.
+    Returned alone by GET /search?suggest&q=... (VideoSearchController) and inserted by header-search.js.
+    Model: "speakers" (List<SpeakerSuggestion>), "results" (List<VideoSearchResult>) and "access" (VideoAccess).
+    Grouped like a sports site's search: first matching speakers (picture + name), then videos (at most 8).
+    Enter in the field opens all results, so there is no "show all" link here.
+-->
+<div th:fragment="suggestions" class="search-suggestions-list">
+    <p class="search-suggestions-empty" th:if="${speakers.isEmpty() and results.isEmpty()}">
+        Ingen videoer eller talere matcher din søgning.
+    </p>
+
+    <th:block th:unless="${speakers.isEmpty()}">
+        <p class="search-suggestions-heading" id="suggestions-speakers">Talere</p>
+        <ul role="listbox" aria-labelledby="suggestions-speakers">
+            <!-- A speaker opens their profile with all their videos -->
+            <li th:each="speaker : ${speakers}" role="none">
+                <a class="search-suggestion" th:href="@{/speakers/{id}(id=${speaker.id})}" role="option">
+                    <img th:if="${speaker.photoUrl}" th:src="${speaker.photoUrl}" alt=""
+                         class="speaker-avatar" width="36" height="36" loading="lazy">
+                    <!-- Default picture when the speaker has none -->
+                    <span th:unless="${speaker.photoUrl}" class="speaker-avatar speaker-avatar-default"
+                          aria-hidden="true">
+                        <svg viewBox="0 2 24 22" width="32" height="30" focusable="false">
+                            <path fill="currentColor"
+                                  d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm0 2c-4.4 0-8 2.2-8 5v1h16v-1c0-2.8-3.6-5-8-5z"/>
+                        </svg>
+                    </span>
+                    <span class="search-suggestion-text">
+                        <span class="search-suggestion-title"><span th:text="${speaker.name}">Mette Hansen</span><th:block th:if="${speaker.verified}"><span th:replace="~{fragments/verified :: check}"></span></th:block></span>
+                        <span class="search-suggestion-meta"
+                              th:text="${speaker.videoCount == 1} ? '1 video' : ${speaker.videoCount} + ' videoer'">3 videoer</span>
+                    </span>
+                </a>
+            </li>
+        </ul>
+    </th:block>
+
+    <th:block th:unless="${results.isEmpty()}">
+        <p class="search-suggestions-heading" id="suggestions-videos">Videoer</p>
+        <ul role="listbox" aria-labelledby="suggestions-videos">
+            <li th:each="video, iter : ${results}" th:if="${iter.index < 8}" role="none"
+                th:with="owned=${access.canWatch(video.id, video.eventId)},
+                         link=${owned and video.available}
+                             ? @{/videos/{id}/watch(id=${video.id})}
+                             : @{/videos/{id}(id=${video.id})}">
+                <a class="search-suggestion" th:href="${link}" role="option">
+                    <span class="search-suggestion-picture">
+                        <img th:if="${video.thumbnailUrl}" th:src="${video.thumbnailUrl}" alt=""
+                             class="thumbnail" width="80" height="45" loading="lazy">
+                        <span th:unless="${video.thumbnailUrl}" class="thumbnail thumbnail-placeholder"
+                              aria-hidden="true" th:text="${owned} ? '▶' : ''">▶</span>
+                        <span th:unless="${owned}" class="lock-badge lock-badge-tiny">
+                            <svg viewBox="0 0 24 24" width="8" height="8" aria-hidden="true" focusable="false">
+                                <path fill="currentColor"
+                                      d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3H9z"/>
+                            </svg>
+                            <span class="visually-hidden">Låst</span>
+                        </span>
+                    </span>
+                    <span class="search-suggestion-text">
+                        <span class="search-suggestion-title" th:text="${video.title}">Klimadebat</span>
+                        <span class="search-suggestion-meta">
+                            <span th:text="${video.eventTitle}">Folkemødet 2026</span>
+                            <th:block th:unless="${video.speakerNames.isEmpty()}">
+                                · <span th:text="${#strings.listJoin(video.speakerNames, ', ')}">Navn</span>
+                            </th:block>
+                        </span>
+                    </span>
+                </a>
+            </li>
+        </ul>
+    </th:block>
+</div>
+
+</body>
+</html>

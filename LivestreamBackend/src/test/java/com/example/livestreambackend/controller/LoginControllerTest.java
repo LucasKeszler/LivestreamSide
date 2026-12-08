@@ -48,8 +48,11 @@ class LoginControllerTest {
     @BeforeEach
     void setUp() {
         Account account = new Account("mads@example.com", "Mads", passwordEncoder.encode("hemmelig123"), Role.USER);
+        account.markEmailVerified(java.time.LocalDateTime.of(2026, 12, 1, 9, 0));
+        Account unverified = new Account("ny@example.com", "Ny", passwordEncoder.encode("hemmelig123"), Role.USER);
         when(accountRepository.findByEmail(anyString())).thenReturn(Optional.empty());
         when(accountRepository.findByEmail("mads@example.com")).thenReturn(Optional.of(account));
+        when(accountRepository.findByEmail("ny@example.com")).thenReturn(Optional.of(unverified));
     }
 
     @Test
@@ -90,5 +93,19 @@ class LoginControllerTest {
         mockMvc.perform(post("/logout").with(user("mads@example.com")).with(csrf()))
                 .andExpect(redirectedUrl("/login?logout"))
                 .andExpect(unauthenticated());
+    }
+
+    @Test
+    void unverifiedEmail_cannotLogIn_andIsSentToTheVerifyMessage() throws Exception {
+        mockMvc.perform(formLogin("/login").userParameter("email").user("ny@example.com").password("hemmelig123"))
+                .andExpect(redirectedUrl("/login?unverified"))
+                .andExpect(unauthenticated());
+    }
+
+    @Test
+    void loginPage_withUnverified_explains_andLinksToANewLink() throws Exception {
+        mockMvc.perform(get("/login").param("unverified", ""))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Du skal bekræfte din e-mail, før du kan logge ind")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("href=\"/verify-email/resend\"")));
     }
 }

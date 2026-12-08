@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="da" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${playback.title}">Afspil video</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="icon" type="image/svg+xml" th:href="@{/images/logo.svg}">
+</head>
+<body>
+<header th:replace="~{fragments/header :: header}"></header>
+
+<main>
+    <!-- Wireframe 3 (ingen adgang) and 4 (har adgang) -->
+    <!-- ?paid: the customer comes straight from the payment page -->
+    <p class="success" th:if="${param.paid}">Tak for dit køb! Du har nu adgang, og kvitteringen er sendt til din
+        e-mail.</p>
+    <p class="breadcrumb">
+        <a th:href="@{/}">Videoer</a> /
+        <span th:text="${playback.eventTitle}">Folkemødet 2026</span> /
+        <a th:href="@{/videos/{id}(id=${playback.videoId})}" th:text="${playback.title}">Videotitel</a>
+    </p>
+
+    <div class="video-layout">
+        <div>
+            <!-- Has access and the video is uploaded: show the player with the signed link -->
+            <iframe th:if="${playback.playbackUrl}" class="player-frame"
+                    th:src="${playback.playbackUrl}" th:title="${playback.title}"
+                    width="960" height="540" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+
+            <!-- Has access, but the file has not been uploaded yet -->
+            <div th:if="${playback.hasAccess and !playback.available}" class="locked-player not-available">
+                <p>Du har adgang til videoen, men den er ikke lagt op endnu. Kom tilbage senere.</p>
+            </div>
+
+            <!-- No access: locked player (no player, no link) -->
+            <div th:unless="${playback.hasAccess}" class="locked-player" role="img" aria-label="Låst video">
+                <strong>LÅST</strong>
+                <span>Køb videoen eller årspasset for at se den</span>
+            </div>
+
+            <h1 th:text="${playback.title}">Videotitel</h1>
+            <p class="video-meta" th:text="${playback.eventTitle}">Folkemødet 2026</p>
+
+            <!-- Comments, like on YouTube. Only users with access to the video see and write them. -->
+            <section th:if="${comments != null and comments.canComment}" id="comments" class="comments"
+                     aria-labelledby="comments-heading">
+                <h2 id="comments-heading" th:text="${comments.countLabel}">12 kommentarer</h2>
+
+                <p class="success" th:if="${param.reported}">Tak! Vi har modtaget din rapportering, og en administrator
+                    kigger på kommentaren.</p>
+                <p class="error" th:if="${param.reportMissingReason}">Vælg en grund for at rapportere kommentaren.</p>
+
+                <form class="comment-form" method="post" th:action="@{/videos/{id}/comments(id=${comments.videoId})}">
+                    <span class="profile-avatar comment-avatar" aria-hidden="true"
+                          th:text="${currentUserName != null and !#strings.isEmpty(currentUserName)} ? ${#strings.toUpperCase(#strings.substring(currentUserName, 0, 1))} : '?'">M</span>
+                    <div class="comment-form-body">
+                        <label for="comment-text" class="visually-hidden">Skriv en kommentar</label>
+                        <textarea id="comment-text" name="text" rows="2" maxlength="1000" required
+                                  placeholder="Skriv en kommentar …"
+                                  th:text="${commentError != null and commentForm.parentId == null} ? ${commentForm.text} : ''"></textarea>
+                        <p class="error" th:if="${commentError != null and commentForm.parentId == null}"
+                           th:text="${commentError}">Skriv en kommentar</p>
+                        <div class="comment-form-actions">
+                            <button type="submit" class="button">Kommentér</button>
+                        </div>
+                    </div>
+                </form>
+
+                <p class="muted" th:if="${comments.comments.isEmpty()}">Ingen kommentarer endnu. Skriv den første!</p>
+
+                <ol class="comment-list" th:unless="${comments.comments.isEmpty()}">
+                    <th:block th:each="comment : ${comments.comments}">
+                        <li th:replace="~{fragments/comment :: item(${comment}, ${comments})}"></li>
+                    </th:block>
+                </ol>
+            </section>
+        </div>
+
+        <!-- Adgangsboks -->
+        <aside th:if="${playback.hasAccess}" class="side-box">
+            <h2>✓ Du har adgang</h2>
+            <p class="access-type muted" th:switch="${playback.accessType.name()}">
+                <span th:case="'YEAR_PASS'">Via årspas <span th:text="${playback.year}">2026</span></span>
+                <span th:case="'SINGLE_VIDEO'">Via enkeltkøb</span>
+                <span th:case="'ADMIN'">Som administrator (gratis)</span>
+            </p>
+            <a class="button button-secondary button-block" th:href="@{/}">Tilbage til videoerne</a>
+        </aside>
+
+        <!-- Købsboks: the two ways to buy -->
+        <aside th:unless="${playback.hasAccess}" class="side-box locked">
+            <h2>Køb adgang</h2>
+
+            <div class="buy-option">
+                <div class="buy-option-header"><span>Kun denne video</span></div>
+                <p class="buy-option-text">Se videoen så tit du vil</p>
+                <a class="button button-block" th:href="@{/checkout/video/{id}(id=${playback.videoId})}">Køb video</a>
+            </div>
+
+            <div class="buy-option">
+                <div class="buy-option-header">
+                    <span>Årspas <span th:text="${playback.year}">2026</span></span>
+                </div>
+                <p class="buy-option-text">Alle videoer fra <span
+                        th:text="${playback.eventTitle}">Folkemødet 2026</span></p>
+                <a class="button button-secondary button-block"
+                   th:href="@{/checkout/year-pass/{id}(id=${playback.eventId})}">
+                    Køb årspas <span th:text="${playback.year}">2026</span>
+                </a>
+            </div>
+
+            <p class="side-box-footer">Engangsbetaling</p>
+        </aside>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<!-- Enter sends a comment, Shift+Enter makes a new line -->
+<script th:src="@{/js/comment-enter.js}" defer></script>
+</body>
+</html>

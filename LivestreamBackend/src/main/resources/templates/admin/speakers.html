@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="da" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Admin – Talere</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="icon" type="image/svg+xml" th:href="@{/images/logo.svg}">
+</head>
+<body>
+<header th:replace="~{fragments/header :: header}"></header>
+<main>
+    <!--
+        Admin: speaker profiles (AdminSpeakerController). A profile is created here first;
+        afterwards it can be chosen in the search field when a video is added.
+        Model: "form" (SpeakerForm) and "speakers" (List<AdminSpeakerRow>).
+    -->
+    <h1>Admin</h1>
+    <ul class="admin-tabs">
+        <li><a th:href="@{/admin/videos}">Videoer</a></li>
+        <li><a th:href="@{/admin/speakers}" aria-current="page">Talere</a></li>
+        <li><a th:href="@{/admin/speaker-claims}">Anmodninger <span class="notification-badge tab-badge" th:if="${pendingClaimCount > 0}" th:text="${pendingClaimCount > 9} ? '9+' : ${pendingClaimCount}">1</span><span class="visually-hidden" th:if="${pendingClaimCount > 0}"> venter</span></a></li>
+        <li><a th:href="@{/admin/comment-reports}">Rapporteringer <span class="notification-badge tab-badge" th:if="${reportedCommentCount > 0}" th:text="${reportedCommentCount > 9} ? '9+' : ${reportedCommentCount}">1</span><span class="visually-hidden" th:if="${reportedCommentCount > 0}"> venter</span></a></li>
+        <li><a th:href="@{/admin/events}">Events</a></li>
+        <li><a th:href="@{/admin/sales}">Salg</a></li>
+    </ul>
+
+    <p class="success" th:if="${param.created}">Taleren er oprettet og kan nu vælges, når du tilføjer en video.</p>
+    <p class="success" th:if="${param.updated}">Taleren er gemt.</p>
+
+    <div class="admin-layout">
+        <section class="admin-form">
+            <h2>Opret taler</h2>
+            <!-- th:action adds the CSRF token automatically -->
+            <form class="card" th:action="@{/admin/speakers}" th:object="${form}" method="post" novalidate>
+                <div th:replace="~{admin/speaker-fields :: fields}"></div>
+                <button type="submit">Opret taler</button>
+            </form>
+        </section>
+
+        <section>
+            <h2>Eksisterende talere</h2>
+            <p th:if="${#lists.isEmpty(speakers)}">Der er ingen talere endnu.</p>
+
+            <div class="table-wrapper">
+                <table th:unless="${#lists.isEmpty(speakers)}">
+                    <thead>
+                    <tr>
+                        <th>Navn</th>
+                        <th>Titel</th>
+                        <th>Videoer</th>
+                        <th>Konto</th>
+                        <th><span class="visually-hidden">Handlinger</span></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="speaker : ${speakers}">
+                        <td><a class="admin-speaker-link" th:href="@{/speakers/{id}(id=${speaker.id})}" th:text="${speaker.name}">Anna Holm</a>
+                        </td>
+                        <td th:text="${speaker.role.isEmpty()} ? '–' : ${speaker.role}">Klimaforsker</td>
+                        <td th:text="${speaker.videoCount}">2</td>
+                        <td>
+                            <span class="badge badge-linked" th:if="${speaker.linked}"
+                                  th:title="${speaker.linkedAccountEmail}">Koblet</span>
+                            <span class="muted" th:if="${!speaker.linked and speaker.hasEmail}">Venter på konto</span>
+                            <span class="muted" th:if="${!speaker.linked and !speaker.hasEmail}">–</span>
+                        </td>
+                        <td class="row-actions">
+                            <a class="button button-secondary button-small"
+                               th:href="@{/admin/speakers/{id}/edit(id=${speaker.id})}">Rediger</a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>

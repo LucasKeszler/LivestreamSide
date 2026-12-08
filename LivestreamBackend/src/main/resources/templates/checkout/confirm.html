@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="da" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Bekræft køb</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="icon" type="image/svg+xml" th:href="@{/images/logo.svg}">
+</head>
+<body>
+<header th:replace="~{fragments/header :: header}"></header>
+
+<main>
+    <!-- Wireframe 6: Bekræft køb (før betaling) -->
+    <section class="card card-medium">
+        <h1>Bekræft køb</h1>
+
+        <div class="order-summary order-line">
+            <div>
+                <p class="order-line-title">
+                    <span th:text="${summary.typeLabel}">Video</span>:
+                    <span th:text="${summary.title}">Klimadebat</span>
+                </p>
+                <p class="order-line-details" th:text="${summary.details}">Folkemødet 2026</p>
+            </div>
+            <p class="order-line-price"
+               th:text="${#numbers.formatDecimal(summary.price, 1, 'POINT', 2, 'COMMA')} + ' kr.'">49,00 kr.</p>
+        </div>
+
+        <div class="order-total">
+            <span>I alt (inkl. moms)</span>
+            <strong th:text="${#numbers.formatDecimal(summary.price, 1, 'POINT', 2, 'COMMA')} + ' kr.'">49,00
+                kr.</strong>
+        </div>
+
+        <!-- Kunden har allerede adgang: ingen formular, så man ikke kan betale to gange -->
+        <div th:if="${alreadyOwned}" class="already-owned">
+            <p class="info">Du har allerede adgang til dette, så du skal ikke købe det igen.</p>
+            <a class="button button-secondary" th:href="@{/}">Tilbage til videoerne</a>
+        </div>
+
+        <!-- th:action tilføjer automatisk CSRF-token, som Spring Security kræver -->
+        <form th:unless="${alreadyOwned}" th:action="@{${actionUrl}}" th:object="${form}" method="post">
+            <p class="legal-text">
+                <strong>Fortrydelsesret:</strong>
+                Du køber digitalt indhold, som du får adgang til med det samme.
+                Normalt har du 14 dages fortrydelsesret, men den bortfalder,
+                når leveringen af digitalt indhold begynder, hvis du har givet dit samtykke til det.
+                Læs mere i vores <a th:href="@{/terms}">handelsbetingelser</a>.
+            </p>
+
+            <div class="checkbox-field">
+                <!-- required giver en hurtig besked i browseren; det rigtige tjek sker på serveren -->
+                <input id="acceptWithdrawalWaiver" type="checkbox" th:field="*{acceptWithdrawalWaiver}" required>
+                <label for="acceptWithdrawalWaiver">
+                    Jeg ønsker adgang til indholdet med det samme og accepterer,
+                    at min fortrydelsesret dermed bortfalder.
+                </label>
+            </div>
+            <p class="error" th:if="${#fields.hasErrors('acceptWithdrawalWaiver')}"
+               th:errors="*{acceptWithdrawalWaiver}"></p>
+
+            <div class="button-row">
+                <button type="submit">Bekræft og betal</button>
+                <a class="button button-secondary" th:href="@{/}">Annuller</a>
+            </div>
+            <p class="side-box-footer form-note">Du sendes videre til en sikker betalingsside.</p>
+        </form>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>

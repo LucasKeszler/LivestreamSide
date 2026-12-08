@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="da" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Gør krav på profilen – DemokratipiloterneTV</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="icon" type="image/svg+xml" th:href="@{/images/logo.svg}">
+</head>
+<body>
+<header th:replace="~{fragments/header :: header}"></header>
+
+<main class="auth-page">
+    <!-- "Gør krav på profilen" (SpeakerClaimController). Model: "speaker" (SpeakerProfile) and "form" (SpeakerClaimForm). -->
+    <section class="card card-narrow">
+        <p class="breadcrumb">
+            <a th:href="@{/speakers/{id}(id=${speaker.id})}" th:text="${speaker.name}">Anna Holm</a> / Gør krav på profilen
+        </p>
+        <h1>Er du <span th:text="${speaker.name}">Anna Holm</span>?</h1>
+        <p>Admin kender ikke altid talernes e-mail. Send en anmodning, så tjekker admin, at det er dig, og kobler din
+            konto til profilen. Du får en e-mail, når admin har set på den.</p>
+
+        <form th:action="@{/speakers/{id}/claim(id=${speaker.id})}" th:object="${form}" method="post" novalidate>
+            <p class="error-box" th:if="${#fields.hasGlobalErrors()}" th:each="err : ${#fields.globalErrors()}"
+               th:text="${err}">Fejl</p>
+            <div class="form-field">
+                <label for="message">Besked til admin (valgfri)</label>
+                <textarea id="message" th:field="*{message}" rows="4" maxlength="500"
+                          placeholder="Fx hvilket foredrag du holdt, og hvilken organisation du kommer fra."></textarea>
+                <p class="error" th:if="${#fields.hasErrors('message')}" th:errors="*{message}"></p>
+            </div>
+            <div class="button-row">
+                <button type="submit">Send anmodning</button>
+                <a class="button button-secondary" th:href="@{/speakers/{id}(id=${speaker.id})}">Annullér</a>
+            </div>
+        </form>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>

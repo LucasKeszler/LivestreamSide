@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="da" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mine køb</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="icon" type="image/svg+xml" th:href="@{/images/logo.svg}">
+</head>
+<body>
+<header th:replace="~{fragments/header :: header}"></header>
+
+<main class="main-wide">
+    <!-- Wireframe 7: Min konto – mine køb. Model: "overview" (PurchaseOverview) – set by MyPurchasesController. -->
+    <h1>Mine køb</h1>
+    <!-- ?paid: the customer comes straight from paying for a year pass -->
+    <p class="success" th:if="${param.paid}">Tak for dit køb! Du har nu adgang, og kvitteringen er sendt til din
+        e-mail.</p>
+
+    <!-- Nothing bought yet: one friendly box instead of empty sections -->
+    <div class="empty-state" th:if="${overview.empty}">
+        <p class="empty-state-title">Du har ikke købt noget endnu.</p>
+        <p class="muted">Du har ingen årspas. Et årspas giver adgang til alle videoer fra ét år.</p>
+        <a class="button" th:href="@{/}">Se videoerne</a>
+    </div>
+
+    <th:block th:unless="${overview.empty}">
+        <!-- Three numbers at the top -->
+        <ul class="stat-tiles">
+            <li class="stat-tile">
+                <span class="stat-value" th:text="${overview.videos.size()}">7</span>
+                <span class="stat-label"
+                      th:text="${overview.videos.size() == 1} ? 'video du kan se' : 'videoer du kan se'">videoer du kan se</span>
+            </li>
+            <li class="stat-tile">
+                <span class="stat-value" th:text="${overview.activeYearPasses.size()}">1</span>
+                <span class="stat-label"
+                      th:text="${overview.activeYearPasses.size() == 1} ? 'aktivt årspas' : 'aktive årspas'">aktivt årspas</span>
+            </li>
+            <li class="stat-tile">
+                <span class="stat-value nowrap"
+                      th:text="${#numbers.formatDecimal(overview.totalAmount, 1, 'POINT', 2, 'COMMA')} + ' kr.'">348,00 kr.</span>
+                <span class="stat-label">brugt i alt (inkl. moms)</span>
+            </li>
+        </ul>
+
+        <!-- Year passes as dark "tickets" with the year in big numbers -->
+        <section class="section">
+            <h2>Dine årspas</h2>
+            <p class="muted" th:if="${overview.activeYearPasses.isEmpty()}">
+                Du har ingen årspas. Et årspas giver adgang til alle videoer fra ét år – også dem, der lægges op senere.
+            </p>
+            <ul class="pass-tickets" th:unless="${overview.activeYearPasses.isEmpty()}">
+                <li th:each="pass : ${overview.activeYearPasses}">
+                    <a class="pass-ticket" th:href="@{/(year=${pass.year})}">
+                        <span class="pass-ticket-label">Årspas</span>
+                        <span class="pass-ticket-year" th:text="${pass.year}">2026</span>
+                        <span class="pass-ticket-title">
+                            <span th:text="${pass.eventTitle}">Folkemødet 2026</span> ·
+                            <span th:text="${pass.location}">Allinge</span>
+                        </span>
+                        <span class="pass-ticket-footer">
+                            <span>Købt <span
+                                    th:text="${#temporals.format(pass.purchasedAt, 'dd-MM-yyyy')}">01-07-2026</span></span>
+                            <span class="pass-ticket-cta">Se videoerne →</span>
+                        </span>
+                    </a>
+                </li>
+            </ul>
+        </section>
+
+        <!-- Every video the customer can watch (bought on its own or in a year pass), as pictures like the front page.
+             A click starts the player; a video that is not uploaded yet opens its details page. -->
+        <section class="section" th:unless="${overview.videos.isEmpty()}">
+            <h2>Dine videoer</h2>
+            <ul class="videos videos-compact">
+                <li th:each="video : ${overview.videos}" class="video-card"
+                    th:with="link=${video.available}
+                                 ? @{/videos/{id}/watch(id=${video.videoId})}
+                                 : @{/videos/{id}(id=${video.videoId})}">
+                    <a class="thumbnail-link" th:href="${link}" th:aria-label="'Afspil ' + ${video.title}">
+                        <img th:if="${video.thumbnailUrl}" th:src="${video.thumbnailUrl}" alt=""
+                             class="thumbnail" width="320" height="180" loading="lazy">
+                        <span th:unless="${video.thumbnailUrl}" class="thumbnail thumbnail-placeholder"
+                              aria-hidden="true">▶</span>
+                        <!-- Length in the bottom right corner of the picture, like on YouTube -->
+                        <span th:if="${video.durationLabel}" class="duration-badge"><span aria-hidden="true"
+                                th:text="${video.durationLabel}">45:00</span><span class="visually-hidden"
+                                th:text="${video.durationMinutes} + ' min.'">45 min.</span></span>
+                    </a>
+                    <h3><span th:text="${video.title}">Klimadebat</span> <span th:unless="${video.available}" class="coming-soon">(kommer snart)</span></h3>
+                    <!-- Speakers (links to their profiles) and description; the length is in the corner of the picture -->
+                    <p class="speakers" th:unless="${video.speakerNames.isEmpty()}">
+                        <span th:replace="~{fragments/speakers :: links(${video.speakers})}">Navn, Navn</span>
+                    </p>
+                    <p class="description" th:if="${video.description}" th:text="${video.description}">Beskrivelse</p>
+                    <p class="status">
+                        <span th:if="${video.viaYearPass}"
+                              th:text="'Via årspas ' + ${video.eventYear}">Via årspas 2025</span>
+                        <span th:unless="${video.viaYearPass}">Købt <span
+                                th:text="${#temporals.format(video.purchasedAt, 'dd-MM-yyyy')}">01-07-2026</span></span>
+                    </p>
+                </li>
+            </ul>
+        </section>
+
+        <!-- The full list of purchases, like receipts. Folded in, because most people come for the videos. -->
+        <section class="section">
+            <details class="purchase-history">
+                <summary>
+                    Købshistorik
+                    <span class="muted" th:text="'(' + ${overview.purchases.size()} + ' køb)'">(3 køb)</span>
+                </summary>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>Dato</th>
+                            <th>Type</th>
+                            <th>Hvad</th>
+                            <th>Talere</th>
+                            <th>Beløb</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="row : ${overview.purchases}">
+                            <td th:text="${#temporals.format(row.purchasedAt, 'dd-MM-yyyy HH:mm')}">01-07-2026 14:30
+                            </td>
+                            <td th:text="${row.typeLabel}">Video</td>
+                            <td>
+                                <!-- A video links to its player, a year pass to that year on the front page (/?year=…) -->
+                                <a th:if="${row.videoId}" th:href="@{/videos/{id}/watch(id=${row.videoId})}"
+                                   th:text="${row.description}">Videotitel</a>
+                                <a th:if="${row.eventYear}" th:href="@{/(year=${row.eventYear})}"
+                                   th:text="${row.description}">Folkemødet 2026</a>
+                            </td>
+                            <!-- A year pass covers many speakers, so it shows a dash. Each name opens the speaker's profile. -->
+                            <td th:if="${row.speakerNames.isEmpty()}">–</td>
+                            <td th:unless="${row.speakerNames.isEmpty()}">
+                                <span th:replace="~{fragments/speakers :: links(${row.speakers})}">Anna Holm, Jonas Berg</span>
+                            </td>
+                            <td class="nowrap"
+                                th:text="${#numbers.formatDecimal(row.amount, 1, 'POINT', 2, 'COMMA')} + ' kr.'">49,00
+                                kr.
+                            </td>
+                        </tr>
+                        </tbody>
+                        <tfoot>
+                        <tr>
+                            <th colspan="4">I alt</th>
+                            <th th:text="${#numbers.formatDecimal(overview.totalAmount, 1, 'POINT', 2, 'COMMA')} + ' kr.'">
+                                348,00 kr.
+                            </th>
+                        </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </details>
+        </section>
+    </th:block>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>
