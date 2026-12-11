@@ -27,9 +27,11 @@ Vigtige beslutninger om arkitektur og proces: hvad vi valgte, hvilke alternative
 | **A. React/Vue-frontend + REST-API (2 repos)** | Tydelig adskillelse, kan genbruges af en app senere | To teknologier at lære på 3 uger, API'et skal sikres separat (CORS, tokens), mere opsætning og deployment |
 | **B. Spring Boot + Thymeleaf (1 repo) ✔** | Én teknologi, som hele teamet kender (Java). Sikkerhed og adgang styres ét sted (Spring Security). Formularer med CSRF uden ekstra arbejde. Hurtigt i gang fra dag ét | Ingen separat frontend. En mobilapp senere ville kræve et API |
 
-**Begrundelse:** Med 3 uger og et team, hvor alle er stærkest i Java, gav B mest værdi til kunden hurtigst og den laveste risiko. Adgangsreglerne for betalt indhold er systemets vigtigste regel, og de ligger kun i backenden. Der findes intet åbent API, de kan omgås via.
+**Begrundelse:** Vi talte med vores programmeringslærer om løsningen og fik opfattelsen af, at den var fin, så vi fortsatte med den. Med 3 uger og et team, hvor alle er stærkest i Java, gav B mest værdi til kunden hurtigst og den laveste risiko. Adgangsreglerne for betalt indhold er systemets vigtigste regel, og de ligger kun i backenden. Der findes intet åbent API, de kan omgås via.
 
-**Konsekvens:** Kravet om 2 repos er ikke opfyldt bogstaveligt. Det er afklaret med underviseren: [udfyld svar og dato]. Skal der senere laves en app, kan der tilføjes et REST-API oven på de samme services uden at ændre forretningslogikken.
+**Konsekvens:** Kravet om 2 repos er ikke opfyldt bogstaveligt, og det gør vi opmærksom på her. Vi valgte arkitekturen ved projektstart og blev først opmærksomme på kravet om to repos lige før afleveringen. Det var for sent at dele projektet op: det ville have været en stor ændring med høj risiko og ingen gevinst for kunden. Adskillelsen mellem præsentation og forretningslogik findes stadig, bare som lag i samme projekt i stedet for to repos. Skal der senere laves en app, kan der tilføjes et REST-API oven på de samme services uden at ændre forretningslogikken.
+
+**Læring:** Næste gang gennemgår vi projektbeskrivelsens krav sammen ved projektstart og laver en tjekliste, som vi følger op på ved hvert sprint review.
 
 ---
 

@@ -12,26 +12,28 @@
 
 **Valgte user stories**
 
-| Issue | User story | Point | Ansvarlig |
-|---|---|---|---|
-| #30 | Købsstatus og testbetaling (Purchase følger state machine'en) | [x] | Lucas |
-| #12 | Fortrydelsesret: "Bekræft køb" før betaling | [x] | [navn] |
-| #14 | Se mine køb og aktive årspas | [x] | [navn] |
-| #4 | Se en videos detaljer | 2 | Lucas |
-| #13 | Afspille købte videoer | 5 | [navn] |
-| #17 | Tilføje en video (admin) | 5 | [navn] |
-| [#x] | [udfyld de øvrige planlagte stories] | [x] | [navn] |
-| | **I alt** | **35** | |
+| Issue | User story | Point  | Ansvarlig    |
+|---|---|--------|--------------|
+| #30 | Købsstatus og testbetaling (Purchase følger state machine'en) | 8      | Lucas        |
+| #12 | Fortrydelsesret: "Bekræft køb" før betaling | 2      | Lucas + Mads |
+| #14 | Se mine køb og aktive årspas | 3      | Lucas + Mads |
+| #4 | Se en videos detaljer | 2      | Lucas        |
+| #13 | Afspille købte videoer | 5      | Mads         |
+| #17 | Tilføje en video (admin) | 5      | Damola       |
+| | **I alt** | **35** |              |
+
+Stories med to navne er lavet med pair programming på én computer, så commits står kun under én person i git.
 
 **Kom ind under sprintet (+16 point):**
 
-| Issue | User story | Point |
-|---|---|---|
-| #15 | Kvittering på mail | [x] |
-| #8 | Nulstil adgangskode | [x] |
-| #18 | Redigér og skjul videoer (admin) | [x] |
-| #19 | Salgsoversigt (admin) | [x] |
-| [#x] | [udfyld, fx gratis adgang for admin, live-søgning, logo/CSS] | [x] |
+| Issue | User story | Point  | Ansvarlig |
+|---|---|--------|---|
+| #15 | Kvittering på mail | 5      | Mads |
+| #8 | Nulstil adgangskode | 5      | Mads |
+| #18 | Redigér og skjul videoer (admin) | 3      | Mads |
+| #19 | Salgsoversigt (admin) | 5      | Mads |
+| #50 | Forbedringer af købsflow og header efter gennemgang af siden | 8      | Mads |
+| | **I alt** | **16** | |
 
 **Afhængigheder og risici:**
 - #12, #13 og #14 krævede, at `Purchase` først fulgte state machine'en (#30): kun et køb med status PAID giver adgang.
@@ -102,7 +104,7 @@ Scope voksede med 16 point undervejs. Fra 4/12 til 5/12 blev intet lukket (PR'er
 **Hvad gik mindre godt?**
 - Arbejdet hobede sig op i review (plateau 4/12–5/12 og slutspurt).
 - To PR'er (#28 og #29) var bygget på en gammel `dev` og skulle tilpasses købsflowet.
-- Scope voksede med 16 point, og noget arbejde havde intet issue (fx live-søgning, logo, kundeforbedringer).
+- Scope voksede med 16 point, og noget arbejde havde intet issue (fx live-søgning og logo).
 - Demoen kørte ikke fra `staging`, selvom strategien siger det.
 - Flere branches og PR-titler fulgte ikke navnereglen (`feature/<nr>-kort-navn`).
 
