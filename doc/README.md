@@ -73,7 +73,7 @@ Diagrammerne er opdateret, når strukturen ændrede sig. Ældre versioner ligger
 | Sprint-dokumentation | [`sprints/sprint-1.md`](sprints/sprint-1.md) (skabelon: [`sprints/_skabelon-sprint.md`](sprints/_skabelon-sprint.md)) | Planning, sprint review og retrospektiv for hvert sprint |
 | Burnup | `burndown/sprint-1.png`, `sprint-2.png`, `sprint-3.png` (sprint 3 er et øjebliksbillede, da afleveringen er før sprintslut) | Fremdrift i hvert sprint. GitHub Projects laver kun burnup, som også viser scope-ændringer (se beslutningslog B3) |
 | Velocity | [`velocity-v1.png`](velocity-v1.png) ([`.drawio`](velocity-v1.drawio)) | Planlagte og færdige story points pr. sprint (software metrics) |
-| Kundemøder | [`kundemoeder/kundemoede-1.md`](kundemoeder/kundemoede-1.md) (skabelon: [`kundemoeder/_skabelon-kundemoede.md`](kundemoeder/_skabelon-kundemoede.md)) | Krav, afklaringer og feedback fra kunden |
+| Kundemøder | [`kundemoeder/kundemoede-1.md`](kundemoeder/kundemoede-1.md), [`kundemoeder/kundemoede-2.md`](kundemoeder/kundemoede-2.md), [`kundemoeder/kundemoede-3.md`](kundemoeder/kundemoede-3.md) (skabelon: [`kundemoeder/_skabelon-kundemoede.md`](kundemoeder/_skabelon-kundemoede.md)) | Krav, afklaringer og feedback fra kunden |
 
 ### Sprintoversigt
 

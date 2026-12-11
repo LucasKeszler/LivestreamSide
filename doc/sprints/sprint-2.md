@@ -72,13 +72,13 @@ Stories med to navne er lavet med pair programming på én computer, så commits
 - [#x] [titel] – [kort grund] (alt planlagt blev færdigt ifølge burnup)
 
 **Kundens feedback:**
-- [udfyld med Henriks egne ord]
+- Henrik syntes, at de forskellige punkter i demoen var gode, og han kunne godt lide dem. Se [`../kundemoeder/kundemoede-2.md`](../kundemoeder/kundemoede-2.md).
 
 **Ændringer i backloggen som følge af feedback:**
 
 | Ændring | Issue |
 |---|---|
-| [udfyld] | #[x] |
+| Ingen. Feedbacken bekræftede de funktioner, der var bygget. | – |
 
 **Burnup:** [`../burndown/sprint-2.png`](../burndown/sprint-2.png)
 

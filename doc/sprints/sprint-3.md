@@ -74,14 +74,19 @@ Issue-kolonnen viser issuet og den pull request, der lukkede det. Issue #64–#6
 
 **Kundens feedback:**
 
-Henrik var positiv over for de nye funktioner:
+Henrik var positiv over for de nye funktioner, men ville have én ting fjernet:
 - **Talerprofiler:** Han kunne godt lide talersiden, og at en taler har en profil med oplysninger om, hvem personen er, og hvilke videoer vedkommende har talt i.
 - **Talerkonti:** Han synes, det er en god idé, at talere kan koble deres konto til profilen og se deres egne foredrag gratis.
 - **Kommentarer:** Han synes, det er godt, at man kan skrive kommentarer under hver video.
+- **Antal visninger:** Han vil ikke have, at antal visninger pr. video vises, fordi man så kan regne ud, hvor meget vi har tjent på en video.
 
 **Ændringer i backloggen som følge af feedback:**
 
+| Ændring | Issue |
+|---|---|
+| Fjern antal visninger fra videokortene (forsiden, talerprofilen og søgningen) | Ikke oprettet endnu |
 
+Se også [`../kundemoeder/kundemoede-3.md`](../kundemoeder/kundemoede-3.md).
 
 **Burnup:** [`../burndown/sprint-3.png`](../burndown/sprint-3.png) (øjebliksbillede fra 11/12)
 
