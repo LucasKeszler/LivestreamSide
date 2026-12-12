@@ -1,9 +1,9 @@
-# Kundemøde 2 – [dato for demoen] (sprint 2-review)
+# Kundemøde 2 – 6. december 2026 (sprint 2-review)
 
-**Deltagere:** Lucas, Mads, Jan, Damola + Henrik Jørgensen (kunde)
-**Fravær:** [navne eller "Ingen"]
+**Deltagere:** Mads + Henrik Jørgensen (kunde)
+**Fravær:** Lucas, Jan og Damola deltog ikke. Mads repræsenterede gruppen.
 **Referent:** Mads
-**Sted/form:** [fysisk møde eller online]
+**Sted/form:** Fysisk møde
 **Formål:** Første demo for kunden: vise, at en kunde kan se kataloget, oprette en konto, logge ind, købe en video med testbetaling og afspille den (sprintmålet for sprint 2)
 
 ---
@@ -38,11 +38,9 @@ Feedbacken bekræftede de funktioner, der allerede var bygget, så den gav ingen
 
 ## Åbne punkter til næste møde
 
-Punkterne fra [kundemøde 1](kundemoede-1.md) var stadig åbne:
+Disse punkter fra [kundemøde 1](kundemoede-1.md) var stadig åbne:
 
 - [ ] Vælge videotjeneste og betalingsudbyder. Indtil da bruger vi test-udgaver bag `VideoProvider` og `PaymentProvider`.
-- [ ] Aftale de endelige priser for enkeltkøb og årspas.
-- [ ] Bekræfte over for kunden, at videoer, der lægges op senere, automatisk er med i årspasset for det år.
-- [ ] Vise wireframes til kunden.
+- [ ] Aftale de endelige priser for enkeltkøb og årspas. På kundemøde 1 aftalte vi at fastsætte dem, når systemet er færdigt.
 
 **Næste møde:** Sprint 3-review 11/12 ([kundemøde 3](kundemoede-3.md)).

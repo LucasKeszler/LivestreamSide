@@ -51,9 +51,9 @@
 
 ## Åbne punkter til næste møde
 
-- [x] Vise wireframes til kunden og rette flowet til
-- [x] Fortælle kunden, at videoer, der lægges op senere, automatisk er med i årspasset for det år
-- [x] Aftale de endelige priser for enkeltkøb og årspas
+- [x] Vise wireframes til kunden og rette flowet til (vist på mødet)
+- [x] Fortælle kunden, at videoer, der lægges op senere, automatisk er med i årspasset for det år (forklaret på mødet)
+- [ ] Aftale de endelige priser for enkeltkøb og årspas. Vi aftalte at fastsætte priserne, når systemet er færdigt. Indtil da bruger demodataene vores eget bud.
 - [ ] Vælge videotjeneste og betalingsudbyder
 
 **Næste møde:** Første demo for kunden ved slutningen af sprint 2 (06/12).
