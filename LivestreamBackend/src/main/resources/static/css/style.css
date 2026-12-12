@@ -12,7 +12,7 @@
     --color-text-nav: #404040;
     --color-text-muted: #666666;
     --color-text-subtle: #737373;
-    --color-text-faint: #808080;
+    --color-text-faint: #6b6b6b; /* 5.3:1 on white (WCAG AA), was #808080 */
     --color-border: #d9d9d9;
     --color-border-light: #e0e0e0;
     --color-surface: #ffffff;
@@ -2775,4 +2775,22 @@ details[open] > .comment-action {
 .report-reasons {
     margin: 4px 0;
     padding-left: 18px;
+}
+
+/* Skip link (WCAG 2.4.1): off-screen until focused with the keyboard */
+.skip-link {
+    position: absolute;
+    left: 1rem;
+    top: -100px;
+    z-index: 1000;
+    padding: 0.6rem 1rem;
+    background: #111;
+    color: #fff;
+    border-radius: 6px;
+    font-weight: 600;
+}
+
+.skip-link:focus {
+    top: 0.5rem;
+    color: #fff;
 }

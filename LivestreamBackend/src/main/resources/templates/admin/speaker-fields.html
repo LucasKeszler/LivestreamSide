@@ -11,34 +11,34 @@
     <div class="form-field">
         <label for="name">Navn</label>
         <input id="name" type="text" th:field="*{name}" placeholder="Anna Holm" required>
-        <p class="error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></p>
+        <p role="alert" class="error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></p>
     </div>
     <div class="form-field">
         <label for="title">Titel</label>
         <input id="title" type="text" th:field="*{title}" placeholder="Klimaforsker">
-        <p class="error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></p>
+        <p role="alert" class="error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></p>
     </div>
     <div class="form-field">
         <label for="organization">Organisation</label>
         <input id="organization" type="text" th:field="*{organization}" placeholder="Københavns Universitet">
-        <p class="error" th:if="${#fields.hasErrors('organization')}" th:errors="*{organization}"></p>
+        <p role="alert" class="error" th:if="${#fields.hasErrors('organization')}" th:errors="*{organization}"></p>
     </div>
     <div class="form-field">
         <label for="email">E-mail (valgfri)</label>
         <input id="email" type="email" th:field="*{email}" placeholder="anna@eksempel.dk">
         <p class="hint">Opretter taleren en konto med denne e-mail og bekræfter den, kobles kontoen automatisk til profilen.</p>
-        <p class="error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></p>
+        <p role="alert" class="error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></p>
     </div>
     <div class="form-field">
         <label for="bio">Om taleren</label>
         <textarea id="bio" th:field="*{bio}" rows="4"></textarea>
-        <p class="error" th:if="${#fields.hasErrors('bio')}" th:errors="*{bio}"></p>
+        <p role="alert" class="error" th:if="${#fields.hasErrors('bio')}" th:errors="*{bio}"></p>
     </div>
     <div class="form-field">
         <label for="photoUrl">Billede (link)</label>
         <input id="photoUrl" type="url" th:field="*{photoUrl}" placeholder="https://...">
         <p class="hint">Uden billede vises en standardfigur.</p>
-        <p class="error" th:if="${#fields.hasErrors('photoUrl')}" th:errors="*{photoUrl}"></p>
+        <p role="alert" class="error" th:if="${#fields.hasErrors('photoUrl')}" th:errors="*{photoUrl}"></p>
     </div>
 </th:block>
 

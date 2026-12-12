@@ -10,7 +10,7 @@
 <body>
 <header th:replace="~{fragments/header :: header}"></header>
 
-<main class="auth-page">
+<main id="indhold" class="auth-page">
     <!-- Wireframe 5: Opret konto -->
     <section class="card card-narrow">
         <h1>Opret konto</h1>
@@ -21,28 +21,28 @@
                 <label for="name">Navn</label>
                 <input id="name" type="text" th:field="*{name}" autocomplete="name"
                        placeholder="Fornavn Efternavn" required>
-                <p class="error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></p>
+                <p role="alert" class="error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></p>
             </div>
 
             <div class="form-field">
                 <label for="email">E-mail</label>
                 <input id="email" type="email" th:field="*{email}" autocomplete="email"
                        placeholder="navn@eksempel.dk" required>
-                <p class="error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></p>
+                <p role="alert" class="error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></p>
             </div>
 
             <div class="form-field">
                 <label for="password">Adgangskode</label>
                 <input id="password" type="password" th:field="*{password}" autocomplete="new-password"
                        placeholder="Mindst 8 tegn" required>
-                <p class="error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></p>
+                <p role="alert" class="error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></p>
             </div>
 
             <div class="form-field">
                 <label for="confirmPassword">Gentag adgangskode</label>
                 <input id="confirmPassword" type="password" th:field="*{confirmPassword}" autocomplete="new-password"
                        required>
-                <p class="error" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></p>
+                <p role="alert" class="error" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></p>
             </div>
 
             <button type="submit" class="button-secondary button-block">Opret konto</button>

@@ -9,7 +9,7 @@
 </head>
 <body>
 <header th:replace="~{fragments/header :: header}"></header>
-<main>
+<main id="indhold">
     <!--
         Admin: speaker profiles (AdminSpeakerController). A profile is created here first;
         afterwards it can be chosen in the search field when a video is added.
@@ -25,8 +25,8 @@
         <li><a th:href="@{/admin/sales}">Salg</a></li>
     </ul>
 
-    <p class="success" th:if="${param.created}">Taleren er oprettet og kan nu vælges, når du tilføjer en video.</p>
-    <p class="success" th:if="${param.updated}">Taleren er gemt.</p>
+    <p role="status" class="success" th:if="${param.created}">Taleren er oprettet og kan nu vælges, når du tilføjer en video.</p>
+    <p role="status" class="success" th:if="${param.updated}">Taleren er gemt.</p>
 
     <div class="admin-layout">
         <section class="admin-form">

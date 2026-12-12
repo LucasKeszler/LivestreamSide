@@ -10,10 +10,10 @@
 <body>
 <header th:replace="~{fragments/header :: header}"></header>
 
-<main class="auth-page">
+<main id="indhold" class="auth-page">
     <section class="card card-narrow">
         <h1>Linket virker ikke</h1>
-        <p class="error-box">Linket til at bekræfte din e-mail er ugyldigt, allerede brugt eller udløbet.</p>
+        <p role="alert" class="error-box">Linket til at bekræfte din e-mail er ugyldigt, allerede brugt eller udløbet.</p>
         <p><a class="button button-block" th:href="@{/verify-email/resend}">Få et nyt link</a></p>
         <p class="card-footer"><a th:href="@{/}">Til forsiden</a></p>
     </section>

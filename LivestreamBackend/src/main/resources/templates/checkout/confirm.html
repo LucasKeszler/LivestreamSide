@@ -10,7 +10,7 @@
 <body>
 <header th:replace="~{fragments/header :: header}"></header>
 
-<main>
+<main id="indhold">
     <!-- Wireframe 6: Bekræft køb (før betaling) -->
     <section class="card card-medium">
         <h1>Bekræft køb</h1>
@@ -57,7 +57,7 @@
                     at min fortrydelsesret dermed bortfalder.
                 </label>
             </div>
-            <p class="error" th:if="${#fields.hasErrors('acceptWithdrawalWaiver')}"
+            <p role="alert" class="error" th:if="${#fields.hasErrors('acceptWithdrawalWaiver')}"
                th:errors="*{acceptWithdrawalWaiver}"></p>
 
             <div class="button-row">

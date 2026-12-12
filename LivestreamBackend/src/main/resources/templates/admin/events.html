@@ -9,7 +9,7 @@
 </head>
 <body>
 <header th:replace="~{fragments/header :: header}"></header>
-<main>
+<main id="indhold">
     <h1>Admin</h1>
     <ul class="admin-tabs">
         <li><a th:href="@{/admin/videos}">Videoer</a></li>
@@ -20,7 +20,7 @@
         <li><a th:href="@{/admin/sales}">Salg</a></li>
     </ul>
 
-    <p class="success" th:if="${param.created}">Eventet er oprettet.</p>
+    <p role="status" class="success" th:if="${param.created}">Eventet er oprettet.</p>
 
     <div class="admin-layout">
         <section class="admin-form">
@@ -31,25 +31,25 @@
                 <div class="form-field">
                     <label for="year">År</label>
                     <input id="year" type="number" th:field="*{year}" min="2000" max="2100" required>
-                    <p class="error" th:if="${#fields.hasErrors('year')}" th:errors="*{year}"></p>
+                    <p role="alert" class="error" th:if="${#fields.hasErrors('year')}" th:errors="*{year}"></p>
                 </div>
 
                 <div class="form-field">
                     <label for="title">Titel</label>
                     <input id="title" type="text" th:field="*{title}" placeholder="Folkemødet 2026" required>
-                    <p class="error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></p>
+                    <p role="alert" class="error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></p>
                 </div>
 
                 <div class="form-field">
                     <label for="location">Sted</label>
                     <input id="location" type="text" th:field="*{location}" placeholder="Allinge, Bornholm" required>
-                    <p class="error" th:if="${#fields.hasErrors('location')}" th:errors="*{location}"></p>
+                    <p role="alert" class="error" th:if="${#fields.hasErrors('location')}" th:errors="*{location}"></p>
                 </div>
 
                 <div class="form-field">
                     <label for="yearPassPrice">Årspaspris (kr.)</label>
                     <input id="yearPassPrice" type="number" th:field="*{yearPassPrice}" min="0.01" step="0.01" required>
-                    <p class="error" th:if="${#fields.hasErrors('yearPassPrice')}" th:errors="*{yearPassPrice}"></p>
+                    <p role="alert" class="error" th:if="${#fields.hasErrors('yearPassPrice')}" th:errors="*{yearPassPrice}"></p>
                 </div>
 
                 <button type="submit">Opret event</button>

@@ -10,7 +10,7 @@
 <body>
 <header th:replace="~{fragments/header :: header}"></header>
 
-<main>
+<main id="indhold">
     <!--
         Reported comments (AdminCommentReportController). Model: "reports" (List<ReportedComment>), the most reported first.
     -->
@@ -28,8 +28,8 @@
     <p class="muted">Kommentarer, som brugere har rapporteret. Bryder kommentaren reglerne, så slet den (svarene
         slettes med). Er den i orden, så afvis rapporteringerne, så bliver kommentaren stående.</p>
 
-    <p class="success" th:if="${param.deleted}">Kommentaren er slettet.</p>
-    <p class="success" th:if="${param.dismissed}">Rapporteringerne er afvist, og kommentaren bliver stående.</p>
+    <p role="status" class="success" th:if="${param.deleted}">Kommentaren er slettet.</p>
+    <p role="status" class="success" th:if="${param.dismissed}">Rapporteringerne er afvist, og kommentaren bliver stående.</p>
 
     <p th:if="${#lists.isEmpty(reports)}" class="empty-state">Der er ingen rapporterede kommentarer.</p>
 

@@ -60,7 +60,7 @@
         </noscript>
     </th:block>
 
-    <p class="error" th:if="${#fields.hasErrors('speakerIds')}" th:errors="*{speakerIds}"></p>
+    <p role="alert" class="error" th:if="${#fields.hasErrors('speakerIds')}" th:errors="*{speakerIds}"></p>
     <script th:src="@{/js/speaker-picker.js}" defer></script>
 </div>
 

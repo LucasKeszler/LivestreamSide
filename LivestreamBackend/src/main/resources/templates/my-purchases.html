@@ -10,11 +10,11 @@
 <body>
 <header th:replace="~{fragments/header :: header}"></header>
 
-<main class="main-wide">
+<main id="indhold" class="main-wide">
     <!-- Wireframe 7: Min konto – mine køb. Model: "overview" (PurchaseOverview) – set by MyPurchasesController. -->
     <h1>Mine køb</h1>
     <!-- ?paid: the customer comes straight from paying for a year pass -->
-    <p class="success" th:if="${param.paid}">Tak for dit køb! Du har nu adgang, og kvitteringen er sendt til din
+    <p role="status" class="success" th:if="${param.paid}">Tak for dit køb! Du har nu adgang, og kvitteringen er sendt til din
         e-mail.</p>
 
     <!-- Nothing bought yet: one friendly box instead of empty sections -->

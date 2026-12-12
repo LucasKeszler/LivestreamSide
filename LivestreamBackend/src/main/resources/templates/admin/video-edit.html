@@ -9,7 +9,7 @@
 </head>
 <body>
 <header th:replace="~{fragments/header :: header}"></header>
-<main>
+<main id="indhold">
     <!--
         Edit one video (user story #18).
         Model: "form" (VideoForm with the current values) and "video" (AdminVideoRow) – set by AdminVideoController.
@@ -37,36 +37,36 @@
         <div class="form-field">
             <label for="title">Titel</label>
             <input id="title" type="text" th:field="*{title}" required>
-            <p class="error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></p>
+            <p role="alert" class="error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></p>
         </div>
         <!-- Choose existing speaker profiles in a search field (created first under Admin – Talere) -->
         <div th:replace="~{admin/speaker-picker :: picker}"></div>
         <div class="form-field">
             <label for="description">Beskrivelse</label>
             <textarea id="description" th:field="*{description}" rows="4"></textarea>
-            <p class="error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></p>
+            <p role="alert" class="error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></p>
         </div>
         <div class="form-field">
             <label for="durationMinutes">Varighed (minutter)</label>
             <input id="durationMinutes" type="number" th:field="*{durationMinutes}" min="1" max="1440">
-            <p class="error" th:if="${#fields.hasErrors('durationMinutes')}" th:errors="*{durationMinutes}"></p>
+            <p role="alert" class="error" th:if="${#fields.hasErrors('durationMinutes')}" th:errors="*{durationMinutes}"></p>
         </div>
         <div class="form-field">
             <label for="price">Pris (kr.)</label>
             <input id="price" type="number" th:field="*{price}" min="0.01" step="0.01" required>
             <p class="hint">En ny pris gælder kun nye køb. Kunder, der allerede har købt, beholder deres pris.</p>
-            <p class="error" th:if="${#fields.hasErrors('price')}" th:errors="*{price}"></p>
+            <p role="alert" class="error" th:if="${#fields.hasErrors('price')}" th:errors="*{price}"></p>
         </div>
         <div class="form-field">
             <label for="thumbnailUrl">Thumbnail (link til billede)</label>
             <input id="thumbnailUrl" type="url" th:field="*{thumbnailUrl}" placeholder="https://...">
-            <p class="error" th:if="${#fields.hasErrors('thumbnailUrl')}" th:errors="*{thumbnailUrl}"></p>
+            <p role="alert" class="error" th:if="${#fields.hasErrors('thumbnailUrl')}" th:errors="*{thumbnailUrl}"></p>
         </div>
         <div class="form-field">
             <label for="videoReference">Video-reference (ID hos videotjenesten)</label>
             <input id="videoReference" type="text" th:field="*{videoReference}" placeholder="fx 3f2a9c1e-...">
             <p class="hint">Tom = videoen vises som "kommer snart" og kan ikke købes eller afspilles.</p>
-            <p class="error" th:if="${#fields.hasErrors('videoReference')}" th:errors="*{videoReference}"></p>
+            <p role="alert" class="error" th:if="${#fields.hasErrors('videoReference')}" th:errors="*{videoReference}"></p>
         </div>
 
         <div class="button-row">

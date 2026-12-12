@@ -10,14 +10,14 @@
 <body>
 <header th:replace="~{fragments/header :: header}"></header>
 
-<main class="auth-page">
+<main id="indhold" class="auth-page">
     <!--
         Shown right after "Opret konto" (RegistrationController). The user cannot log in before the e-mail is verified.
         "email" is a flash attribute: it is only there right after registering, not if the page is reloaded.
     -->
     <section class="card card-narrow">
         <h1>Tjek din indbakke</h1>
-        <p class="success">Din konto er oprettet.</p>
+        <p role="status" class="success">Din konto er oprettet.</p>
         <p th:if="${email}">Vi har sendt en mail til <strong th:text="${email}">navn@eksempel.dk</strong>.
             Klik på linket i mailen for at bekræfte, at e-mailen er din. Derefter kan du logge ind.</p>
         <p th:unless="${email}">Vi har sendt dig en mail. Klik på linket i mailen for at bekræfte, at e-mailen er din.

@@ -9,7 +9,7 @@
 </head>
 <body>
 <header th:replace="~{fragments/header :: header}"></header>
-<main>
+<main id="indhold">
     <!-- Edit one speaker profile. Model: "form" (SpeakerForm), "speakerId" and "linkedAccountEmail" (null if none) – set by AdminSpeakerController. -->
     <p class="breadcrumb">
         <a th:href="@{/admin/speakers}">Admin – Talere</a> /
@@ -19,7 +19,7 @@
     <h1>Rediger taler</h1>
     <p class="muted">Ændringerne vises på talerens profil og på alle de videoer, taleren er med i.</p>
 
-    <p class="success" th:if="${param.unlinked}">Kontoen er ikke længere koblet til profilen.</p>
+    <p role="status" class="success" th:if="${param.unlinked}">Kontoen er ikke længere koblet til profilen.</p>
 
     <section class="card linked-account">
         <h2>Konto</h2>
