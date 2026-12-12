@@ -10,11 +10,11 @@
 <body>
 <header th:replace="~{fragments/header :: header}"></header>
 
-<main>
+<main id="indhold">
     <!-- "Min konto" (AccountController). Model: "account" (AccountOverview). -->
     <h1>Min konto</h1>
 
-    <p class="success" th:if="${param.sent}">Vi har sendt et nyt link til din e-mail. Se "Mine e-mails (test)".</p>
+    <p role="status" class="success" th:if="${param.sent}">Vi har sendt et nyt link til din e-mail. Se "Mine e-mails (test)".</p>
 
     <section class="card account-card">
         <dl class="account-facts">

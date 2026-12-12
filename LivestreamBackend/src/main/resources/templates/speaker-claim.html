@@ -10,7 +10,7 @@
 <body>
 <header th:replace="~{fragments/header :: header}"></header>
 
-<main class="auth-page">
+<main id="indhold" class="auth-page">
     <!-- "Gør krav på profilen" (SpeakerClaimController). Model: "speaker" (SpeakerProfile) and "form" (SpeakerClaimForm). -->
     <section class="card card-narrow">
         <p class="breadcrumb">
@@ -21,13 +21,13 @@
             konto til profilen. Du får en e-mail, når admin har set på den.</p>
 
         <form th:action="@{/speakers/{id}/claim(id=${speaker.id})}" th:object="${form}" method="post" novalidate>
-            <p class="error-box" th:if="${#fields.hasGlobalErrors()}" th:each="err : ${#fields.globalErrors()}"
+            <p role="alert" class="error-box" th:if="${#fields.hasGlobalErrors()}" th:each="err : ${#fields.globalErrors()}"
                th:text="${err}">Fejl</p>
             <div class="form-field">
                 <label for="message">Besked til admin (valgfri)</label>
                 <textarea id="message" th:field="*{message}" rows="4" maxlength="500"
                           placeholder="Fx hvilket foredrag du holdt, og hvilken organisation du kommer fra."></textarea>
-                <p class="error" th:if="${#fields.hasErrors('message')}" th:errors="*{message}"></p>
+                <p role="alert" class="error" th:if="${#fields.hasErrors('message')}" th:errors="*{message}"></p>
             </div>
             <div class="button-row">
                 <button type="submit">Send anmodning</button>

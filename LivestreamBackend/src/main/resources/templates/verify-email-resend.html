@@ -10,13 +10,13 @@
 <body>
 <header th:replace="~{fragments/header :: header}"></header>
 
-<main class="auth-page">
+<main id="indhold" class="auth-page">
     <!-- "Få et nyt link" to verify the e-mail (EmailVerificationController). Public: the user cannot log in yet. -->
     <section class="card card-narrow">
         <h1>Få et nyt link</h1>
 
         <!-- Same answer whether an account has the e-mail or not, so the page does not reveal accounts -->
-        <p class="success" th:if="${param.sent}">Hvis der findes en konto med e-mailen, som ikke er bekræftet endnu,
+        <p role="status" class="success" th:if="${param.sent}">Hvis der findes en konto med e-mailen, som ikke er bekræftet endnu,
             har vi sendt et nyt link. Tidligere links virker ikke længere.</p>
 
         <p>Skriv den e-mail, du oprettede kontoen med, så sender vi et nyt link til at bekræfte den.</p>

@@ -8,6 +8,8 @@
         <header th:replace="~{fragments/header :: header}"></header>
 -->
 <header th:fragment="header" class="site-header">
+    <!-- Skip link (WCAG 2.4.1): hidden until it gets keyboard focus, jumps past the header to <main id="indhold"> -->
+    <a class="skip-link" href="#indhold">Spring til indhold</a>
     <div class="site-header-inner">
         <a class="logo" th:href="@{/}">
             <!-- Logo: Bornholm with a play button (static/images/logo.svg). The text next to it is the name, so alt is empty. -->

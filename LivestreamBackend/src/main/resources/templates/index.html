@@ -11,11 +11,11 @@
 <body>
 <header th:replace="~{fragments/header :: header}"></header>
 
-<main class="main-wide">
+<main id="indhold" class="main-wide">
     <!-- Wireframe 1: Forside / katalog -->
     <section class="hero">
         <!-- Messages after a purchase (see TestPaymentController) -->
-        <p class="success" th:if="${param.paid}">Tak for dit køb! Du har nu adgang.</p>
+        <p role="status" class="success" th:if="${param.paid}">Tak for dit køb! Du har nu adgang.</p>
         <p class="info" th:if="${param.cancelled}">Betalingen blev annulleret. Du er ikke blevet trukket.</p>
 
         <!-- No visible intro text, so the videos start right at the top; the heading is kept for screen readers -->

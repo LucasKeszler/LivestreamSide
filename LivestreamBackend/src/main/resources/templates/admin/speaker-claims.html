@@ -10,7 +10,7 @@
 <body>
 <header th:replace="~{fragments/header :: header}"></header>
 
-<main>
+<main id="indhold">
     <!--
         "Gør krav på profilen" requests that wait for the admin (AdminSpeakerClaimController).
         Model: "claims" (List<AdminClaimRow>), flash attribute "errorMessage".
@@ -30,9 +30,9 @@
         Godkender du, kobles kontoen til profilen, og brugeren kan se sine foredrag gratis. Brugeren får en e-mail
         i begge tilfælde.</p>
 
-    <p class="success" th:if="${param.approved}">Anmodningen er godkendt, og kontoen er koblet til profilen.</p>
-    <p class="success" th:if="${param.rejected}">Anmodningen er afvist.</p>
-    <p class="error-box" th:if="${errorMessage}" th:text="${errorMessage}">Fejl</p>
+    <p role="status" class="success" th:if="${param.approved}">Anmodningen er godkendt, og kontoen er koblet til profilen.</p>
+    <p role="status" class="success" th:if="${param.rejected}">Anmodningen er afvist.</p>
+    <p role="alert" class="error-box" th:if="${errorMessage}" th:text="${errorMessage}">Fejl</p>
 
     <p th:if="${#lists.isEmpty(claims)}" class="empty-state">Der er ingen anmodninger, der venter.</p>
 

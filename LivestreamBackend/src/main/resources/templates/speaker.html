@@ -10,7 +10,7 @@
 <body>
 <header th:replace="~{fragments/header :: header}"></header>
 
-<main>
+<main id="indhold">
     <!--
         A speaker's profile (SpeakerController, model "speaker" = SpeakerProfile, "access" = VideoAccess, "claimState" = ClaimState).
         Inspired by a player profile on a sports site: a dark card with picture, name and key numbers,
@@ -60,7 +60,7 @@
         "Er det dig?" – lets a speaker link their account to the profile (SpeakerClaimController).
         "claimState" (ClaimState) is decided by SpeakerAccountService; the backend checks the same rules again on POST.
     -->
-    <p class="success" th:if="${param.claimed}">Tak! Din anmodning er sendt. Du får en e-mail, når admin har set på den.</p>
+    <p role="status" class="success" th:if="${param.claimed}">Tak! Din anmodning er sendt. Du får en e-mail, når admin har set på den.</p>
     <!-- HIDDEN and ALREADY_SPEAKER: nothing is shown -->
     <th:block th:unless="${claimState.name() == 'HIDDEN' or claimState.name() == 'ALREADY_SPEAKER'}">
     <div class="claim-box" th:switch="${claimState.name()}">
