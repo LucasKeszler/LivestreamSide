@@ -35,11 +35,10 @@
 - #7 Logge ind og ud
 - #16 Oprette et event (admin)
 - #3 Se videoer grupperet pr. år
-- [Tilføjet undervejs: #5 Søgning, #20 Handelsbetingelser/CVR, købslogik til #9–#11 – ret listen]
+- Tilføjet undervejs (ikke planlagt): #5 Søgning og filtrering (PR #24), #20 Handelsbetingelser, privatlivspolitik og CVR (PR #23) og købslogik til #9–#11 (PR #22)
 
 **Ikke nået (tilbage i backloggen / videre til sprint 2):**
 - #4 Se en videos detaljer – Vi overvurderede, hvor meget tid vi havde
-- [andre]
 
 **Kundens feedback:**
 - Ingen demo i sprint 1. Første demo planlagt til slutningen af sprint 2.
@@ -48,10 +47,10 @@
 
 | Planlagt (start) | Omfang (slut) | Færdig | Velocity |
 |---|---|---|---|
-| 16 point | ca. 27 point | ca. 20 point | ca. 20 |
+| 16 point | 20 point | 20 point | 20 |
 
 **Hvad viser grafen?**
-- Omfanget steg fra 16 til ca. 27 point den 23.–24. november, fordi stories, der ikke var planlagt, blev lavet og flyttet ind i sprintet.
+- Omfanget steg fra 16 til 20 point den 23.–24. november, fordi stories, der ikke var planlagt, blev lavet og flyttet ind i sprintet (og #4 blev flyttet til sprint 2).
 - Der blev ikke færdiggjort noget efter den 26. november (den færdige linje er flad).
 
 ---
@@ -91,4 +90,3 @@
 - [x] Klassediagram (første version)
 - [x] State machine for Purchase
 - [x] Definition of Done
-- [ ] [ER-diagram – SPEAKER-tabel og event_year]

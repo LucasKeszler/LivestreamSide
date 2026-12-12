@@ -20,6 +20,8 @@
 | #4 | Se en videos detaljer | 2      | Lucas        |
 | #13 | Afspille købte videoer | 5      | Mads         |
 | #17 | Tilføje en video (admin) | 5      | Damola       |
+| #15 | Kvittering på mail | 5      | Mads         |
+| #8 | Nulstil adgangskode | 5      | Mads         |
 | | **I alt** | **35** |              |
 
 Stories med to navne er lavet med pair programming på én computer, så commits står kun under én person i git.
@@ -28,8 +30,6 @@ Stories med to navne er lavet med pair programming på én computer, så commits
 
 | Issue | User story | Point  | Ansvarlig |
 |---|---|--------|---|
-| #15 | Kvittering på mail | 5      | Mads |
-| #8 | Nulstil adgangskode | 5      | Mads |
 | #18 | Redigér og skjul videoer (admin) | 3      | Mads |
 | #19 | Salgsoversigt (admin) | 5      | Mads |
 | #50 | Forbedringer af købsflow og header efter gennemgang af siden | 8      | Mads |
@@ -52,13 +52,12 @@ Stories med to navne er lavet med pair programming på én computer, så commits
 | 03/12 | #12 og #14 var lavet før købsflowet kom i `dev` og skulle tilpasses. Beslutning: "Bekræft køb" er eneste vej ind i et køb, så `PurchaseController` blev fjernet. |
 | 03/12 | Demodata (`data.sql`) og H2-database til tests tilføjet, og `/search` gjort offentlig, så demoen kan køre. |
 | 04/12 | Videosiden er offentlig med `/videos/*` (ikke `/**`), så afspilning stadig kræver login. `NotFoundException` giver 404 i hele systemet. |
-| [dato] | [udfyld andre blokeringer/beslutninger] |
 
 ---
 
 ## 3. Sprint review
 
-**Dato:** [06/12 eller dato for demoen] · **Deltagere:** Lucas, Mads, Jan, Damola + Henrik (kunde)
+**Dato:** 06/12 · **Deltagere:** Mads + Henrik (kunde). Lucas, Jan og Damola deltog ikke, så Mads viste demoen for gruppen.
 
 **Demonstreret:**
 - Katalog pr. år, søgning og videodetaljer, også som gæst
@@ -69,7 +68,7 @@ Stories med to navne er lavet med pair programming på én computer, så commits
 - Admin: tilføj, redigér og skjul videoer, og salgsoversigt
 
 **Ikke nået (tilbage i backloggen):**
-- [#x] [titel] – [kort grund] (alt planlagt blev færdigt ifølge burnup)
+- Intet – alle 11 stories blev færdige.
 
 **Kundens feedback:**
 - Henrik syntes, at de forskellige punkter i demoen var gode, og han kunne godt lide dem. Se [`../kundemoeder/kundemoede-2.md`](../kundemoeder/kundemoede-2.md).
@@ -92,7 +91,7 @@ Scope voksede med 16 point undervejs. Fra 4/12 til 5/12 blev intet lukket (PR'er
 
 ## 4. Retrospektiv
 
-**Dato:** [dato] · **Deltagere:** Lucas, Mads, Jan, Damola
+**Dato:** 06/12 · **Deltagere:** Lucas, Mads, Jan, Damola
 
 **Hvad gik godt?**
 - Sprintmålet blev nået: hele flowet fra katalog til afspilning virker.
@@ -122,7 +121,7 @@ Scope voksede med 16 point undervejs. Fra 4/12 til 5/12 blev intet lukket (PR'er
 | Handling | Blev den gjort? Virkede den? |
 |---|---|
 | Kun stories fra det nuværende sprint | Delvist. Der kom stadig 16 point ind, men nu som bevidste valg for at nå demoen. |
-| Daily standup kl. 10 på Discord | [udfyld] |
+| Daily standup kl. 10 på Discord | Delvist. Standup blev holdt nogle dage, men ikke fast hver dag. |
 
 ---
 
