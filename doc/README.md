@@ -60,6 +60,7 @@ Diagrammerne er opdateret, når strukturen ændrede sig. Ældre versioner ligger
 | Klassediagram | v3 → v4 | 3 | v4 viser de nye funktioner som kolonner (controller → service → implementering → entities): talerkonti og "Mine foredrag" (`SpeakerAccountService`), bekræft e-mail før login (`EmailVerificationService`), notifikationer (`NotificationService` + `NotificationAdvice`) og kommentarer (`CommentService`). Kommentarer genbruger `PurchaseService.hasAccessToVideo`, så adgangsreglen stadig kun findes ét sted. Køb og betaling står fortsat i v3. |
 | State machine – SpeakerClaim | ny (v1) | 3 | `PENDING` → `APPROVED`/`REJECTED` via `approve()`/`reject()`. Ligesom `Purchase` findes der ingen `setStatus()`, og en afgjort anmodning kan ikke ændres (`IllegalStateException`). |
 | State machine – Purchase | v1 → v2 | 2 (issue #30) | v2 matcher koden: hver pil er én metode på `Purchase` (der findes ingen `setStatus()`), og en ulovlig overgang giver `IllegalStateException`, så købet beholder sin status. |
+| Velocity | v1 → v2 | 3 | Sprint 1 rettet fra "16 → ca. 27, ca. 20 færdige" til 16 → 20 og 20 færdige, som burnup-grafen viser. Sprint 3 tilføjet (37 → 48, 48 færdige, øjebliksbillede 11/12). |
 
 ---
 
@@ -72,16 +73,16 @@ Diagrammerne er opdateret, når strukturen ændrede sig. Ældre versioner ligger
 | User stories | GitHub Projects ("Folkemøde – Scrum") | Prioriteret backlog med acceptkriterier og storypoints |
 | Sprint-dokumentation | [`sprints/sprint-1.md`](sprints/sprint-1.md) (skabelon: [`sprints/_skabelon-sprint.md`](sprints/_skabelon-sprint.md)) | Planning, sprint review og retrospektiv for hvert sprint |
 | Burnup | `burndown/sprint-1.png`, `sprint-2.png`, `sprint-3.png` (sprint 3 er et øjebliksbillede, da afleveringen er før sprintslut) | Fremdrift i hvert sprint. GitHub Projects laver kun burnup, som også viser scope-ændringer (se beslutningslog B3) |
-| Velocity | [`velocity-v1.png`](velocity-v1.png) ([`.drawio`](velocity-v1.drawio)) | Planlagte og færdige story points pr. sprint (software metrics) |
+| Velocity | [`velocity-v2.png`](velocity-v2.png) ([`.drawio`](velocity-v2.drawio)) – nyeste, v1: [`velocity-v1.png`](velocity-v1.png) | Planlagte og færdige story points pr. sprint (software metrics) |
 | Kundemøder | [`kundemoeder/kundemoede-1.md`](kundemoeder/kundemoede-1.md), [`kundemoeder/kundemoede-2.md`](kundemoeder/kundemoede-2.md), [`kundemoeder/kundemoede-3.md`](kundemoeder/kundemoede-3.md) (skabelon: [`kundemoeder/_skabelon-kundemoede.md`](kundemoeder/_skabelon-kundemoede.md)) | Krav, afklaringer og feedback fra kunden |
 
 ### Sprintoversigt
 
 | Sprint | Periode | Sprintmål | Planlagt | Færdig | Vigtigste læring |
 |---|---|---|---|---|---|
-| 1 | 23/11–29/11 | Fundamentet er på plads, og en gæst kan se videoerne pr. år, oprette en konto og logge ind | 16 → ca. 27 point | ca. 20 point | Stories blev taget ind uden for planen, og intet blev færdigt efter 26/11. Fremover tager vi kun stories fra det nuværende sprint og holder daily standup kl. 10 på Discord |
+| 1 | 23/11–29/11 | Fundamentet er på plads, og en gæst kan se videoerne pr. år, oprette en konto og logge ind | 16 → 20 point | 20 point | Stories blev taget ind uden for planen, og intet blev færdigt efter 26/11. Fremover tager vi kun stories fra det nuværende sprint og holder daily standup kl. 10 på Discord |
 | 2 | 30/11–06/12 | Demo for kunden: katalog, konto, login, køb (testbetaling) og afspilning | 35 → 51 point | 51 point | Scope voksede med 16 point, og arbejdet hobede sig op i review (plateau 4.–5/12, halvdelen lukket sidste døgn). Fremover: mindre PR'er, review med det samme og "pull dev før ny branch" |
-| 3 | 07/12–13/12 | Konsolidering: systemet er stabilt, dokumentationen afspejler koden, og alle kan forklare løsningen | Indsættes | Indsættes | Dokumentation og gennemgang var ikke oprettet som opgaver, så burnup viser ikke arbejdet. Ikke-funktionelt arbejde skal også på boardet. Afleveringen lå før sprintslut |
+| 3 | 07/12–13/12 | Konsolidering: systemet er stabilt, dokumentationen afspejler koden, og alle kan forklare løsningen | 37 → 48 point | 48 point (øjebliksbillede 11/12) | Dokumentation og gennemgang var ikke oprettet som opgaver, så burnup viser ikke arbejdet. Ikke-funktionelt arbejde skal også på boardet. Afleveringen lå før sprintslut |
 
 ---
 
