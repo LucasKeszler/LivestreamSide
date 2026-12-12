@@ -1,0 +1,9 @@
+# IntelliJ IDEA
+.idea/
+*.iml
+
+# Lokale indstillinger for Claude Code
+.claude/
+
+# Maven build
+target/
