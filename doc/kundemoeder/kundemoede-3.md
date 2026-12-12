@@ -51,9 +51,7 @@ Feedbacken bekræftede de nye funktioner, men gav én ændring i backloggen.
 Følgende punkter fra kundemøde 1 og 2 blev ikke taget op på dette møde og står stadig åbne:
 
 - [ ] Vælge videotjeneste og betalingsudbyder. Indtil da bruger vi test-udgaver bag `VideoProvider` og `PaymentProvider` (beslutningslog B4).
-- [ ] Aftale de endelige priser for enkeltkøb og årspas. Priserne i demodataene er vores eget bud.
-- [ ] Bekræfte over for kunden, at videoer, der lægges op senere, automatisk er med i årspasset for det år (sådan virker systemet i dag).
-- [ ] Vise wireframes til kunden (fra kundemøde 1). Kunden har i stedet set det færdige system ved to demoer.
+- [ ] Aftale de endelige priser for enkeltkøb og årspas. På kundemøde 1 aftalte vi at fastsætte dem, når systemet er færdigt. Priserne i demodataene er vores eget bud.
 
 Nyt punkt fra dette møde:
 

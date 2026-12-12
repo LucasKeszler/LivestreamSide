@@ -61,7 +61,7 @@ Vi har læst og er enige i kontrakten. Den kan ændres ved et retrospektiv, hvis
 
 | Navn | Dato  |
 |---|-------|
-| Lucas | 23/11 |
-| Mads | 23/11 |
-| Jan | 23/11 |
-| Damola | 23/11 |
+| Lucas | 12/12 |
+| Mads | 12/12 |
+| Jan | 12/12 |
+| Damola | 12/12 |
